@@ -1,3 +1,5 @@
+@use '../../styles/visually-hidden' as hidden;
+
 :host {
   display: inline-flex;
   min-width: 0;
@@ -14,12 +16,7 @@
 }
 
 .tx-icon-link__hint {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  @include hidden.visually-hidden;
 }
 
 :host(:where([data-styled])) :where(.tx-icon-link__anchor) {
