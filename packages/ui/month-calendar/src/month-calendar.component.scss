@@ -1,3 +1,5 @@
+@use '../../styles/visually-hidden' as hidden;
+
 :host {
   display: block;
   min-width: 0;
@@ -40,12 +42,7 @@
 }
 
 .tx-month-calendar__label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  @include hidden.visually-hidden;
 }
 
 .tx-month-calendar__day-head {

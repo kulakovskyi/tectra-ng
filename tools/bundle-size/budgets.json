@@ -48,7 +48,7 @@
   },
   "table": {
     "what": "TxTable",
-    "kitBytes": 805000,
+    "kitBytes": 810000,
     "entryPoints": [
       "core-a11y",
       "core-config",

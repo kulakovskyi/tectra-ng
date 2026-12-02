@@ -1,11 +1,11 @@
 import { DestroyRef, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NavigationEnd, NavigationStart, Router, UrlTree } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, NavigationStart, Router, UrlTree } from '@angular/router';
 import { filter, pairwise, startWith } from 'rxjs';
 import { filtersToQueryParams, isSameValue, queryParamsToFilters } from './url-filters.functions';
 
 export class TxUrlSync<T extends object> {
-  private readonly path: string;
+  private path: string;
   private written = false;
 
   constructor(
@@ -13,6 +13,7 @@ export class TxUrlSync<T extends object> {
     private readonly initial: () => T,
     destroyRef: DestroyRef,
     onHistory: (filters: T) => void,
+    private readonly route: ActivatedRoute | null = null,
   ) {
     this.path = this.pathOf(this.currentTree());
     router.events
@@ -20,12 +21,15 @@ export class TxUrlSync<T extends object> {
         filter((event) => event instanceof NavigationStart || event instanceof NavigationEnd),
         startWith(null),
         pairwise(),
-        filter(([previous, current]) => current instanceof NavigationEnd && previous instanceof NavigationStart && previous.navigationTrigger === 'popstate'),
+        filter(([, current]) => current instanceof NavigationEnd),
         takeUntilDestroyed(destroyRef),
       )
-      .subscribe(() => {
+      .subscribe(([previous]) => {
         const tree = router.parseUrl(router.url);
-        if (this.pathOf(tree) === this.path) {
+        if (this.ownsActiveRoute()) {
+          this.path = this.pathOf(tree);
+        }
+        if (previous instanceof NavigationStart && previous.navigationTrigger === 'popstate' && this.pathOf(tree) === this.path) {
           onHistory(queryParamsToFilters(tree.queryParams, this.initial()) ?? this.initial());
         }
       });
@@ -55,6 +59,16 @@ export class TxUrlSync<T extends object> {
     }
     tree.queryParams = queryParams;
     void this.router.navigateByUrl(tree, { replaceUrl });
+  }
+
+  private ownsActiveRoute(): boolean {
+    const root = this.router.routerState.root;
+    const route = this.route;
+    if (!route || route === root) {
+      return false;
+    }
+    const active = (node: ActivatedRoute): boolean => node === route || node.children.some(active);
+    return active(root);
   }
 
   private currentTree(): UrlTree {

@@ -155,6 +155,10 @@
   display: none;
 }
 
+:host([data-styled]) .tx-toggle-switch__track:has(+ .tx-toggle-switch__text > .tx-toggle-switch__label:empty):not(:has(+ .tx-toggle-switch__text > .tx-toggle-switch__description)) {
+  margin-top: 0;
+}
+
 :host([data-styled]) .tx-toggle-switch__label {
   color: var(--tx-toggle-switch-label-color);
   font-size: var(--_label-font-size);

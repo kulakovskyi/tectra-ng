@@ -1,3 +1,5 @@
+@use '../../styles/visually-hidden' as hidden;
+
 :host {
   display: block;
   min-width: 0;
@@ -201,6 +203,7 @@
 
 .tx-table__expansion-body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 0fr;
   overflow: hidden;
 }
@@ -335,12 +338,7 @@
 }
 
 .tx-table__sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  @include hidden.visually-hidden;
 }
 
 .tx-table__cards {
@@ -391,6 +389,10 @@
 .tx-table__card-group {
   grid-column: 1 / -1;
   min-width: 0;
+}
+
+.tx-table__card--footer {
+  grid-column: 1 / -1;
 }
 
 .tx-table__card-toggle {
@@ -847,6 +849,16 @@
 
   .tx-table__card--selected {
     box-shadow: inset 0 0 0 1px var(--tx-table-row-focus-ring-color);
+  }
+
+  .tx-table__card--footer {
+    background: var(--tx-table-footer-cell-background);
+    color: var(--tx-table-footer-cell-color);
+  }
+
+  .tx-table__card--footer .tx-table__card-title,
+  .tx-table__card--footer .tx-table__card-value {
+    font-weight: var(--tx-table-footer-cell-font-weight);
   }
 
   .tx-table__card-field {

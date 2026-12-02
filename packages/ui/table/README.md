@@ -98,10 +98,10 @@ Filtering, sorting and pagination run on `value` unless `lazy` is on — then `l
 | contextMenu | Own right-click menu (`TxMenuItem[]`); the row is in `contextMenuSelection` |
 | contextMenuSelection | Row the context menu was opened on. Two-way: `[(contextMenuSelection)]` |
 | rowContextMenu | Right-click opens the row actions as a menu (on by default) |
-| responsive | Rows become cards below `breakpoint` (on by default); group headers and footers, the expand button and the expansion stay in the cards |
+| responsive | Rows become cards below `breakpoint` (on by default); group headers and footers, the expand button and the expansion stay in the cards, and the footer row becomes a totals card after them |
 | breakpoint | Width below which rows are cards, `64rem` by default |
 | dt | Design tokens (`table`) |
-| pt | Classes and styles of the parts: `root`, `toolbar`, `frame`, `scroller`, `table`, `thead`, `headerRow`, `headerCell`, `sortButton`, `sortIcon`, `tbody`, `row`, `cell`, `tfoot`, `footerCell`, `loading`, `empty`, `paginator`, `cards`, `card` |
+| pt | Classes and styles of the parts: `root`, `toolbar`, `frame`, `scroller`, `table`, `thead`, `headerRow`, `headerCell`, `sortButton`, `sortIcon`, `tbody`, `row`, `cell`, `tfoot`, `footerCell`, `loading`, `empty`, `paginator`, `cards`, `card`, `cardFooter` |
 | ptOptions | How `pt` merges with the global pass-through |
 | unstyled | Removes the tectra styles |
 
@@ -136,7 +136,7 @@ Filtering, sorting and pagination run on `value` unless `lazy` is on — then `l
 |---|---|
 | txTableCell | `<ng-template txTableCell="field" [txTableCellOf]="rows" let-row let-value="value" let-index="index">` — content of the cells of a column |
 | txTableHeaderCell | `<ng-template txTableHeaderCell="field" let-column>` — own header content |
-| txTableFooterCell | `<ng-template txTableFooterCell="field" let-column>` — footer content of a column |
+| txTableFooterCell | `<ng-template txTableFooterCell="field" let-column>` — footer content of a column; in the card view it shows in the totals card, labelled with the column header |
 | txTableActions | `<ng-template txTableActions [txTableActionsOf]="rows" let-row>` — actions column; put `tx-table-actions` with buttons marked `*txTableAction="{ label }"` inside; the `…` popover closes once an action in it is clicked, unless the action has `keepOpen` |
 | txTableExpansion | `<ng-template txTableExpansion [txTableExpansionOf]="rows" let-row>` — content of an expanded row; adds the expand column, and an expand button to every card in the card view |
 | txTableCard | `<ng-template txTableCard [txTableCardOf]="rows" let-row let-index="index">` — own card for a row on narrow screens |

@@ -147,6 +147,38 @@ test('a card keeps long and unwrapped content inside', async ({ page }) => {
   expect(sizes.cards).toBeLessThanOrEqual(0);
 });
 
+test('the footer becomes a totals card after the row cards below 64rem', async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 900 });
+  const frame = example(page, 'Footer');
+  const footer = frame.locator('.tx-table__card--footer');
+  await expect(frame.locator('.tx-table__cards > :last-child')).toHaveClass(/tx-table__card--footer/);
+  await expect(footer.locator('.tx-table__card-title')).toHaveText('Total');
+  await expect(footer.locator('.tx-table__card-label')).toHaveText(['Amount']);
+  await expect(footer.locator('.tx-table__card-value')).toHaveText('8685');
+});
+
+test('a checkbox without a label is exactly the size of its box', async ({ page }) => {
+  const checkbox = example(page, 'Selection').locator('tbody tx-checkbox').first();
+  const sizes = await checkbox.evaluate((element) => ({
+    host: element.getBoundingClientRect().height,
+    box: (element.querySelector('.tx-checkbox__box') as HTMLElement).getBoundingClientRect().height,
+  }));
+  expect(sizes.host).toBe(sizes.box);
+});
+
+test('a visually hidden text after long cell content does not widen the scroller', async ({ page }) => {
+  const frame = example(page, 'Expansion');
+  const overflow = await frame.locator('.tx-table__scroller').evaluate((scroller) => {
+    const before = scroller.scrollWidth;
+    const hidden = scroller.querySelector('.tx-table__sr-only') as HTMLElement;
+    const cell = scroller.querySelector('tbody .tx-table__td:last-child') as HTMLElement;
+    cell.appendChild(document.createTextNode('x'.repeat(400)));
+    cell.appendChild(hidden);
+    return scroller.scrollWidth - before;
+  });
+  expect(overflow).toBe(0);
+});
+
 test('rows are selected with the arrow keys and Space', async ({ page }) => {
   const frame = example(page, 'Row selection');
   const rows = frame.locator('tbody tr');

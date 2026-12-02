@@ -2,7 +2,7 @@ import { Location } from '@angular/common';
 import { provideLocationMocks } from '@angular/common/testing';
 import { ChangeDetectionStrategy, Component, DOCUMENT, Injectable, Injector, inject, runInInjectionContext } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import { Router, RouterOutlet, provideRouter } from '@angular/router';
 import { txFilterState } from './filter-state';
 import { TxUrlFilters } from './filter-state.base';
 import { TxMemoryStorage, injectStorage, readJson, writeJson } from './storage';
@@ -270,6 +270,71 @@ describe('filters and browser history', () => {
     page.filters.set(INITIAL);
     page.legacy.save(INITIAL);
     expect(navigate).not.toHaveBeenCalled();
+  });
+});
+
+@Component({ template: '', changeDetection: ChangeDetectionStrategy.OnPush, providers: [OrdersFilters] })
+class GroupPage {
+  readonly filters = txFilterState({ key: 'orders', initial: INITIAL, url: true });
+  readonly legacy = inject(OrdersFilters);
+}
+
+@Component({ imports: [RouterOutlet], template: '<router-outlet />', changeDetection: ChangeDetectionStrategy.OnPush })
+class Shell {}
+
+describe('filters on a page reused for another route param', () => {
+  beforeEach(() => localStorage.clear());
+
+  const settle = () => new Promise((resolve) => setTimeout(resolve));
+
+  async function groupSetup() {
+    TestBed.configureTestingModule({
+      providers: [provideLocationMocks(), provideRouter([{ path: 'items/:group', component: GroupPage }, { path: 'other', component: ListPage }])],
+    });
+    const router = TestBed.inject(Router);
+    const fixture = TestBed.createComponent(Shell);
+    router.initialNavigation();
+    await router.navigateByUrl('/items/a');
+    fixture.detectChanges();
+    const page = (): GroupPage => fixture.debugElement.query((node) => node.componentInstance instanceof GroupPage).componentInstance;
+    return { router, location: TestBed.inject(Location), fixture, page };
+  }
+
+  it('writes and restores the filters of the new path', async () => {
+    const { router, location, fixture, page } = await groupSetup();
+    const first = page();
+    first.filters.patch({ search: 'x' });
+    await settle();
+    expect(router.url).toBe('/items/a?search=x');
+
+    await router.navigateByUrl('/items/b');
+    fixture.detectChanges();
+    expect(page()).toBe(first);
+    first.filters.patch({ search: 'y' });
+    first.legacy.save({ ...INITIAL, search: 'y', page: 3 });
+    await settle();
+    expect(router.url).toBe('/items/b?search=y&page=3');
+
+    location.back();
+    await settle();
+    expect(router.url).toBe('/items/a?search=x');
+    expect(first.filters.value().search).toBe('x');
+    expect(first.legacy.applied?.search).toBe('x');
+
+    location.forward();
+    await settle();
+    expect(first.filters.value().search).toBe('y');
+    expect(first.legacy.applied?.page).toBe(3);
+  });
+
+  it('keeps away from a route that replaced the page', async () => {
+    const { router, fixture, page } = await groupSetup();
+    const first = page();
+    await router.navigateByUrl('/other');
+    fixture.detectChanges();
+    first.legacy.save({ ...INITIAL, search: 'z' });
+    await settle();
+    expect(router.url).toBe('/other');
   });
 });
 

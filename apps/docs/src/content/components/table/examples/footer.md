@@ -1,1 +1,1 @@
-A column `footer` or `<ng-template txTableFooterCell="field">` adds a footer row — totals, for example.
+A column `footer` or `<ng-template txTableFooterCell="field">` adds a footer row — totals, for example. On a narrow screen the footer becomes a totals card after the row cards: the footer of the title column is its title, the other footers are labelled with their headers.

@@ -1,3 +1,5 @@
+@use '../../styles/visually-hidden' as hidden;
+
 :host {
   --_raise: 1;
 
@@ -141,12 +143,7 @@
 }
 
 .tx-toast__title--hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  @include hidden.visually-hidden;
 }
 
 :host([data-styled]) {

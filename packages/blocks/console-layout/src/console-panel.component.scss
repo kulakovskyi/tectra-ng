@@ -16,6 +16,7 @@
 
   :host(#{$mode}) .tx-console-panel__collapse {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 0fr;
     overflow: hidden;
     transition: grid-template-rows var(--tx-console-layout-panel-collapse-duration) var(--tx-motion-easing);

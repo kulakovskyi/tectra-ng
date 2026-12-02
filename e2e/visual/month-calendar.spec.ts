@@ -34,6 +34,8 @@ test.describe('month calendar', () => {
   });
 
   test('moves the focus with the arrows and reports clicks', async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 9, 14, 12));
+    await page.reload();
     const frame = example(page, 'Navigation');
     await frame.getByRole('button', { name: 'Today', exact: true }).click();
     const focused = frame.locator('.tx-month-calendar__day[tabindex="0"]');

@@ -203,7 +203,7 @@ describe('drop cursor', () => {
   let view: EditorView;
   const drag = (type: string, init: MouseEventInit = {}) => view.dom.dispatchEvent(new MouseEvent(type, { bubbles: true, ...init }));
   const cursor = () => view.dom.parentElement?.querySelector('.tx-editor__drop-cursor') as HTMLElement | null;
-  const aim = (pos: number | null) => (view.posAtCoords = () => (pos === null ? null : { pos, inside: -1 }));
+  const aim = (pos: number | null) => (view.posAtCoords = () => (pos === null ? null : { pos, inside: -1, affinity: 0 }));
 
   beforeEach(() => {
     view = mount('<p>one</p><p>two</p>');

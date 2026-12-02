@@ -572,6 +572,17 @@ export class TxTable<T = unknown> implements TxTableContext {
   });
   readonly cardFields = computed(() => this.visibleColumns().filter((column) => !column.hideInCard && column.field !== this.cardTitleField()));
   readonly cardTitleColumn = computed(() => this.visibleColumns().find((column) => column.field === this.cardTitleField()) ?? null);
+  readonly cardFooter = computed(() => {
+    if (!this.hasFooter()) {
+      return null;
+    }
+    const templates = this.footerTemplatesByField();
+    const hasFooter = (column: TxTableColumn) => column.footer !== undefined || templates.has(column.field);
+    const titleColumn = this.cardTitleColumn();
+    const title = titleColumn && hasFooter(titleColumn) ? titleColumn : null;
+    const fields = this.cardFields().filter(hasFooter);
+    return title || fields.length ? { title, fields } : null;
+  });
 
   constructor() {
     inject(TxStyleLoader).load(TxTableStyles);

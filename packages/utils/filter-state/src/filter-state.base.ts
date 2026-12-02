@@ -1,5 +1,5 @@
 import { DestroyRef, Injectable, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { injectStorage, readJson, writeJson } from './storage';
 import { TxUrlSync } from './url-sync';
 
@@ -25,7 +25,13 @@ export abstract class TxSaveFilters<T> {
  */
 @Injectable()
 export abstract class TxUrlFilters<T extends object> extends TxSaveFilters<T> {
-  private readonly urlSync = new TxUrlSync<T>(inject(Router), () => this.initialFilters(), inject(DestroyRef), (filters) => this.applyUrlFilters?.(filters));
+  private readonly urlSync = new TxUrlSync<T>(
+    inject(Router),
+    () => this.initialFilters(),
+    inject(DestroyRef),
+    (filters) => this.applyUrlFilters?.(filters),
+    inject(ActivatedRoute, { optional: true }),
+  );
 
   protected abstract initialFilters(): T;
 

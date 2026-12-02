@@ -146,6 +146,8 @@
   .tx-org-chart__expand-group .tx-button__label,
   .tx-org-chart__fullscreen .tx-button__label {
     position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
     overflow: hidden;
     width: 1px;
     height: 1px;

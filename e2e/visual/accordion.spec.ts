@@ -28,6 +28,25 @@ test.describe('accordion', () => {
     await expect(frame.getByText('Open: ssl')).toBeVisible();
   });
 
+  test('keeps wide content inside an open panel and lets it scroll', async ({ page }) => {
+    const accordion = example(page, 'Basic').locator('tx-accordion');
+    await expect(accordion.locator('.tx-accordion-header__button').first()).toHaveAttribute('aria-expanded', 'true');
+    const sizes = await accordion.evaluate((element) => {
+      const inner = element.querySelector('.tx-accordion-panel--active .tx-accordion-content__inner') as HTMLElement;
+      const scroller = document.createElement('div');
+      scroller.style.overflowX = 'auto';
+      const wide = document.createElement('div');
+      wide.style.width = '3000px';
+      wide.style.height = '1px';
+      scroller.appendChild(wide);
+      inner.appendChild(scroller);
+      const content = inner.closest('.tx-accordion-content') as HTMLElement;
+      return { panel: element.getBoundingClientRect().width, content: content.scrollWidth, scrolls: scroller.scrollWidth > scroller.clientWidth };
+    });
+    expect(sizes.content).toBeLessThanOrEqual(Math.ceil(sizes.panel));
+    expect(sizes.scrolls).toBe(true);
+  });
+
   test('keeps one panel open when multiple is off', async ({ page }) => {
     const frame = example(page, 'Single');
     const headers = frame.locator('.tx-accordion-header__button');
