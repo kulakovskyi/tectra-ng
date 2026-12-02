@@ -1,3 +1,13 @@
+## 0.4.9 (2026-12-02)
+
+### 🩹 Fixes
+
+- dependency updates and layout, filter state, locale sync fixes ([#56](https://github.com/kulakovskyi/tectra-ng/pull/56))
+
+### ❤️ Thank You
+
+- Andriy @kulakovskyi
+
 ## 0.4.8 (2026-11-19)
 
 ### 🚀 Features
