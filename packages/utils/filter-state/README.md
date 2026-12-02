@@ -15,6 +15,8 @@ readonly orders = httpResource(() => ({ url: '/api/orders', params: buildHttpPar
 
 With `url: true` every change is a router navigation that only changes the query string. Add `provideTxScrolling()` from `@tectra-ng/utils/scrolling` next to `provideRouter` and keep `scrollPositionRestoration` at `'disabled'`: the router's `'enabled'` or `'top'` scrolls to the top on each of those navigations — on every page, sort or filter change — while `provideTxScrolling()` leaves the page in place, starts a new path at the top and restores the position on back and forward.
 
+The query string belongs to the page that created the state: on another page it is left alone. When the router reuses that page for a new route param (`/items/a` → `/items/b`), the state follows it and writes and restores the query string of the new path.
+
 Pages built on a base class keep their code: extend `TxUrlFilters<T>` (or `TxSaveFilters<T>` for storage only), set `localStorageKey` and `initialFilters()`, call `storeFilters()` / `getStoredFilters()`, override `applyUrlFilters()` to react to back and forward.
 
 ## Functions

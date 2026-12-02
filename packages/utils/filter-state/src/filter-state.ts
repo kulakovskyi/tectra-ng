@@ -1,5 +1,5 @@
 import { DestroyRef, computed, inject, signal, untracked } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TxFilterState, TxFilterStateOptions } from './filter-state.types';
 import { injectStorage, readJson, writeJson } from './storage';
 import { isSameValue } from './url-filters.functions';
@@ -10,7 +10,9 @@ export function txFilterState<T extends object>(options: TxFilterStateOptions<T>
   const storage = options.storage === false ? null : injectStorage(options.storage ?? 'local');
   const router = options.url ? inject(Router, { optional: true }) : null;
   const value = signal<T>(initial, { equal: isSameValue });
-  const sync = router ? new TxUrlSync<T>(router, () => initial, inject(DestroyRef), (filters) => value.set(filters)) : null;
+  const sync = router
+    ? new TxUrlSync<T>(router, () => initial, inject(DestroyRef), (filters) => value.set(filters), inject(ActivatedRoute, { optional: true }))
+    : null;
   const stored = storage ? readJson<Partial<T>>(storage, key) : null;
   value.set(sync?.read() ?? (stored && typeof stored === 'object' ? { ...initial, ...stored } : initial));
 
