@@ -120,9 +120,12 @@ describe('editing commands in detail', () => {
     expect(show(run(create('<p>text|', 'html'), insertNewline))).toBe('<p>text\n|');
   });
 
-  it('leaves Backspace to the default command for a selection or a plain character', () => {
-    const selected = select(create('ab'), [0, 2]);
-    expect(smartBackspace({ state: selected, dispatch: () => undefined })).toBe(false);
+  it('deletes selections itself and leaves a plain character to the default command', () => {
+    expect(show(run(select(create('abc'), [0, 2]), smartBackspace))).toBe('|c');
+    const mixed = run(select(create('ab\ncd\n😀e'), [0, 1], [3, 3], [8, 8]), smartBackspace);
+    expect(mixed.doc.toString()).toBe('bcd\ne');
+    expect(mixed.selection.ranges.map((range) => range.head)).toEqual([0, 1, 4]);
+    expect(run(select(create('ab'), [0, 0], [1, 2]), smartBackspace).doc.toString()).toBe('a');
     expect(show(run(create('  (|)'), smartBackspace))).toBe('  |');
     expect(show(run(create('   |'), smartBackspace))).toBe('  |');
     expect(show(run(create('|a'), smartBackspace))).toBe('|a');

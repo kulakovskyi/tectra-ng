@@ -1,4 +1,4 @@
-import { ChangeSpec, EditorSelection, EditorState, Line, SelectionRange, StateCommand, Transaction, countColumn } from '@codemirror/state';
+import { ChangeSpec, EditorSelection, EditorState, Line, SelectionRange, StateCommand, Transaction, countColumn, findClusterBreak } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 import { getCodeMode } from '@tectra-ng/code-editor/highlight';
 import { codeLanguage } from './language';
@@ -140,12 +140,19 @@ export const insertNewline: StateCommand = guard(({ state, dispatch }) => {
   return true;
 });
 
+function previousClusterStart(state: EditorState, pos: number): number {
+  const line = state.doc.lineAt(pos);
+  return pos === line.from ? pos - 1 : line.from + findClusterBreak(line.text, pos - line.from, false);
+}
+
 export const smartBackspace: StateCommand = guard(({ state, dispatch }) => {
-  if (state.selection.ranges.some((range) => !range.empty)) {
-    return false;
-  }
-  let handled = false;
+  const selected = state.selection.ranges.some((range) => !range.empty);
+  let handled = selected;
   const transaction = state.changeByRange((range) => {
+    if (selected) {
+      const from = range.empty ? Math.max(0, previousClusterStart(state, range.from)) : range.from;
+      return { changes: { from, to: range.to }, range: EditorSelection.cursor(from) };
+    }
     const line = state.doc.lineAt(range.from);
     const before = line.text.slice(0, range.from - line.from);
     const previous = before.slice(-1);

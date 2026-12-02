@@ -329,6 +329,9 @@ describe('TxEditor features', () => {
       view().dom.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
       await settle();
       expect(page('.tx-editor__bubble')).toBeNull();
+      select('world');
+      await settle();
+      expect(page('.tx-editor__bubble')).toBeNull();
       document.dispatchEvent(new MouseEvent('mouseup'));
       await settle();
       expect(page('.tx-editor__bubble')).not.toBeNull();
@@ -926,7 +929,7 @@ describe('TxEditor features', () => {
         value.html.set('<p>One</p><p>Two</p>');
         value.imageUpload.set(() => Promise.resolve('https://cdn.example.com/d.png'));
       });
-      view().posAtCoords = () => ({ pos: 2, inside: -1 });
+      view().posAtCoords = () => ({ pos: 2, inside: -1, affinity: 0 });
       expect(drop([png()])).toBe(true);
       await vi.waitFor(() => expect(html()).toBe('<p>One</p><img src="https://cdn.example.com/d.png" alt="photo"><p>Two</p>'));
       view().posAtCoords = () => null;
@@ -939,7 +942,7 @@ describe('TxEditor features', () => {
 
     it('drops at the document edge and refuses files while read-only', async () => {
       await create((value) => value.imageUpload.set(() => Promise.resolve('https://cdn.example.com/e.png')));
-      view().posAtCoords = () => ({ pos: 0, inside: -1 });
+      view().posAtCoords = () => ({ pos: 0, inside: -1, affinity: 0 });
       expect(drop([png()])).toBe(true);
       await vi.waitFor(() => expect(html()).toBe('<img src="https://cdn.example.com/e.png" alt="photo"><p>Hello <strong>world</strong></p>'));
       host.readonly.set(true);
