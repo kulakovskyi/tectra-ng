@@ -27,14 +27,18 @@ export class TxLocaleService {
   /** Translations of the current locale with the `translations` overrides of the config on top. */
   readonly translations = computed<TxTranslations>(() => ({ ...this.locale().translations, ...this.config?.translations }));
 
+  private request = 0;
+  private readonly startup: Promise<unknown>;
+
   constructor() {
     const initial = this.start;
-    if (typeof initial === 'string' && this.locale().code !== initial) {
-      void this.apply(initial);
-    }
+    this.startup = typeof initial === 'string' && this.locale().code !== initial ? this.apply(initial) : Promise.resolve();
   }
 
-  private request = 0;
+  /** Resolves once the start locale, a remembered one included, is loaded and applied. */
+  async whenReady(): Promise<void> {
+    await this.startup;
+  }
 
   /**
    * Switches the locale by code or definition; a code that is not registered yet is loaded first, and `us` is used if

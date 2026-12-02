@@ -16,18 +16,22 @@ import { TxLocaleService } from './locale.service';
 export type TxLocaleListener = (code: string, locale: TxLocaleDefinition) => void;
 
 /**
- * Mirrors the tectra locale into the app: calls the listener once the app has started (with the start locale, a
- * remembered one included) and again after every change, e.g. to switch the app's own translation library.
+ * Mirrors the tectra locale into the app: calls the listener once the app has started and the start locale (a
+ * remembered one included) is loaded, and again after every change, e.g. to switch the app's own translation library.
  */
 export function provideTxLocaleSync(listener: TxLocaleListener): EnvironmentProviders {
   return makeEnvironmentProviders([
     provideEnvironmentInitializer(() => {
       const injector = inject(EnvironmentInjector);
-      void inject(ApplicationInitStatus).donePromise.then(() => {
+      void inject(ApplicationInitStatus).donePromise.then(async () => {
         if (injector.destroyed) {
           return;
         }
         const service = injector.get(TxLocaleService);
+        await service.whenReady();
+        if (injector.destroyed) {
+          return;
+        }
         effect(
           () => {
             const locale = service.locale();
