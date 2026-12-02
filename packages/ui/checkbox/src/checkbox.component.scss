@@ -142,6 +142,10 @@
   display: none;
 }
 
+:host([data-styled]) .tx-checkbox__box:has(+ .tx-checkbox__text > .tx-checkbox__label:empty):not(:has(+ .tx-checkbox__text > .tx-checkbox__description)) {
+  margin-top: 0;
+}
+
 :host([data-styled]) .tx-checkbox__label {
   color: var(--tx-checkbox-label-color);
   font-size: var(--_label-font-size);

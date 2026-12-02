@@ -149,6 +149,10 @@
   display: none;
 }
 
+:host([data-styled]) .tx-radio-button__box:has(+ .tx-radio-button__text > .tx-radio-button__label:empty):not(:has(+ .tx-radio-button__text > .tx-radio-button__description)) {
+  margin-top: 0;
+}
+
 :host([data-styled]) .tx-radio-button__label {
   color: var(--tx-radio-button-label-color);
   font-size: var(--_label-font-size);
