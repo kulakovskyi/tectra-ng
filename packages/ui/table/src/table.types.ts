@@ -86,6 +86,7 @@ export type TxTablePart =
   | 'paginator'
   | 'cards'
   | 'card'
+  | 'cardFooter'
   | 'treeToggle';
 
 /** Definition of one table column: field, header, sorting, sizing, filtering and editing. */

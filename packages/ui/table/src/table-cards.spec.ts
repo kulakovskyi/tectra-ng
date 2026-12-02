@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { BehaviorSubject } from 'rxjs';
 import { TxTable } from './table.component';
-import { TxTableCard, TxTableExpansion, TxTableGroupFooter, TxTableGroupHeader } from './table.templates';
+import { TxTableCard, TxTableExpansion, TxTableFooterCell, TxTableGroupFooter, TxTableGroupHeader } from './table.templates';
 import { TxTableColumn, TxTableRowGroupMode } from './table.types';
 
 interface Task {
@@ -221,5 +221,72 @@ describe('TxTable inside a form', () => {
     expect(warn).not.toHaveBeenCalled();
     expect(Object.keys(fixture.componentInstance.form.controls)).toEqual(['note']);
     fixture.destroy();
+  });
+});
+
+@Component({
+  imports: [TxTable, TxTableFooterCell],
+  template: `
+    <tx-table ariaLabel="Tasks" dataKey="id" [value]="tasks" [columns]="columns()" [pt]="{ cardFooter: { class: 'own-footer' } }">
+      @if (withTemplate()) {
+        <ng-template txTableFooterCell="hours" let-column>{{ column.header }}: 12</ng-template>
+      }
+    </tx-table>
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class FooterHost {
+  readonly tasks = TASKS;
+  readonly columns = signal<TxTableColumn[]>([
+    { field: 'title', header: 'Title', footer: 'Total' },
+    { field: 'team', header: 'Team' },
+    { field: 'hours', header: 'Hours' },
+    { field: 'count', header: 'Count', footer: '4' },
+    { field: 'note', header: 'Note', footer: 'hidden', hideInCard: true },
+  ]);
+  readonly withTemplate = signal(true);
+}
+
+describe('TxTable card view footer', () => {
+  let fixture: ComponentFixture<FooterHost>;
+  const footer = () => (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.tx-table__card--footer');
+  const text = (element: Element | null | undefined) => element?.textContent?.trim().replace(/\s+/g, ' ');
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({ providers: [{ provide: BreakpointObserver, useValue: { observe: () => new BehaviorSubject({ matches: true, breakpoints: {} }) } }] });
+    fixture = TestBed.createComponent(FooterHost);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+  });
+
+  afterEach(() => fixture.destroy());
+
+  it('shows the footer as a totals card after the row cards', () => {
+    const card = footer();
+    const cards = [...(fixture.nativeElement.querySelector('.tx-table__cards')?.children ?? [])];
+    expect(cards.at(-1)).toBe(card);
+    expect(card?.getAttribute('role')).toBe('listitem');
+    expect(card?.classList).toContain('own-footer');
+    expect(text(card?.querySelector('.tx-table__card-title'))).toBe('Total');
+    expect([...(card?.querySelectorAll('.tx-table__card-field') ?? [])].map((field) => [text(field.querySelector('.tx-table__card-label')), text(field.querySelector('.tx-table__card-value'))])).toEqual([
+      ['Hours', 'Hours: 12'],
+      ['Count', '4'],
+    ]);
+  });
+
+  it('leaves the title out without a footer of the title column and the card without any footer', async () => {
+    fixture.componentInstance.columns.update((columns) => columns.map((column) => (column.field === 'title' ? { ...column, footer: undefined } : column)));
+    await fixture.whenStable();
+    expect(footer()?.querySelector('.tx-table__card-title')).toBeNull();
+    expect(footer()?.querySelectorAll('.tx-table__card-field')).toHaveLength(2);
+
+    fixture.componentInstance.withTemplate.set(false);
+    fixture.componentInstance.columns.update((columns) => columns.map((column) => (column.field === 'count' ? { ...column, footer: undefined } : column)));
+    await fixture.whenStable();
+    expect(footer()).toBeNull();
+
+    fixture.componentInstance.columns.set([{ field: 'title', header: 'Title', footer: 'Total' }]);
+    await fixture.whenStable();
+    expect(text(footer())).toBe('Total');
   });
 });

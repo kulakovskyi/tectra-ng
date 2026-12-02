@@ -341,11 +341,7 @@
                   [class.tx-table__cell--frozen]="!!item.frozen"
                   [attr.data-align]="item.column.align ?? null"
                 >
-                  @if (footerTemplatesByField().get(item.column.field); as template) {
-                    <ng-container [ngTemplateOutlet]="template.templateRef" [ngTemplateOutletContext]="{ $implicit: item.column }" />
-                  } @else {
-                    {{ item.column.footer }}
-                  }
+                  <ng-container [ngTemplateOutlet]="footerContent" [ngTemplateOutletContext]="{ $implicit: item.column }" />
                 </td>
               }
             </tr>
@@ -473,6 +469,21 @@
           </div>
         }
       }
+      @if (cardFooter(); as footer) {
+        <div role="listitem" class="tx-table__card tx-table__card--footer" [class]="passThrough().cardFooter?.class" [style]="passThrough().cardFooter?.style">
+          @if (footer.title; as title) {
+            <div class="tx-table__card-title">
+              <ng-container [ngTemplateOutlet]="footerContent" [ngTemplateOutletContext]="{ $implicit: title }" />
+            </div>
+          }
+          @for (column of footer.fields; track column.field) {
+            <div class="tx-table__card-field">
+              <span class="tx-table__card-label">{{ label(column) }}</span>
+              <span class="tx-table__card-value"><ng-container [ngTemplateOutlet]="footerContent" [ngTemplateOutletContext]="{ $implicit: column }" /></span>
+            </div>
+          }
+        </div>
+      }
     </div>
   }
 
@@ -515,6 +526,14 @@
     <span class="tx-table__menu-label">{{ menuItem.label }}</span>
   </ng-template>
 </tx-tiered-menu>
+
+<ng-template #footerContent let-column>
+  @if (footerTemplatesByField().get(column.field); as template) {
+    <ng-container [ngTemplateOutlet]="template.templateRef" [ngTemplateOutletContext]="{ $implicit: column }" />
+  } @else {
+    {{ column.footer }}
+  }
+</ng-template>
 
 <ng-template #cellContent let-item let-column="column">
   @if (templatesByField().get(column.field); as template) {
