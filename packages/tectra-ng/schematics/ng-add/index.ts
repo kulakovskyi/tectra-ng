@@ -154,7 +154,7 @@ function addIcons(tree: Tree, projectName: string, project: ProjectDefinition): 
   return chain([
     addRootProvider(projectName, ({ code, external }) => code`${external('provideTxIcons', '@tectra-ng/icons')}(${external('TX_ICONS', '@tectra-ng/icons')})`),
     (_tree: Tree, context: SchematicContext) => {
-      context.logger.info('All 334 icons are registered with provideTxIcons(TX_ICONS). To ship only the icons you use, list them instead: provideTxIcons({ plus: txIconPlus }).');
+      context.logger.info('All 366 icons are registered with provideTxIcons(TX_ICONS). To ship only the icons you use, list them instead: provideTxIcons({ plus: txIconPlus }).');
     },
   ]);
 }

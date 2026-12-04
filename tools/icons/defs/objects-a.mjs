@@ -16,6 +16,9 @@ const corner = poly(3.5, 8.5, 3.5, 3.5, 8.5, 3.5);
 const inwardCorner = poly(3.5, 8.5, 8.5, 8.5, 8.5, 3.5);
 const diamond = 'M10.6 2.9L2.9 10.6A2 2 0 0 0 2.9 13.4L10.6 21.1A2 2 0 0 0 13.4 21.1L21.1 13.4A2 2 0 0 0 21.1 10.6L13.4 2.9A2 2 0 0 0 10.6 2.9Z';
 const turnRight = ['M9 15.5V12.5A1.5 1.5 0 0 1 10.5 11H15', poly(13, 9, 15, 11, 13, 13)];
+const undo = [poly(8.5, 14, 4, 9.5, 8.5, 5), 'M4 9.5H15A5 5 0 0 1 15 19.5H11.5'];
+const rotateRight = [rect(3.5, 10.5, 10, 10, 2), 'M7.5 6.5H13A5 5 0 0 1 18 11.5V15', poly(15.5, 12.5, 18, 15, 20.5, 12.5)];
+const flipHalf = polygon(9.5, 5.5, 9.5, 18.5, 3.5, 18.5);
 
 export default {
   file: fileOutline,
@@ -62,7 +65,8 @@ export default {
   send: [polygon(20.5, 3.5, 3.5, 10.5, 10.5, 13.5, 13.5, 20.5), line(20.5, 3.5, 10.5, 13.5)],
   'share-alt': [circle(18, 5.5, 2.5), circle(6, 12, 2.5), circle(18, 18.5, 2.5), line(8.25, 10.85, 15.75, 6.65), line(8.25, 13.15, 15.75, 17.35)],
   reply: ['M4 19.5V16A6.5 6.5 0 0 1 10.5 9.5H20', poly(15.5, 5, 20, 9.5, 15.5, 14)],
-  undo: [poly(8.5, 14, 4, 9.5, 8.5, 5), 'M4 9.5H15A5 5 0 0 1 15 19.5H11.5'],
+  undo,
+  redo: flipX(undo),
   refresh,
   replay: flipX(refresh),
   sync: [arc(12, 12, 8, 285, 450), ...headAt(450), arc(12, 12, 8, 105, 270), ...headAt(270)],
@@ -113,5 +117,14 @@ export default {
   globe: [ring, ellipse(12, 12, 4, 9.25), line(2.75, 12, 21.25, 12)],
   bullseye: [ring, circle(12, 12, 5.5), circle(12, 12, 1.75)],
   gauge: ['M4.2 17.5A8.5 8.5 0 1 1 19.8 17.5', line(12, 14, 15.75, 9.75), dot(12, 14, 0.75), line(6.25, 12.5, 7.25, 12.75), line(17.75, 12.5, 16.75, 12.75), line(12, 6, 12, 7)],
+  scissors: [circle(6, 6, 2.75), circle(6, 18, 2.75), line(8.1, 7.8, 20.5, 18), line(8.1, 16.2, 20.5, 6)],
+  crop: ['M6.5 3V15.5A2 2 0 0 0 8.5 17.5H21', 'M3 6.5H15.5A2 2 0 0 1 17.5 8.5V21'],
+  'rotate-left': flipX(rotateRight),
+  'rotate-right': rotateRight,
+  'flip-horizontal': [flipHalf, flipX(flipHalf), ...[3, 7.5, 12, 16.5].map((y) => line(12, y, 12, y + 1.5)), line(12, 21, 12, 21)],
+  archive: [rect(3, 4, 18, 4.5, 1.5), 'M4.5 8.5V18.5A2 2 0 0 0 6.5 20.5H17.5A2 2 0 0 0 19.5 18.5V8.5', line(10, 12.5, 14, 12.5)],
+  keyboard: [rect(2.5, 6, 19, 12, 2), ...[6.5, 10, 14, 17.5].map((x) => dot(x, 10, 0.35)), line(8, 14.25, 16, 14.25)],
+  command: 'M9 9V6.25A2.75 2.75 0 1 0 6.25 9H17.75A2.75 2.75 0 1 0 15 6.25V17.75A2.75 2.75 0 1 0 17.75 15H6.25A2.75 2.75 0 1 0 9 17.75Z',
+  terminal: [rect(2.5, 4, 19, 16, 2), poly(7, 9.5, 9.5, 12, 7, 14.5), line(12, 14.5, 16.5, 14.5)],
 };
 

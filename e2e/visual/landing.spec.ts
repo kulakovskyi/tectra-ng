@@ -96,7 +96,7 @@ test.describe('landing', () => {
   test('the numbers count up to their values', async ({ page }) => {
     await page.locator('.stats__grid').scrollIntoViewIfNeeded();
     await page.evaluate(() => window.scrollBy(0, 400));
-    await expect(page.locator('.stat__value').nth(1)).toHaveText('334');
+    await expect(page.locator('.stat__value').nth(1)).toHaveText('366');
   });
 
   test('the catalog counts the components of each group', async ({ page }) => {

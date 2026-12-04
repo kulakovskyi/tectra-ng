@@ -36,4 +36,6 @@ export default {
   'grip-vertical': [6, 12, 18].flatMap((y) => [9, 15].map((x) => dot(x, y, 0.75))),
   'spinner-dotted': [0, 45, 90, 135, 180, 225, 270, 315].flatMap((deg) => rotate(deg, dot(12, 3.75, 0.85))),
   spinner: arc(12, 12, 8.5, 0, 280),
+  'circle-half': [ring, fill('M12 2.75A9.25 9.25 0 0 1 12 21.25Z')],
+  infinity: 'M12 12C10 9.5 8.5 8 6.5 8A4 4 0 0 0 6.5 16C8.5 16 10 14.5 12 12C14 9.5 15.5 8 17.5 8A4 4 0 0 1 17.5 16C15.5 16 14 14.5 12 12Z',
 };

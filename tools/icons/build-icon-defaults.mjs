@@ -5,6 +5,16 @@ import { iconConstant } from './icon-constant.mjs';
 const root = join(new URL('.', import.meta.url).pathname, '../..');
 const check = process.argv.includes('--check');
 const PACKAGES = ['ui', 'blocks', 'charts', 'utils', 'editor', 'code-editor'];
+const NOT_ICONS = {
+  'packages/charts/line': ['brush'],
+  'packages/code-editor': ['redo'],
+  'packages/editor': ['bug', 'cake', 'coffee', 'fire', 'redo', 'rocket'],
+  'packages/ui/breadcrumb': ['command'],
+  'packages/ui/file-upload': ['archive'],
+  'packages/ui/panel-menu': ['command'],
+  'packages/ui/popover': ['keyboard'],
+  'packages/ui/table': ['leaf'],
+};
 
 const iconsSource = readFileSync(join(root, 'packages/icons/src/icons.ts'), 'utf8');
 const ICON_NAMES = new Set([...iconsSource.matchAll(/^ {2}\| '([^']+)'/gm)].map((match) => match[1]));
@@ -71,11 +81,12 @@ let written = 0;
 for (const pkg of PACKAGES) {
   for (const entry of entryPoints(join(root, 'packages', pkg))) {
     const files = sourceFiles(entry);
+    const notIcons = new Set(NOT_ICONS[relative(root, entry)] ?? []);
     const names = new Set();
     for (const file of files) {
       const code = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
       for (const match of code.matchAll(/['"`]([a-z0-9-]+)['"`]/g)) {
-        if (ICON_NAMES.has(match[1])) {
+        if (ICON_NAMES.has(match[1]) && !notIcons.has(match[1])) {
           names.add(match[1]);
         }
       }
