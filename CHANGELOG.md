@@ -1,3 +1,13 @@
+## 0.4.10 (2026-12-04)
+
+### 🚀 Features
+
+- **icons:** 32 new icons and a GitHub link in the docs header ([#59](https://github.com/kulakovskyi/tectra-ng/pull/59))
+
+### ❤️ Thank You
+
+- Andriy @kulakovskyi
+
 ## 0.4.9 (2026-12-02)
 
 ### 🩹 Fixes
