@@ -37,7 +37,7 @@ describe('icons', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('has the full icon set, one constant per icon', () => {
-    expect(Object.keys(TX_ICONS).length).toBe(334);
+    expect(Object.keys(TX_ICONS).length).toBe(366);
     expect(TX_ICONS.trash).toBe(txIconTrash);
     expect(isTxIconName('chevron-down')).toBe(true);
     expect(isTxIconName('pi-check')).toBe(false);

@@ -15,6 +15,7 @@ export type TxIconName =
   | 'angle-left'
   | 'angle-right'
   | 'angle-up'
+  | 'archive'
   | 'arrow-circle-down'
   | 'arrow-circle-left'
   | 'arrow-circle-right'
@@ -52,9 +53,12 @@ export type TxIconName =
   | 'bookmark'
   | 'box'
   | 'briefcase'
+  | 'brush'
+  | 'bug'
   | 'building-columns'
   | 'building'
   | 'bullseye'
+  | 'cake'
   | 'calculator'
   | 'calendar-clock'
   | 'calendar-minus'
@@ -87,6 +91,7 @@ export type TxIconName =
   | 'chevron-right'
   | 'chevron-up'
   | 'circle-fill'
+  | 'circle-half'
   | 'circle'
   | 'clipboard'
   | 'clock'
@@ -96,14 +101,17 @@ export type TxIconName =
   | 'cloud'
   | 'code-branch'
   | 'code'
+  | 'coffee'
   | 'cog'
   | 'columns-2'
+  | 'command'
   | 'comment'
   | 'comments'
   | 'compass'
   | 'compress'
   | 'copy'
   | 'credit-card'
+  | 'crop'
   | 'crown'
   | 'database'
   | 'delete-left'
@@ -144,14 +152,20 @@ export type TxIconName =
   | 'filter-fill'
   | 'filter-slash'
   | 'filter'
+  | 'fingerprint'
+  | 'fire'
   | 'flag-fill'
   | 'flag'
+  | 'flip-horizontal'
   | 'folder-open'
   | 'folder-plus'
   | 'folder'
   | 'forward'
   | 'gauge'
   | 'gift'
+  | 'git-commit'
+  | 'git-merge'
+  | 'git-pull-request'
   | 'globe'
   | 'graduation-cap'
   | 'grid-2'
@@ -181,11 +195,15 @@ export type TxIconName =
   | 'inbox'
   | 'indent'
   | 'indian-rupee'
+  | 'infinity'
   | 'info-circle'
   | 'info'
   | 'italic'
   | 'key'
+  | 'keyboard'
   | 'language'
+  | 'layers'
+  | 'leaf'
   | 'lightbulb'
   | 'link'
   | 'list-check'
@@ -220,23 +238,34 @@ export type TxIconName =
   | 'pencil'
   | 'percentage'
   | 'phone'
+  | 'plane'
   | 'play-circle'
   | 'play'
+  | 'plug'
   | 'plus-circle'
   | 'plus'
   | 'pound'
   | 'power-off'
   | 'print'
+  | 'puzzle'
   | 'qrcode'
   | 'question-circle'
   | 'question'
   | 'receipt'
   | 'rectangle-xmark'
+  | 'redo'
   | 'refresh'
   | 'replay'
   | 'reply'
+  | 'robot'
+  | 'rocket'
+  | 'rotate-left'
+  | 'rotate-right'
   | 'rows-2'
+  | 'rss'
+  | 'ruler'
   | 'save'
+  | 'scissors'
   | 'search-minus'
   | 'search-plus'
   | 'search'
@@ -299,6 +328,7 @@ export type TxIconName =
   | 'tablet'
   | 'tag'
   | 'tags'
+  | 'terminal'
   | 'text-color'
   | 'text'
   | 'th-large'
@@ -330,8 +360,10 @@ export type TxIconName =
   | 'volume-off'
   | 'volume-up'
   | 'wallet'
+  | 'wand-magic'
   | 'warehouse'
   | 'wave-pulse'
+  | 'webhook'
   | 'wifi'
   | 'window-maximize'
   | 'window-minimize'
@@ -363,6 +395,8 @@ export const txIconAngleLeft: TxIconPath[] = ["M14 8L10 12L14 16"];
 export const txIconAngleRight: TxIconPath[] = ["M10 16L14 12L10 8"];
 /** The `angle-up` icon. */
 export const txIconAngleUp: TxIconPath[] = ["M16 14L12 10L8 14"];
+/** The `archive` icon. */
+export const txIconArchive: TxIconPath[] = ["M4.5 4H19.5A1.5 1.5 0 0 1 21 5.5V7A1.5 1.5 0 0 1 19.5 8.5H4.5A1.5 1.5 0 0 1 3 7V5.5A1.5 1.5 0 0 1 4.5 4Z", "M4.5 8.5V18.5A2 2 0 0 0 6.5 20.5H17.5A2 2 0 0 0 19.5 18.5V8.5", "M10 12.5L14 12.5"];
 /** The `arrow-circle-down` icon. */
 export const txIconArrowCircleDown: TxIconPath[] = ["M2.75 12A9.25 9.25 0 1 0 21.25 12A9.25 9.25 0 1 0 2.75 12Z", "M12 7.5L12 16.5", "M8.5 13L12 16.5L15.5 13"];
 /** The `arrow-circle-left` icon. */
@@ -437,12 +471,18 @@ export const txIconBookmark: TxIconPath[] = ["M6.5 3.5H17.5A1 1 0 0 1 18.5 4.5V2
 export const txIconBox: TxIconPath[] = ["M12 3L20.5 7.5L20.5 16.5L12 21L3.5 16.5L3.5 7.5Z", "M3.5 7.5L12 12L20.5 7.5", "M12 12L12 21"];
 /** The `briefcase` icon. */
 export const txIconBriefcase: TxIconPath[] = ["M5 7H19A2 2 0 0 1 21 9V18A2 2 0 0 1 19 20H5A2 2 0 0 1 3 18V9A2 2 0 0 1 5 7Z", "M8.5 7V5A1.5 1.5 0 0 1 10 3.5H14A1.5 1.5 0 0 1 15.5 5V7", "M3 12.5L21 12.5"];
+/** The `brush` icon. */
+export const txIconBrush: TxIconPath[] = ["M10.75 13L19.5 4.25A1.6 1.6 0 0 1 21.75 6.5L13 15.25", "M10.75 13C8.5 12.5 6.5 14 6.25 16.25C6 18.5 5 19.75 3 20.5C5.5 21.5 9 21.5 11 19.75C12.5 18.4 13.5 17 13 15.25Z"];
+/** The `bug` icon. */
+export const txIconBug: TxIconPath[] = ["M7.5 14.25A4.5 5.75 0 1 0 16.5 14.25A4.5 5.75 0 1 0 7.5 14.25Z", "M9 8.75A3 3 0 0 1 15 8.75", "M12 11L12 20", "M10.25 6L8.75 3.75", "M13.75 6L15.25 3.75", "M7.5 12L4.5 10.5", "M7.5 14.5L4 14.5", "M7.9 17L4.5 18.5", "M16.5 12L19.5 10.5", "M16.5 14.5L20 14.5", "M16.1 17L19.5 18.5"];
 /** The `building-columns` icon. */
 export const txIconBuildingColumns: TxIconPath[] = ["M12 3L21 8L3 8Z", "M5.5 10.5L5.5 17.5", "M9.8 10.5L9.8 17.5", "M14.2 10.5L14.2 17.5", "M18.5 10.5L18.5 17.5", "M3 20.5L21 20.5"];
 /** The `building` icon. */
 export const txIconBuilding: TxIconPath[] = ["M6.5 3H17.5A1.5 1.5 0 0 1 19 4.5V19.5A1.5 1.5 0 0 1 17.5 21H6.5A1.5 1.5 0 0 1 5 19.5V4.5A1.5 1.5 0 0 1 6.5 3Z", "M9 7L10 7", "M14 7L15 7", "M9 11L10 11", "M14 11L15 11", "M9 15L10 15", "M14 15L15 15", "M10.5 21L10.5 18L13.5 18L13.5 21"];
 /** The `bullseye` icon. */
 export const txIconBullseye: TxIconPath[] = ["M2.75 12A9.25 9.25 0 1 0 21.25 12A9.25 9.25 0 1 0 2.75 12Z", "M6.5 12A5.5 5.5 0 1 0 17.5 12A5.5 5.5 0 1 0 6.5 12Z", "M10.25 12A1.75 1.75 0 1 0 13.75 12A1.75 1.75 0 1 0 10.25 12Z"];
+/** The `cake` icon. */
+export const txIconCake: TxIconPath[] = ["M4 20.5V13.5A2 2 0 0 1 6 11.5H18A2 2 0 0 1 20 13.5V20.5", "M2.5 20.5L21.5 20.5", "M4 15.5C6 15.5 6 17 8 17C10 17 10 15.5 12 15.5C14 15.5 14 17 16 17C18 17 18 15.5 20 15.5", "M8 8L8 11.5", { d: "M7.1 5.5A0.9 0.9 0 1 0 8.9 5.5A0.9 0.9 0 1 0 7.1 5.5Z", fill: true }, "M12 8L12 11.5", { d: "M11.1 5.5A0.9 0.9 0 1 0 12.9 5.5A0.9 0.9 0 1 0 11.1 5.5Z", fill: true }, "M16 8L16 11.5", { d: "M15.1 5.5A0.9 0.9 0 1 0 16.9 5.5A0.9 0.9 0 1 0 15.1 5.5Z", fill: true }];
 /** The `calculator` icon. */
 export const txIconCalculator: TxIconPath[] = ["M7.5 3H16.5A2.5 2.5 0 0 1 19 5.5V18.5A2.5 2.5 0 0 1 16.5 21H7.5A2.5 2.5 0 0 1 5 18.5V5.5A2.5 2.5 0 0 1 7.5 3Z", "M8.75 6H15.25A0.75 0.75 0 0 1 16 6.75V8.75A0.75 0.75 0 0 1 15.25 9.5H8.75A0.75 0.75 0 0 1 8 8.75V6.75A0.75 0.75 0 0 1 8.75 6Z", { d: "M8.15 13A0.6 0.6 0 1 0 9.35 13A0.6 0.6 0 1 0 8.15 13Z", fill: true }, { d: "M11.4 13A0.6 0.6 0 1 0 12.6 13A0.6 0.6 0 1 0 11.4 13Z", fill: true }, { d: "M14.65 13A0.6 0.6 0 1 0 15.85 13A0.6 0.6 0 1 0 14.65 13Z", fill: true }, { d: "M8.15 16.75A0.6 0.6 0 1 0 9.35 16.75A0.6 0.6 0 1 0 8.15 16.75Z", fill: true }, { d: "M11.4 16.75A0.6 0.6 0 1 0 12.6 16.75A0.6 0.6 0 1 0 11.4 16.75Z", fill: true }, { d: "M14.65 16.75A0.6 0.6 0 1 0 15.85 16.75A0.6 0.6 0 1 0 14.65 16.75Z", fill: true }];
 /** The `calendar-clock` icon. */
@@ -507,6 +547,8 @@ export const txIconChevronRight: TxIconPath[] = ["M9 18L15 12L9 6"];
 export const txIconChevronUp: TxIconPath[] = ["M18 15L12 9L6 15"];
 /** The `circle-fill` icon. */
 export const txIconCircleFill: TxIconPath[] = [{ d: "M2.75 12A9.25 9.25 0 1 0 21.25 12A9.25 9.25 0 1 0 2.75 12Z", fill: true }];
+/** The `circle-half` icon. */
+export const txIconCircleHalf: TxIconPath[] = ["M2.75 12A9.25 9.25 0 1 0 21.25 12A9.25 9.25 0 1 0 2.75 12Z", { d: "M12 2.75A9.25 9.25 0 0 1 12 21.25Z", fill: true }];
 /** The `circle` icon. */
 export const txIconCircle: TxIconPath[] = ["M2.75 12A9.25 9.25 0 1 0 21.25 12A9.25 9.25 0 1 0 2.75 12Z"];
 /** The `clipboard` icon. */
@@ -525,10 +567,14 @@ export const txIconCloud: TxIconPath[] = ["M7 18.5A4.5 4.5 0 0 1 6.4 9.55A6 6 0 
 export const txIconCodeBranch: TxIconPath[] = ["M4 5.5A2 2 0 1 0 8 5.5A2 2 0 1 0 4 5.5Z", "M4 18.5A2 2 0 1 0 8 18.5A2 2 0 1 0 4 18.5Z", "M16 5.5A2 2 0 1 0 20 5.5A2 2 0 1 0 16 5.5Z", "M6 7.5L6 16.5", "M18 7.5V9A3 3 0 0 1 15 12H9A3 3 0 0 0 6 15"];
 /** The `code` icon. */
 export const txIconCode: TxIconPath[] = ["M8 7L3 12L8 17", "M16 7L21 12L16 17"];
+/** The `coffee` icon. */
+export const txIconCoffee: TxIconPath[] = ["M4.5 9.5H16V15A4.5 4.5 0 0 1 11.5 19.5H9A4.5 4.5 0 0 1 4.5 15Z", "M16 11H17.5A2.5 2.5 0 0 1 17.5 16H15.6", "M8.25 3.5L8.25 6.5", "M12.25 3.5L12.25 6.5"];
 /** The `cog` icon. */
 export const txIconCog: TxIconPath[] = ["M10.12 5L10.68 2.59L13.32 2.59L13.88 5L15.63 5.72L17.72 4.41L19.59 6.28L18.28 8.38L19 10.12L21.41 10.68L21.41 13.32L19 13.88L18.28 15.63L19.59 17.72L17.72 19.59L15.63 18.28L13.88 19L13.32 21.41L10.68 21.41L10.12 19L8.38 18.28L6.28 19.59L4.41 17.72L5.72 15.63L5 13.88L2.59 13.32L2.59 10.68L5 10.12L5.72 8.38L4.41 6.28L6.28 4.41L8.37 5.72Z", "M9 12A3 3 0 1 0 15 12A3 3 0 1 0 9 12Z"];
 /** The `columns-2` icon. */
 export const txIconColumns2: TxIconPath[] = ["M6 3.5H18A2.5 2.5 0 0 1 20.5 6V18A2.5 2.5 0 0 1 18 20.5H6A2.5 2.5 0 0 1 3.5 18V6A2.5 2.5 0 0 1 6 3.5Z", "M12 3.5L12 20.5"];
+/** The `command` icon. */
+export const txIconCommand: TxIconPath[] = ["M9 9V6.25A2.75 2.75 0 1 0 6.25 9H17.75A2.75 2.75 0 1 0 15 6.25V17.75A2.75 2.75 0 1 0 17.75 15H6.25A2.75 2.75 0 1 0 9 17.75Z"];
 /** The `comment` icon. */
 export const txIconComment: TxIconPath[] = ["M12 4C16.7 4 20.5 7.1 20.5 11C20.5 14.9 16.7 18 12 18C10.9 18 9.85 17.85 8.9 17.55L4.5 19.5L5.6 15.8C4.3 14.55 3.5 12.85 3.5 11C3.5 7.1 7.3 4 12 4Z"];
 /** The `comments` icon. */
@@ -541,6 +587,8 @@ export const txIconCompress: TxIconPath[] = ["M3.5 8.5L8.5 8.5L8.5 3.5", "M15.5 
 export const txIconCopy: TxIconPath[] = ["M15 7.5V5A1.5 1.5 0 0 0 13.5 3.5H5.5A1.5 1.5 0 0 0 4 5V16A1.5 1.5 0 0 0 5.5 17.5H9", "M15 7.5H10.5A1.5 1.5 0 0 0 9 9V19A1.5 1.5 0 0 0 10.5 20.5H18.5A1.5 1.5 0 0 0 20 19V12.5Z", "M15 7.5V12.5H20"];
 /** The `credit-card` icon. */
 export const txIconCreditCard: TxIconPath[] = ["M4.5 5H19.5A2 2 0 0 1 21.5 7V17A2 2 0 0 1 19.5 19H4.5A2 2 0 0 1 2.5 17V7A2 2 0 0 1 4.5 5Z", "M2.5 10L21.5 10", "M6 15L10 15"];
+/** The `crop` icon. */
+export const txIconCrop: TxIconPath[] = ["M6.5 3V15.5A2 2 0 0 0 8.5 17.5H21", "M3 6.5H15.5A2 2 0 0 1 17.5 8.5V21"];
 /** The `crown` icon. */
 export const txIconCrown: TxIconPath[] = ["M4 18L3 7.5L8 11.5L12 5L16 11.5L21 7.5L20 18Z", "M4.5 21L19.5 21"];
 /** The `database` icon. */
@@ -621,10 +669,16 @@ export const txIconFilterFill: TxIconPath[] = [{ d: "M3.5 4.5H20.5L14 12.5V19L10
 export const txIconFilterSlash: TxIconPath[] = ["M12.5 4.5H3.5L10 12.5V21L14 19V12.5L15.42 10.75", "M15.75 3L21 8.25", "M21 3L15.75 8.25"];
 /** The `filter` icon. */
 export const txIconFilter: TxIconPath[] = ["M3.5 4.5H20.5L14 12.5V19L10 21V12.5Z"];
+/** The `fingerprint` icon. */
+export const txIconFingerprint: TxIconPath[] = ["M4.15 6.41A10.25 10.25 0 0 1 19.85 6.41", "M5.75 18.5C5 17 4.75 15.5 4.75 13A7.25 7.25 0 0 1 19.25 13C19.25 14 19.2 15 19 16", "M8.25 20C7.9 18.5 7.75 15 7.75 13A4.25 4.25 0 0 1 16.25 13C16.25 15.5 16 18 15.25 20.5", "M12 13C12 15.5 11.75 18.5 11 21"];
+/** The `fire` icon. */
+export const txIconFire: TxIconPath[] = ["M12 21C8.7 21 6.5 18.7 6.5 15.6C6.5 11.5 10 9.5 10.5 5.5C12.5 6.8 13.8 8.8 14 11C14.8 10.3 15.3 9.3 15.5 8.2C16.9 10 17.5 12.5 17.5 15.6C17.5 18.7 15.3 21 12 21Z"];
 /** The `flag-fill` icon. */
 export const txIconFlagFill: TxIconPath[] = ["M5 21L5 3.5", { d: "M5 4.5C9 2.5 11 6.5 15 4.5C16.5 3.75 18 3.75 19 4.5V14C18 13.25 16.5 13.25 15 14C11 16 9 12 5 14Z", fill: true }];
 /** The `flag` icon. */
 export const txIconFlag: TxIconPath[] = ["M5 21L5 3.5", "M5 4.5C9 2.5 11 6.5 15 4.5C16.5 3.75 18 3.75 19 4.5V14C18 13.25 16.5 13.25 15 14C11 16 9 12 5 14Z"];
+/** The `flip-horizontal` icon. */
+export const txIconFlipHorizontal: TxIconPath[] = ["M9.5 5.5L9.5 18.5L3.5 18.5Z", "M14.5 5.5L14.5 18.5L20.5 18.5Z", "M12 3L12 4.5", "M12 7.5L12 9", "M12 12L12 13.5", "M12 16.5L12 18", "M12 21L12 21"];
 /** The `folder-open` icon. */
 export const txIconFolderOpen: TxIconPath[] = ["M3.5 17.5V7.5A2 2 0 0 1 5.5 5.5H9.5L11.5 7.5H17A2 2 0 0 1 19 9.5V10.5", "M3.5 17.5L6 11.8A2 2 0 0 1 7.85 10.5H20A1 1 0 0 1 20.9 11.9L18.4 18.3A2 2 0 0 1 16.55 19.5H5.5A2 2 0 0 1 3.5 17.5Z"];
 /** The `folder-plus` icon. */
@@ -637,6 +691,12 @@ export const txIconForward: TxIconPath[] = ["M3.5 6L11.5 12L3.5 18Z", "M12 6L20 
 export const txIconGauge: TxIconPath[] = ["M4.2 17.5A8.5 8.5 0 1 1 19.8 17.5", "M12 14L15.75 9.75", { d: "M11.25 14A0.75 0.75 0 1 0 12.75 14A0.75 0.75 0 1 0 11.25 14Z", fill: true }, "M6.25 12.5L7.25 12.75", "M17.75 12.5L16.75 12.75", "M12 6L12 7"];
 /** The `gift` icon. */
 export const txIconGift: TxIconPath[] = ["M4.5 8H19.5A1 1 0 0 1 20.5 9V11A1 1 0 0 1 19.5 12H4.5A1 1 0 0 1 3.5 11V9A1 1 0 0 1 4.5 8Z", "M5 12V19A1.5 1.5 0 0 0 6.5 20.5H17.5A1.5 1.5 0 0 0 19 19V12", "M12 8L12 20.5", "M12 8C10.5 8 7.5 7.5 7.5 5.5A2 2 0 0 1 9.5 3.5C11 3.5 12 6 12 8C12 6 13 3.5 14.5 3.5A2 2 0 0 1 16.5 5.5C16.5 7.5 13.5 8 12 8"];
+/** The `git-commit` icon. */
+export const txIconGitCommit: TxIconPath[] = ["M8.5 12A3.5 3.5 0 1 0 15.5 12A3.5 3.5 0 1 0 8.5 12Z", "M3 12L8.5 12", "M15.5 12L21 12"];
+/** The `git-merge` icon. */
+export const txIconGitMerge: TxIconPath[] = ["M4 5.5A2 2 0 1 0 8 5.5A2 2 0 1 0 4 5.5Z", "M4 18.5A2 2 0 1 0 8 18.5A2 2 0 1 0 4 18.5Z", "M16 15A2 2 0 1 0 20 15A2 2 0 1 0 16 15Z", "M6 7.5L6 16.5", "M6 7.5V9A6 6 0 0 0 12 15H16"];
+/** The `git-pull-request` icon. */
+export const txIconGitPullRequest: TxIconPath[] = ["M4 5.5A2 2 0 1 0 8 5.5A2 2 0 1 0 4 5.5Z", "M4 18.5A2 2 0 1 0 8 18.5A2 2 0 1 0 4 18.5Z", "M6 7.5L6 16.5", "M16 18.5A2 2 0 1 0 20 18.5A2 2 0 1 0 16 18.5Z", "M18 16.5V9A3 3 0 0 0 15 6H11.5", "M13.5 4L11.5 6L13.5 8"];
 /** The `globe` icon. */
 export const txIconGlobe: TxIconPath[] = ["M2.75 12A9.25 9.25 0 1 0 21.25 12A9.25 9.25 0 1 0 2.75 12Z", "M8 12A4 9.25 0 1 0 16 12A4 9.25 0 1 0 8 12Z", "M2.75 12L21.25 12"];
 /** The `graduation-cap` icon. */
@@ -695,6 +755,8 @@ export const txIconInbox: TxIconPath[] = ["M3.5 13H8L9.5 15.5H14.5L16 13H20.5", 
 export const txIconIndent: TxIconPath[] = ["M4 5L20 5", "M11 10L20 10", "M11 14L20 14", "M4 19L20 19", "M4 9L7 12L4 15"];
 /** The `indian-rupee` icon. */
 export const txIconIndianRupee: TxIconPath[] = ["M6 4.5L18 4.5", "M6 8.5L18 8.5", "M9 4.5H10.5A4 4 0 0 1 10.5 12.5H6.5L14.5 20"];
+/** The `infinity` icon. */
+export const txIconInfinity: TxIconPath[] = ["M12 12C10 9.5 8.5 8 6.5 8A4 4 0 0 0 6.5 16C8.5 16 10 14.5 12 12C14 9.5 15.5 8 17.5 8A4 4 0 0 1 17.5 16C15.5 16 14 14.5 12 12Z"];
 /** The `info-circle` icon. */
 export const txIconInfoCircle: TxIconPath[] = ["M2.75 12A9.25 9.25 0 1 0 21.25 12A9.25 9.25 0 1 0 2.75 12Z", "M12 11L12 16.5", { d: "M11.4 7.75A0.6 0.6 0 1 0 12.6 7.75A0.6 0.6 0 1 0 11.4 7.75Z", fill: true }];
 /** The `info` icon. */
@@ -703,8 +765,14 @@ export const txIconInfo: TxIconPath[] = ["M12 10.5L12 18.5", { d: "M11.3 6.25A0.
 export const txIconItalic: TxIconPath[] = ["M10 4.5L17 4.5", "M7 19.5L14 19.5", "M13.5 4.5L10.5 19.5"];
 /** The `key` icon. */
 export const txIconKey: TxIconPath[] = ["M3.75 15.5A4.25 4.25 0 1 0 12.25 15.5A4.25 4.25 0 1 0 3.75 15.5Z", "M11 12.5L19.5 4", "M16.5 7L18.75 9.25", "M14.25 9.25L16 11"];
+/** The `keyboard` icon. */
+export const txIconKeyboard: TxIconPath[] = ["M4.5 6H19.5A2 2 0 0 1 21.5 8V16A2 2 0 0 1 19.5 18H4.5A2 2 0 0 1 2.5 16V8A2 2 0 0 1 4.5 6Z", { d: "M6.15 10A0.35 0.35 0 1 0 6.85 10A0.35 0.35 0 1 0 6.15 10Z", fill: true }, { d: "M9.65 10A0.35 0.35 0 1 0 10.35 10A0.35 0.35 0 1 0 9.65 10Z", fill: true }, { d: "M13.65 10A0.35 0.35 0 1 0 14.35 10A0.35 0.35 0 1 0 13.65 10Z", fill: true }, { d: "M17.15 10A0.35 0.35 0 1 0 17.85 10A0.35 0.35 0 1 0 17.15 10Z", fill: true }, "M8 14.25L16 14.25"];
 /** The `language` icon. */
 export const txIconLanguage: TxIconPath[] = ["M3 6L12 6", "M7.5 3.75L7.5 6", "M10.25 6C9.25 9.75 6.75 12.75 3.5 14.5", "M5.5 9C7 11.25 8.75 12.75 11 13.75", "M12 20.5L16 10.5L20 20.5", "M13.4 17L18.6 17"];
+/** The `layers` icon. */
+export const txIconLayers: TxIconPath[] = ["M12 3.5L21 8L12 12.5L3 8Z", "M3 12L12 16.5L21 12", "M3 16L12 20.5L21 16"];
+/** The `leaf` icon. */
+export const txIconLeaf: TxIconPath[] = ["M5 19C5 10 10 4.5 20 4.5C20 14 14.5 19 5 19Z", "M4 20L13.5 10.5"];
 /** The `lightbulb` icon. */
 export const txIconLightbulb: TxIconPath[] = ["M9 17.5V15.8C7.2 14.6 6 12.6 6 10.5A6 6 0 0 1 18 10.5C18 12.6 16.8 14.6 15 15.8V17.5Z", "M9.5 20.5L14.5 20.5"];
 /** The `link` icon. */
@@ -773,10 +841,14 @@ export const txIconPencil: TxIconPath[] = ["M15.5 4.5A2.1 2.1 0 0 1 19.5 8.5L8 2
 export const txIconPercentage: TxIconPath[] = ["M18.5 5.5L5.5 18.5", "M4.75 7A2.25 2.25 0 1 0 9.25 7A2.25 2.25 0 1 0 4.75 7Z", "M14.75 17A2.25 2.25 0 1 0 19.25 17A2.25 2.25 0 1 0 14.75 17Z"];
 /** The `phone` icon. */
 export const txIconPhone: TxIconPath[] = ["M8.6 3.5H5.75A1.75 1.75 0 0 0 4 5.25C4 13.4 10.6 20 18.75 20A1.75 1.75 0 0 0 20.5 18.25V15.4L16.5 13.75L14.5 15.75C11.7 14.5 9.5 12.3 8.25 9.5L10.25 7.5Z"];
+/** The `plane` icon. */
+export const txIconPlane: TxIconPath[] = ["M21 16V14L13.5 9.5V4.5A1.5 1.5 0 0 0 10.5 4.5V9.5L3 14V16L10.5 13.5V18.5L8.5 20V21.5L12 20.5L15.5 21.5V20L13.5 18.5V13.5Z"];
 /** The `play-circle` icon. */
 export const txIconPlayCircle: TxIconPath[] = ["M2.75 12A9.25 9.25 0 1 0 21.25 12A9.25 9.25 0 1 0 2.75 12Z", "M10 8.5L15.5 12L10 15.5Z"];
 /** The `play` icon. */
 export const txIconPlay: TxIconPath[] = ["M7 4.5L19 12L7 19.5Z"];
+/** The `plug` icon. */
+export const txIconPlug: TxIconPath[] = ["M9 3L9 7", "M15 3L15 7", "M6.5 7H17.5V11A5.5 5.5 0 0 1 6.5 11Z", "M12 16.5L12 21"];
 /** The `plus-circle` icon. */
 export const txIconPlusCircle: TxIconPath[] = ["M2.75 12A9.25 9.25 0 1 0 21.25 12A9.25 9.25 0 1 0 2.75 12Z", "M12 8L12 16", "M8 12L16 12"];
 /** The `plus` icon. */
@@ -787,6 +859,8 @@ export const txIconPound: TxIconPath[] = ["M16.75 6.75A3.75 3.75 0 0 0 9.75 8.5V
 export const txIconPowerOff: TxIconPath[] = ["M7.05 6.55A8 8 0 1 0 16.95 6.55", "M12 3L12 11"];
 /** The `print` icon. */
 export const txIconPrint: TxIconPath[] = ["M7 9L7 3.5L17 3.5L17 9", "M7 17.5H5A2 2 0 0 1 3 15.5V11A2 2 0 0 1 5 9H19A2 2 0 0 1 21 11V15.5A2 2 0 0 1 19 17.5H17", "M8 14H16A1 1 0 0 1 17 15V19.5A1 1 0 0 1 16 20.5H8A1 1 0 0 1 7 19.5V15A1 1 0 0 1 8 14Z"];
+/** The `puzzle` icon. */
+export const txIconPuzzle: TxIconPath[] = ["M4 7.5H9.8A2.25 2.25 0 1 1 13.2 7.5H17V11.3A2.25 2.25 0 1 1 17 14.7V20H4Z"];
 /** The `qrcode` icon. */
 export const txIconQrcode: TxIconPath[] = ["M4.5 3.5H9A1 1 0 0 1 10 4.5V9A1 1 0 0 1 9 10H4.5A1 1 0 0 1 3.5 9V4.5A1 1 0 0 1 4.5 3.5Z", "M15 3.5H19.5A1 1 0 0 1 20.5 4.5V9A1 1 0 0 1 19.5 10H15A1 1 0 0 1 14 9V4.5A1 1 0 0 1 15 3.5Z", "M4.5 14H9A1 1 0 0 1 10 15V19.5A1 1 0 0 1 9 20.5H4.5A1 1 0 0 1 3.5 19.5V15A1 1 0 0 1 4.5 14Z", { d: "M6.25 6.75A0.5 0.5 0 1 0 7.25 6.75A0.5 0.5 0 1 0 6.25 6.75Z", fill: true }, { d: "M16.75 6.75A0.5 0.5 0 1 0 17.75 6.75A0.5 0.5 0 1 0 16.75 6.75Z", fill: true }, { d: "M6.25 17.25A0.5 0.5 0 1 0 7.25 17.25A0.5 0.5 0 1 0 6.25 17.25Z", fill: true }, "M14.5 14H16A0.5 0.5 0 0 1 16.5 14.5V16A0.5 0.5 0 0 1 16 16.5H14.5A0.5 0.5 0 0 1 14 16V14.5A0.5 0.5 0 0 1 14.5 14Z", "M18.5 18H20A0.5 0.5 0 0 1 20.5 18.5V20A0.5 0.5 0 0 1 20 20.5H18.5A0.5 0.5 0 0 1 18 20V18.5A0.5 0.5 0 0 1 18.5 18Z", { d: "M18.75 15.25A0.5 0.5 0 1 0 19.75 15.25A0.5 0.5 0 1 0 18.75 15.25Z", fill: true }, { d: "M14.75 19.25A0.5 0.5 0 1 0 15.75 19.25A0.5 0.5 0 1 0 14.75 19.25Z", fill: true }];
 /** The `question-circle` icon. */
@@ -797,16 +871,32 @@ export const txIconQuestion: TxIconPath[] = ["M8.5 8.75A3.5 3.5 0 1 1 13.6 11.9C
 export const txIconReceipt: TxIconPath[] = ["M5 3.5V20.5L7.33 19L9.67 20.5L12 19L14.33 20.5L16.67 19L19 20.5V3.5L16.67 5L14.33 3.5L12 5L9.67 3.5L7.33 5Z", "M8.5 9L15.5 9", "M8.5 12.25L15.5 12.25", "M8.5 15.5L12.5 15.5"];
 /** The `rectangle-xmark` icon. */
 export const txIconRectangleXmark: TxIconPath[] = ["M4.5 5H19.5A2 2 0 0 1 21.5 7V17A2 2 0 0 1 19.5 19H4.5A2 2 0 0 1 2.5 17V7A2 2 0 0 1 4.5 5Z", "M9.5 9.5L14.5 14.5", "M14.5 9.5L9.5 14.5"];
+/** The `redo` icon. */
+export const txIconRedo: TxIconPath[] = ["M15.5 14L20 9.5L15.5 5", "M20 9.5L9 9.5A5 5 180 0 0 9 19.5L12.5 19.5"];
 /** The `refresh` icon. */
 export const txIconRefresh: TxIconPath[] = ["M17.66 6.34A8 8 0 1 1 12 4", "M9.5 1.5L12 4L9.5 6.5"];
 /** The `replay` icon. */
 export const txIconReplay: TxIconPath[] = ["M6.34 6.34A8 8 180 1 0 12 4", "M14.5 1.5L12 4L14.5 6.5"];
 /** The `reply` icon. */
 export const txIconReply: TxIconPath[] = ["M4 19.5V16A6.5 6.5 0 0 1 10.5 9.5H20", "M15.5 5L20 9.5L15.5 14"];
+/** The `robot` icon. */
+export const txIconRobot: TxIconPath[] = ["M7 8H17A2.5 2.5 0 0 1 19.5 10.5V17A2.5 2.5 0 0 1 17 19.5H7A2.5 2.5 0 0 1 4.5 17V10.5A2.5 2.5 0 0 1 7 8Z", "M12 5L12 8", { d: "M11 4A1 1 0 1 0 13 4A1 1 0 1 0 11 4Z", fill: true }, { d: "M8.25 12.5A1 1 0 1 0 10.25 12.5A1 1 0 1 0 8.25 12.5Z", fill: true }, { d: "M13.75 12.5A1 1 0 1 0 15.75 12.5A1 1 0 1 0 13.75 12.5Z", fill: true }, "M10 16L14 16", "M2.5 12L2.5 15.5", "M21.5 12L21.5 15.5"];
+/** The `rocket` icon. */
+export const txIconRocket: TxIconPath[] = ["M12 2.5C15.5 5 16.5 9 16 13.5L14.5 16.5H9.5L8 13.5C7.5 9 8.5 5 12 2.5Z", "M10.25 9A1.75 1.75 0 1 0 13.75 9A1.75 1.75 0 1 0 10.25 9Z", "M8 12.5L5 15.5V19L9 16.5", "M16 12.5L19 15.5V19L15 16.5", "M12 19L12 21.5"];
+/** The `rotate-left` icon. */
+export const txIconRotateLeft: TxIconPath[] = ["M18.5 10.5L12.5 10.5A2 2 180 0 0 10.5 12.5L10.5 18.5A2 2 180 0 0 12.5 20.5L18.5 20.5A2 2 180 0 0 20.5 18.5L20.5 12.5A2 2 180 0 0 18.5 10.5Z", "M16.5 6.5L11 6.5A5 5 180 0 0 6 11.5L6 15", "M8.5 12.5L6 15L3.5 12.5"];
+/** The `rotate-right` icon. */
+export const txIconRotateRight: TxIconPath[] = ["M5.5 10.5H11.5A2 2 0 0 1 13.5 12.5V18.5A2 2 0 0 1 11.5 20.5H5.5A2 2 0 0 1 3.5 18.5V12.5A2 2 0 0 1 5.5 10.5Z", "M7.5 6.5H13A5 5 0 0 1 18 11.5V15", "M15.5 12.5L18 15L20.5 12.5"];
 /** The `rows-2` icon. */
 export const txIconRows2: TxIconPath[] = ["M6 3.5H18A2.5 2.5 0 0 1 20.5 6V18A2.5 2.5 0 0 1 18 20.5H6A2.5 2.5 0 0 1 3.5 18V6A2.5 2.5 0 0 1 6 3.5Z", "M3.5 12L20.5 12"];
+/** The `rss` icon. */
+export const txIconRss: TxIconPath[] = [{ d: "M4.25 18.5A1.25 1.25 0 1 0 6.75 18.5A1.25 1.25 0 1 0 4.25 18.5Z", fill: true }, "M4.5 11.5A8 8 0 0 1 12.5 19.5", "M4.5 4.5A15 15 0 0 1 19.5 19.5"];
+/** The `ruler` icon. */
+export const txIconRuler: TxIconPath[] = ["M3.87 15.18L15.18 3.87A1.5 1.5 -45 0 1 17.3 3.87L20.13 6.7A1.5 1.5 -45 0 1 20.13 8.82L8.82 20.13A1.5 1.5 -45 0 1 6.7 20.13L3.87 17.3A1.5 1.5 -45 0 1 3.87 15.18Z", "M5.28 13.77L7.4 15.89", "M7.4 11.65L8.82 13.06", "M9.53 9.53L11.65 11.65", "M11.65 7.4L13.06 8.82", "M13.77 5.28L15.89 7.4"];
 /** The `save` icon. */
 export const txIconSave: TxIconPath[] = ["M5.5 3.5H15.5L20.5 8.5V18.5A2 2 0 0 1 18.5 20.5H5.5A2 2 0 0 1 3.5 18.5V5.5A2 2 0 0 1 5.5 3.5Z", "M7.5 3.5L7.5 8L14.5 8L14.5 3.5", "M7.5 20.5V14.5A1 1 0 0 1 8.5 13.5H15.5A1 1 0 0 1 16.5 14.5V20.5"];
+/** The `scissors` icon. */
+export const txIconScissors: TxIconPath[] = ["M3.25 6A2.75 2.75 0 1 0 8.75 6A2.75 2.75 0 1 0 3.25 6Z", "M3.25 18A2.75 2.75 0 1 0 8.75 18A2.75 2.75 0 1 0 3.25 18Z", "M8.1 7.8L20.5 18", "M8.1 16.2L20.5 6"];
 /** The `search-minus` icon. */
 export const txIconSearchMinus: TxIconPath[] = ["M4 10.5A6.5 6.5 0 1 0 17 10.5A6.5 6.5 0 1 0 4 10.5Z", "M15.25 15.25L20 20", "M8 10.5L13 10.5"];
 /** The `search-plus` icon. */
@@ -931,6 +1021,8 @@ export const txIconTablet: TxIconPath[] = ["M7 3H17A2.5 2.5 0 0 1 19.5 5.5V18.5A
 export const txIconTag: TxIconPath[] = ["M3.5 4.5V11.1A2 2 0 0 0 4.1 12.5L11.5 19.9A2 2 0 0 0 14.3 19.9L19.9 14.3A2 2 0 0 0 19.9 11.5L12.5 4.1A2 2 0 0 0 11.1 3.5H4.5A1 1 0 0 0 3.5 4.5Z", { d: "M7.25 8A0.75 0.75 0 1 0 8.75 8A0.75 0.75 0 1 0 7.25 8Z", fill: true }];
 /** The `tags` icon. */
 export const txIconTags: TxIconPath[] = ["M2.5 4.5V10.6A2 2 0 0 0 3.1 12L10 18.9A2 2 0 0 0 12.8 18.9L17.9 13.8A2 2 0 0 0 17.9 11L11 4.1A2 2 0 0 0 9.6 3.5H3.5A1 1 0 0 0 2.5 4.5Z", { d: "M6 7.75A0.75 0.75 0 1 0 7.5 7.75A0.75 0.75 0 1 0 6 7.75Z", fill: true }, "M14 3.5L20.9 10.4A2 2 0 0 1 20.9 13.2L15.5 18.6"];
+/** The `terminal` icon. */
+export const txIconTerminal: TxIconPath[] = ["M4.5 4H19.5A2 2 0 0 1 21.5 6V18A2 2 0 0 1 19.5 20H4.5A2 2 0 0 1 2.5 18V6A2 2 0 0 1 4.5 4Z", "M7 9.5L9.5 12L7 14.5", "M12 14.5L16.5 14.5"];
 /** The `text-color` icon. */
 export const txIconTextColor: TxIconPath[] = ["M6.5 15.5L12 3.5L17.5 15.5", "M8.5 11.25L15.5 11.25", { d: "M5 18.75H19A1 1 0 0 1 20 19.75V19.75A1 1 0 0 1 19 20.75H5A1 1 0 0 1 4 19.75V19.75A1 1 0 0 1 5 18.75Z", fill: true }];
 /** The `text` icon. */
@@ -993,10 +1085,14 @@ export const txIconVolumeOff: TxIconPath[] = ["M3.5 9.5H7L11.5 5.5V18.5L7 14.5H3
 export const txIconVolumeUp: TxIconPath[] = ["M3.5 9.5H7L11.5 5.5V18.5L7 14.5H3.5Z", "M15 9.25A3.75 3.75 0 0 1 15 14.75", "M17.75 6.25A8 8 0 0 1 17.75 17.75"];
 /** The `wallet` icon. */
 export const txIconWallet: TxIconPath[] = ["M17.5 7.5V5.5A1.5 1.5 0 0 0 16 4H5A2 2 0 0 0 3 6V18A2 2 0 0 0 5 20H19A2 2 0 0 0 21 18V9.5A2 2 0 0 0 19 7.5H5A2 2 0 0 1 3 5.5", "M16.5 11.75H19.5A1.5 1.5 0 0 1 21 13.25V14.75A1.5 1.5 0 0 1 19.5 16.25H16.5A1.5 1.5 0 0 1 15 14.75V13.25A1.5 1.5 0 0 1 16.5 11.75Z", { d: "M17 14A0.5 0.5 0 1 0 18 14A0.5 0.5 0 1 0 17 14Z", fill: true }];
+/** The `wand-magic` icon. */
+export const txIconWandMagic: TxIconPath[] = ["M4 20L14.5 9.5", "M17.5 3L18.2 4.8L20 5.5L18.2 6.2L17.5 8L16.8 6.2L15 5.5L16.8 4.8Z", "M20 10L20 13", "M18.5 11.5L21.5 11.5", "M10 3L10 6", "M8.5 4.5L11.5 4.5"];
 /** The `warehouse` icon. */
 export const txIconWarehouse: TxIconPath[] = ["M3 20.5V9L12 4L21 9V20.5", "M7 20.5L7 12.5L17 12.5L17 20.5", "M7 16.5L17 16.5"];
 /** The `wave-pulse` icon. */
 export const txIconWavePulse: TxIconPath[] = ["M2.5 12L6.5 12L9 6L13 18L15.5 12L21.5 12"];
+/** The `webhook` icon. */
+export const txIconWebhook: TxIconPath[] = ["M9.75 5.75A2.25 2.25 0 1 0 14.25 5.75A2.25 2.25 0 1 0 9.75 5.75Z", "M3.5 17.5A2.25 2.25 0 1 0 8 17.5A2.25 2.25 0 1 0 3.5 17.5Z", "M16 17.5A2.25 2.25 0 1 0 20.5 17.5A2.25 2.25 0 1 0 16 17.5Z", "M10.9 7.75L6.9 15.5", "M8 17.5L16 17.5", "M13.1 7.75L17.1 15.5"];
 /** The `wifi` icon. */
 export const txIconWifi: TxIconPath[] = [{ d: "M11.25 18.75A0.75 0.75 0 1 0 12.75 18.75A0.75 0.75 0 1 0 11.25 18.75Z", fill: true }, "M8.9 15.4A4.4 4.4 0 0 1 15.1 15.4", "M5.9 12.4A8.6 8.6 0 0 1 18.1 12.4", "M2.9 9.4A12.9 12.9 0 0 1 21.1 9.4"];
 /** The `window-maximize` icon. */
@@ -1021,6 +1117,7 @@ export const TX_ICONS: Record<TxIconName, TxIconPath[]> = {
   'angle-left': txIconAngleLeft,
   'angle-right': txIconAngleRight,
   'angle-up': txIconAngleUp,
+  'archive': txIconArchive,
   'arrow-circle-down': txIconArrowCircleDown,
   'arrow-circle-left': txIconArrowCircleLeft,
   'arrow-circle-right': txIconArrowCircleRight,
@@ -1058,9 +1155,12 @@ export const TX_ICONS: Record<TxIconName, TxIconPath[]> = {
   'bookmark': txIconBookmark,
   'box': txIconBox,
   'briefcase': txIconBriefcase,
+  'brush': txIconBrush,
+  'bug': txIconBug,
   'building-columns': txIconBuildingColumns,
   'building': txIconBuilding,
   'bullseye': txIconBullseye,
+  'cake': txIconCake,
   'calculator': txIconCalculator,
   'calendar-clock': txIconCalendarClock,
   'calendar-minus': txIconCalendarMinus,
@@ -1093,6 +1193,7 @@ export const TX_ICONS: Record<TxIconName, TxIconPath[]> = {
   'chevron-right': txIconChevronRight,
   'chevron-up': txIconChevronUp,
   'circle-fill': txIconCircleFill,
+  'circle-half': txIconCircleHalf,
   'circle': txIconCircle,
   'clipboard': txIconClipboard,
   'clock': txIconClock,
@@ -1102,14 +1203,17 @@ export const TX_ICONS: Record<TxIconName, TxIconPath[]> = {
   'cloud': txIconCloud,
   'code-branch': txIconCodeBranch,
   'code': txIconCode,
+  'coffee': txIconCoffee,
   'cog': txIconCog,
   'columns-2': txIconColumns2,
+  'command': txIconCommand,
   'comment': txIconComment,
   'comments': txIconComments,
   'compass': txIconCompass,
   'compress': txIconCompress,
   'copy': txIconCopy,
   'credit-card': txIconCreditCard,
+  'crop': txIconCrop,
   'crown': txIconCrown,
   'database': txIconDatabase,
   'delete-left': txIconDeleteLeft,
@@ -1150,14 +1254,20 @@ export const TX_ICONS: Record<TxIconName, TxIconPath[]> = {
   'filter-fill': txIconFilterFill,
   'filter-slash': txIconFilterSlash,
   'filter': txIconFilter,
+  'fingerprint': txIconFingerprint,
+  'fire': txIconFire,
   'flag-fill': txIconFlagFill,
   'flag': txIconFlag,
+  'flip-horizontal': txIconFlipHorizontal,
   'folder-open': txIconFolderOpen,
   'folder-plus': txIconFolderPlus,
   'folder': txIconFolder,
   'forward': txIconForward,
   'gauge': txIconGauge,
   'gift': txIconGift,
+  'git-commit': txIconGitCommit,
+  'git-merge': txIconGitMerge,
+  'git-pull-request': txIconGitPullRequest,
   'globe': txIconGlobe,
   'graduation-cap': txIconGraduationCap,
   'grid-2': txIconGrid2,
@@ -1187,11 +1297,15 @@ export const TX_ICONS: Record<TxIconName, TxIconPath[]> = {
   'inbox': txIconInbox,
   'indent': txIconIndent,
   'indian-rupee': txIconIndianRupee,
+  'infinity': txIconInfinity,
   'info-circle': txIconInfoCircle,
   'info': txIconInfo,
   'italic': txIconItalic,
   'key': txIconKey,
+  'keyboard': txIconKeyboard,
   'language': txIconLanguage,
+  'layers': txIconLayers,
+  'leaf': txIconLeaf,
   'lightbulb': txIconLightbulb,
   'link': txIconLink,
   'list-check': txIconListCheck,
@@ -1226,23 +1340,34 @@ export const TX_ICONS: Record<TxIconName, TxIconPath[]> = {
   'pencil': txIconPencil,
   'percentage': txIconPercentage,
   'phone': txIconPhone,
+  'plane': txIconPlane,
   'play-circle': txIconPlayCircle,
   'play': txIconPlay,
+  'plug': txIconPlug,
   'plus-circle': txIconPlusCircle,
   'plus': txIconPlus,
   'pound': txIconPound,
   'power-off': txIconPowerOff,
   'print': txIconPrint,
+  'puzzle': txIconPuzzle,
   'qrcode': txIconQrcode,
   'question-circle': txIconQuestionCircle,
   'question': txIconQuestion,
   'receipt': txIconReceipt,
   'rectangle-xmark': txIconRectangleXmark,
+  'redo': txIconRedo,
   'refresh': txIconRefresh,
   'replay': txIconReplay,
   'reply': txIconReply,
+  'robot': txIconRobot,
+  'rocket': txIconRocket,
+  'rotate-left': txIconRotateLeft,
+  'rotate-right': txIconRotateRight,
   'rows-2': txIconRows2,
+  'rss': txIconRss,
+  'ruler': txIconRuler,
   'save': txIconSave,
+  'scissors': txIconScissors,
   'search-minus': txIconSearchMinus,
   'search-plus': txIconSearchPlus,
   'search': txIconSearch,
@@ -1305,6 +1430,7 @@ export const TX_ICONS: Record<TxIconName, TxIconPath[]> = {
   'tablet': txIconTablet,
   'tag': txIconTag,
   'tags': txIconTags,
+  'terminal': txIconTerminal,
   'text-color': txIconTextColor,
   'text': txIconText,
   'th-large': txIconThLarge,
@@ -1336,8 +1462,10 @@ export const TX_ICONS: Record<TxIconName, TxIconPath[]> = {
   'volume-off': txIconVolumeOff,
   'volume-up': txIconVolumeUp,
   'wallet': txIconWallet,
+  'wand-magic': txIconWandMagic,
   'warehouse': txIconWarehouse,
   'wave-pulse': txIconWavePulse,
+  'webhook': txIconWebhook,
   'wifi': txIconWifi,
   'window-maximize': txIconWindowMaximize,
   'window-minimize': txIconWindowMinimize,

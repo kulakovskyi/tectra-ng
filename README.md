@@ -38,7 +38,7 @@
 
 ## Why tectra
 
-- **Everything in one kit** — 80+ components (forms, data, overlays, navigation, feedback, date and time), 22 page blocks, 23 SVG charts, a rich text editor, a code editor with diff, 334 icons, brand logos and country flags.
+- **Everything in one kit** — 80+ components (forms, data, overlays, navigation, feedback, date and time), 22 page blocks, 23 SVG charts, a rich text editor, a code editor with diff, 366 icons, brand logos and country flags.
 - **Modern Angular only** — standalone, signal inputs and models, OnPush, zoneless; works with reactive, template-driven and signal forms.
 - **Server rendering out of the box** — every component prerenders and hydrates without a layout jump.
 - **Your design, from tokens** — light and dark mode, 3 styles, 17 primary colours and 13 surfaces; change any component with `dt`, add classes with `pt`, or turn styles off with `unstyled`.
@@ -113,7 +113,7 @@ Try before installing: the bolt button on every example of [tectra-ng.com](https
 | [`@tectra-ng/core`](packages/core) | behaviour without looks: config, overlay, a11y, forms, i18n, styles, ripple | ✓ |
 | [`@tectra-ng/themes`](packages/themes) | semantic light / dark tokens, component tokens, presets | ✓ |
 | [`@tectra-ng/tokens`](packages/tokens) | palettes, radius, typography, shadows, motion — plain data | ✓ |
-| [`@tectra-ng/icons`](packages/icons) | 334 outline icons and `<tx-icon>` | ✓ |
+| [`@tectra-ng/icons`](packages/icons) | 366 outline icons and `<tx-icon>` | ✓ |
 | [`@tectra-ng/brand-icons`](packages/brand-icons) | brand logos from Simple Icons (CC0) | ✓ |
 | [`@tectra-ng/flags`](packages/flags) | country flags, rectangle and circle, loaded one by one | ✓ |
 | [`@tectra-ng/editor`](packages/editor) | rich text editor on the ProseMirror core and a renderer for saved text | — |

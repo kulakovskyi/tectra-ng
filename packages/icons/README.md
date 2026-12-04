@@ -1,6 +1,6 @@
 # @tectra-ng/icons
 
-334 outline icons drawn for tectra on a 24 × 24 grid: round caps and joins, one stroke width, filled variants where the name says `-fill`. Names are plain words (`check`, `times`, `pencil`, `chevron-down`, `sort-amount-up-alt`…); a `pi-` prefix is accepted and dropped. Brand logos are not part of the set.
+366 outline icons drawn for tectra on a 24 × 24 grid: round caps and joins, one stroke width, filled variants where the name says `-fill`. Names are plain words (`check`, `times`, `pencil`, `chevron-down`, `sort-amount-up-alt`…); a `pi-` prefix is accepted and dropped. Brand logos are not part of the set.
 
 ```html
 <tx-icon [name]="'trash'" />
@@ -23,7 +23,7 @@ A name nobody registered draws nothing; in development the console says which na
 ## Inputs
 | Name | Description |
 |---|---|
-| name | Icon name — one of the 334 tectra icons or any icon registered with `provideTxIcons` |
+| name | Icon name — one of the 366 tectra icons or any icon registered with `provideTxIcons` |
 
 ## More icons
 `provideTxIcons(set)` in `app.config` adds icons to the registry, so `<tx-icon>` and every `[icon]` input (button, toggle-button) can use them by name. A set is `{ name: paths[] }` on the 24 × 24 grid; a path is a `d` string (stroked) or `{ d, fill: true, stroke: false, transform }`. Brand logos ship this way in `@tectra-ng/brand-icons`; your own logo goes the same way:
