@@ -2,9 +2,11 @@ import { NgComponentOutlet, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Injector, TemplateRef, type Type, computed, inject, input } from '@angular/core';
 import { type DiagramLabel, type DiagramSceneNode, diagramShapePolygon, invertDiagramMatrix, transformDiagramPoint } from '@tectra-ng/diagram/model';
 import { TX_DIAGRAM_NODE, type TxDiagramNodeState } from './diagram-node-context';
-import type { TxDiagramNodeContext, TxDiagramNodePortsContext } from './diagram.types';
+import type { TxDiagramBand, TxDiagramNodeContext, TxDiagramNodePortsContext } from './diagram.types';
 import { injectTokens } from '@tectra-ng/core/config';
 import { DIAGRAM_THEME } from './diagram.theme';
+import { provideTxIconDefaults } from '@tectra-ng/icons';
+import { DIAGRAM_ICON_DEFAULTS } from './diagram.icons';
 
 const LABEL_ALIGN = { start: '0%', center: '-50%', end: '-100%' } as const;
 const LABEL_BASELINE = { top: '0%', middle: '-50%', bottom: '-100%', baseline: '-80%' } as const;
@@ -37,6 +39,32 @@ const LABEL_BASELINE = { top: '0%', middle: '-50%', bottom: '-100%', baseline: '
         <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="context()" [ngTemplateOutletInjector]="injector" />
       } @else if (unavailable()) {
         <span class="tx-diagram-node-unavailable">{{ unavailableText() }}</span>
+      }
+      @if (band(); as band) {
+        @if (band.header; as header) {
+          <div
+            class="tx-diagram-band-header"
+            [class.tx-diagram-band-header--vertical]="band.vertical"
+            [style.left.px]="header.x - box.x"
+            [style.top.px]="header.y - box.y"
+            [style.width.px]="header.width"
+            [style.height.px]="header.height"
+          >
+            <span class="tx-diagram-band-title">{{ band.title }}</span>
+          </div>
+        }
+        @for (phase of band.phases; track phase.id) {
+          <div
+            class="tx-diagram-band-header tx-diagram-phase-header"
+            [class.tx-diagram-band-header--vertical]="!!band.phaseVertical"
+            [style.left.px]="phase.header.x - box.x"
+            [style.top.px]="phase.header.y - box.y"
+            [style.width.px]="phase.header.width"
+            [style.height.px]="phase.header.height"
+          >
+            <span class="tx-diagram-band-title">{{ phase.title }}</span>
+          </div>
+        }
       }
       @for (label of labels(); track label.id) {
         <span
@@ -76,6 +104,8 @@ const LABEL_BASELINE = { top: '0%', middle: '-50%', bottom: '-100%', baseline: '
     '[attr.data-selected]': 'selected()',
     '[attr.data-hovered]': 'hovered() || null',
     '[attr.data-ports-active]': 'portsActive() || null',
+    '[attr.data-band]': 'entry().node.pool ? "pool" : entry().node.laneOf ? "lane" : null',
+    '[attr.data-collapsed]': 'band()?.collapsed || null',
     '[attr.data-focused]': 'focused() || null',
     '[attr.data-container]': '!!entry().node.container || null',
     '[attr.data-frame]': 'entry().node.frame || null',
@@ -86,6 +116,7 @@ const LABEL_BASELINE = { top: '0%', middle: '-50%', bottom: '-100%', baseline: '
     '[style.z-index]': 'zIndex()',
     '[style.clip-path]': 'clipPath()',
   },
+  viewProviders: [provideTxIconDefaults(DIAGRAM_ICON_DEFAULTS)],
 })
 export class TxDiagramNodeView {
   private readonly diagramTheme = injectTokens(DIAGRAM_THEME);
@@ -116,7 +147,8 @@ export class TxDiagramNodeView {
     zoom: this.zoom,
   };
   readonly injector = Injector.create({ providers: [{ provide: TX_DIAGRAM_NODE, useValue: this.state }], parent: inject(Injector) });
-  readonly labels = computed(() => this.entry().node.labels);
+  readonly band = input<TxDiagramBand | null>(null);
+  readonly labels = computed(() => (this.band() ? [] : this.entry().node.labels));
   readonly ariaLabel = computed(() => (this.selected() ? this.selectedText().replace('{name}', this.name()) : this.name()));
 
   readonly transform = computed(() => {

@@ -314,4 +314,51 @@ test.describe('diagram canvas', () => {
     await expect(connect).toHaveAttribute('aria-pressed', 'true');
     await expect(root.locator('tx-diagram-viewport')).toHaveAttribute('data-tool', 'connect');
   });
+
+  test('groups, follows page links, edits lanes and searches', async ({ page }) => {
+    const groups = example(page, 'groups');
+    await groups.locator('tx-diagram-viewport').scrollIntoViewIfNeeded();
+    const draft = await groups.locator('[data-node-id="draft"]').boundingBox();
+    if (!draft) {
+      throw new Error('draft');
+    }
+    await page.mouse.click(draft.x + 40, draft.y + 20);
+    await groups.getByRole('button', { name: 'Group selection' }).click();
+    await expect(groups.locator('[data-node-id="group"]')).toHaveCount(1);
+    await groups.getByRole('button', { name: 'Move into team' }).click();
+    await expect(groups.locator('.status')).toContainText('team holds 2');
+
+    const pages = example(page, 'pages-and-layers');
+    await pages.locator('tx-diagram-viewport').scrollIntoViewIfNeeded();
+    const billing = await pages.locator('[data-node-id="billing"]').boundingBox();
+    if (!billing) {
+      throw new Error('billing');
+    }
+    await page.mouse.click(billing.x + 40, billing.y + 20);
+    await pages.getByRole('button', { name: 'Open the linked page' }).click();
+    await expect(pages.locator('[data-node-id="invoice"]')).toHaveAttribute('data-focused', 'true');
+    await pages.getByText('Flow visible', { exact: true }).click();
+    await expect(pages.locator('[data-node-id="invoice"]')).toHaveCount(0);
+
+    const lanes = example(page, 'swimlanes');
+    await lanes.locator('tx-diagram-viewport').scrollIntoViewIfNeeded();
+    const sales = await lanes.locator('[data-node-id="sales"]').boundingBox();
+    if (!sales) {
+      throw new Error('sales');
+    }
+    await page.mouse.click(sales.x + 30, sales.y + sales.height - 20);
+    const divider = lanes.getByRole('separator', { name: 'Resize lane Sales' });
+    await divider.focus();
+    await page.keyboard.press('Shift+ArrowDown');
+    await expect(lanes.locator('.status')).toContainText('Sales 180');
+    await lanes.getByText('Vertical', { exact: true }).click();
+    await expect(lanes.locator('.status')).toContainText('update done');
+
+    const search = example(page, 'search');
+    await search.locator('tx-diagram-viewport').scrollIntoViewIfNeeded();
+    await search.getByRole('searchbox', { name: 'Search the page' }).fill('billing');
+    await expect(search.getByRole('option')).toHaveCount(3);
+    await search.getByRole('option', { name: /^Billing service/ }).click();
+    await expect(search.locator('[data-node-id="billing"]')).toHaveAttribute('data-selected', 'true');
+  });
 });

@@ -248,6 +248,86 @@
     }
   }
 
+  .tx-diagram-node[data-band] {
+    --tx-diagram-node-fill: var(--tx-diagram-band-fill);
+  }
+
+  .tx-diagram-node[data-band='lane'] .tx-diagram-node-shape rect {
+    stroke: var(--tx-diagram-band-border);
+  }
+
+  .tx-diagram-band-header {
+    background: var(--tx-diagram-band-header-fill);
+    border: 1px solid var(--tx-diagram-band-border);
+    color: var(--tx-diagram-band-header-color);
+    font-size: var(--tx-diagram-band-header-font-size);
+    font-weight: var(--tx-diagram-band-header-font-weight);
+  }
+
+  .tx-diagram-lane-divider {
+    width: var(--tx-diagram-handle-hit);
+    height: var(--tx-diagram-handle-hit);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: ns-resize;
+
+    &[data-horizontal='false'] {
+      cursor: ew-resize;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: calc((var(--tx-diagram-handle-hit) - var(--tx-diagram-handle-size)) / 2) 2px;
+      background: var(--tx-diagram-handle-fill);
+      border: 1px solid var(--tx-diagram-selection-color);
+      border-radius: var(--tx-diagram-handle-size);
+    }
+
+    &[data-horizontal='false']::after {
+      inset: 2px calc((var(--tx-diagram-handle-hit) - var(--tx-diagram-handle-size)) / 2);
+    }
+  }
+
+  .tx-diagram-lane-grip,
+  .tx-diagram-link-button {
+    width: var(--tx-diagram-handle-hit);
+    height: var(--tx-diagram-handle-hit);
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--tx-diagram-band-border);
+    border-radius: var(--tx-diagram-handle-radius);
+    background: var(--tx-diagram-handle-fill);
+    color: var(--tx-diagram-band-header-color);
+    cursor: grab;
+  }
+
+  .tx-diagram-link-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .tx-diagram-lane-grip::after {
+    content: '';
+    position: absolute;
+    inset: 7px 6px;
+    border-block: 2px solid currentColor;
+    opacity: 0.6;
+  }
+
+  .tx-diagram-lane-divider,
+  .tx-diagram-lane-grip,
+  .tx-diagram-link-button {
+    &:focus-visible {
+      outline: 2px solid var(--tx-focus-ring-color);
+      outline-offset: 1px;
+    }
+  }
+
   .tx-diagram-port-button {
     width: var(--tx-diagram-handle-hit);
     height: var(--tx-diagram-handle-hit);
@@ -556,8 +636,34 @@
   }
 }
 
+.tx-diagram-band-header {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.tx-diagram-band-header--vertical .tx-diagram-band-title {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.tx-diagram-band-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+  max-height: 100%;
+}
+
 .tx-diagram-handle,
-.tx-diagram-port-button {
+.tx-diagram-port-button,
+.tx-diagram-lane-divider,
+.tx-diagram-lane-grip,
+.tx-diagram-link-button {
   position: absolute;
   transform: translate(-50%, -50%);
   pointer-events: auto;

@@ -208,6 +208,13 @@ export class DiagramEditor {
       }
       current = current.parentId ? this.store.getRecord('nodes', current.parentId) : undefined;
     }
+    const node = this.store.getRecord('nodes', id);
+    if (node?.laneOf && (permission === 'move' || permission === 'resize' || permission === 'rotate' || permission === 'duplicate' || permission === 'delete' || permission === 'order')) {
+      return diagnostic('invalid-command', '', 'Lanes follow their pool.');
+    }
+    if (node?.pool && permission === 'resize') {
+      return diagnostic('invalid-command', '', 'A pool takes the size of its lanes.');
+    }
     if (this.options.constraints?.get(id)?.[permission] === false) {
       return diagnostic('invalid-command', '', 'The record does not allow this edit.');
     }

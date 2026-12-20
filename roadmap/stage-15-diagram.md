@@ -133,12 +133,12 @@ Done 2026-12-20: diagram tokens (`diagram.tokens.ts`, light / dark), `tx-diagram
 
 - [x] Copy / cut / paste through native events and `navigator.clipboard`, custom transports (`clipboardTransport`), cut only after a successful write, in-memory fallback; fragment format v1 (`tectra.diagram.fragment`), graph closure with outside ends turned into free points, new ids with remapped references (ports, labels, compartment rows), paste target (page, layer, parent, offset 24 / 24 growing with each paste, or a point), limits (8M chars, 1,000 nodes, 4,000 connectors); duplicate without the system clipboard
 
-## 15.11 Structure ⬜
+## 15.11 Structure ✅
 
-- [ ] Containers and groups: `sizing` fixed / children, padding, min size, `clip`, `containment`, `collapsed` (proxies for boundary connectors), visual frames; `group` / `ungroup` / `reparent` keeping world placement through rotated parents; cross-page subgraph moves
-- [ ] Pages and layers: structure commands (`page-add` / `-update` / `-remove`, `layer-add` / `-update` / `-order` / `-remove` with relocation), visibility and locks, insertion layer, page links (`link`, `navigatePage`, reveal after render)
-- [ ] Swimlanes: pools (horizontal / vertical, header position and sizes), lanes and phases (insert, update, order, remove with relocation, collapse to a 32 strip), content transfer, divider and reorder gestures with keys (±5 / ±20), `layoutDiagramPool`
-- [ ] Search: `queryDiagramSemanticPage` (names, labels, ports, layers, ancestors, connections; limit 20, max 50) and reveal of unavailable results with reasons
+- [x] Containers and groups: `sizing` fixed / children, padding, min size, `clip`, `containment`, `collapsed` (proxies for boundary connectors), visual frames; `group` / `ungroup` / `reparent` keeping world placement through rotated parents; cross-page subgraph moves with link updates (`structure()`)
+- [x] Pages and layers: structure commands (`page-add` / `-update` / `-remove`, `layer-add` / `-update` / `-order` / `-remove` with relocation), visibility and locks, page links (`link`, open button, `navigatePage`, `followLink`, reveal and focus after the page shows); the canvas measures itself again for a new page
+- [x] Swimlanes: pools (horizontal / vertical, header position and sizes), lanes and phases (insert, update, order, remove with relocation or cascade, collapse to a 32 strip), content transfer with fit checks, orientation change turning the content, divider and reorder gestures with keys (±5 / ±20, one place), `layoutDiagramPool`; lanes follow their pool, pools size to their lanes (`swimlanes()`)
+- [x] Search: `queryDiagramSemanticPage` (names, labels, ports, layers, ancestors, connections; every word, case and accent insensitive; limit 20, max 50) and unavailable results with reasons (`hidden-layer`, `collapsed`, `not-visible`)
 
 ## 15.12 Symbols and palette — `diagram/palette` ⬜
 

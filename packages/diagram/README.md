@@ -44,6 +44,7 @@ Its own package — `tectra-ng` does not include it yet.
 | Name | Description |
 |---|---|
 | commit | Every committed change: `{ transactionId, origin, baseRevision, revision, model, patches }` |
+| navigatePage | A page link was followed: `{ pageId, nodeId? }`; set `pageId` to show it, the canvas then reveals and focuses the node |
 
 ## Methods — tx-diagram
 | Name | Description |
@@ -62,6 +63,9 @@ Its own package — `tectra-ng` does not include it yet.
 | clipboardText() | Clipboard text of the selection, or `null` |
 | pasteText(text) | Pastes clipboard text: new ids, references kept inside the content, each paste shifted by 24 more |
 | removeCut(ids) | Deletes what was cut, once its copy is written |
+| structure() | Structure editing: `execute(command)` / `availability(command)` for `group`, `ungroup`, `reparent` (keeps the world place, moves whole subgraphs across pages), `container`, `page-add` / `-update` / `-remove`, `layer-add` / `-update` / `-order` / `-remove` |
+| swimlanes() | Swimlane editing: `create`, `update`, `lane-insert` / `-update` / `-order` / `-remove`, `phase-insert` / `-update` / `-order` / `-remove`, `remove`, `transfer`; content that would not fit is refused |
+| followLink(nodeId) | Follows the page link of a node (emits `navigatePage`); returns whether it has one |
 | insert(spec, at?) | Creates a node of `spec.type` at the centre of the visible area (or at a world point), selects and focuses it |
 
 ## Inputs — tx-diagram-viewport
@@ -135,6 +139,8 @@ Its own package — `tectra-ng` does not include it yet.
 | Alt + R | Turns the selection by 15° (Shift: back) |
 | Ctrl / ⌘ + ] / [ | Brings the selection forward / sends it backward; with } / { to the front / back |
 | V / H | Select tool / Pan tool |
+| Arrow keys on a lane divider | Resizes the lane by 5 units (Shift: 20) |
+| Arrow keys on a lane grip | Moves the lane one place |
 | F2 / Enter on a focused item | Edits its text in place (Enter saves, Shift + Enter adds a line, Escape cancels) |
 | Enter / Space on a handle | Resizes by 10% from that corner, or turns by 15° |
 | C | Turns the Connect tool on or off |

@@ -9,10 +9,13 @@ import {
   booleanAttribute,
   forwardRef,
   computed,
+  effect,
   inject,
   input,
   signal,
+  untracked,
 } from '@angular/core';
+import { provideTxIconDefaults, TxIcon } from '@tectra-ng/icons';
 import { injectPassThrough, injectTokens, injectUnstyled, type TxPassThrough, type TxPassThroughOptions } from '@tectra-ng/core/config';
 import { formatMessage, injectTranslations } from '@tectra-ng/core/i18n';
 import { optionalBoolean } from '@tectra-ng/core/utils';
@@ -26,6 +29,7 @@ import {
   type DiagramSceneConnector,
   type DiagramSceneNode,
   diagramLabelPlacement,
+  layoutDiagramPool,
   transformDiagramPoint,
   unionDiagramBounds,
 } from '@tectra-ng/diagram/model';
@@ -36,7 +40,8 @@ import { TxDiagramNodeView } from './diagram-node.component';
 import { TX_DIAGRAM_PORT_HOST, type TxDiagramPortHost } from './diagram-ports.directive';
 import { TxDiagram } from './diagram.component';
 import { DIAGRAM_THEME } from './diagram.theme';
-import type { TxDiagramEdgeLayer, TxDiagramPart } from './diagram.types';
+import type { TxDiagramBand, TxDiagramEdgeLayer, TxDiagramPart } from './diagram.types';
+import { DIAGRAM_ICON_DEFAULTS } from './diagram.icons';
 
 const GRID_SIZE = 20;
 
@@ -59,7 +64,7 @@ interface Painted<T> {
 @Component({
   selector: 'tx-diagram-viewport',
   exportAs: 'txDiagramViewport',
-  imports: [TxDiagramNodeView, TxDiagramConnectorView],
+  imports: [TxDiagramNodeView, TxDiagramConnectorView, TxIcon],
   templateUrl: './diagram-viewport.component.html',
   styleUrl: './diagram-viewport.component.scss',
   encapsulation: ViewEncapsulation.None,
@@ -90,10 +95,11 @@ interface Painted<T> {
     '(cut)': 'clipboardEvent($event, true)',
     '(paste)': 'pasteEvent($event)',
   },
+  viewProviders: [provideTxIconDefaults(DIAGRAM_ICON_DEFAULTS)],
 })
 export class TxDiagramViewport implements TxDiagramPortHost {
   private readonly diagramTheme = injectTokens(DIAGRAM_THEME);
-  private readonly root = inject(TxDiagram);
+  readonly root = inject(TxDiagram);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly translations = injectTranslations();
 
@@ -234,6 +240,190 @@ export class TxDiagramViewport implements TxDiagramPortHost {
     return { id, handles };
   });
 
+  /** Header geometry of pools and lanes by node id. */
+  readonly bands = computed(() => {
+    const scene = this.scene();
+    const bands = new Map<string, TxDiagramBand>();
+    if (!scene) {
+      return bands;
+    }
+    for (const entry of scene.nodes.values()) {
+      const pool = entry.node.pool;
+      if (!pool) {
+        continue;
+      }
+      const layout = layoutDiagramPool(pool);
+      const horizontal = pool.orientation === 'horizontal';
+      const headerLeft = (pool.headerPosition ?? (horizontal ? 'left' : 'top')) === 'left';
+      bands.set(entry.id, {
+        header: layout.header,
+        title: diagramNodeName(entry.node),
+        vertical: headerLeft,
+        phases: layout.phases.filter((phase) => phase.header).map((phase) => ({ id: phase.id, header: phase.header as DiagramBounds, title: pool.phases?.find((item) => item.id === phase.id)?.name ?? phase.id })),
+        collapsed: false,
+        phaseVertical: !horizontal,
+      });
+      for (const lane of layout.lanes) {
+        const record = pool.lanes.find((item) => item.id === lane.id);
+        bands.set(lane.id, { header: lane.header, title: record?.name ?? lane.id, vertical: horizontal, phases: [], collapsed: lane.collapsed });
+      }
+    }
+    return bands;
+  });
+
+  /** Lane dividers and grips of the selected pool or lane, in canvas pixels. */
+  readonly laneTools = computed(() => {
+    const scene = this.scene();
+    const state = this.state();
+    const editor = this.root.editor();
+    this.root.editingOptions();
+    if (!scene || !state || !editor || editor.editing.readOnly || state.selectedIds.length !== 1 || this.editing()) {
+      return null;
+    }
+    const selected = scene.nodes.get(state.selectedIds[0]);
+    const poolEntry = selected?.node.pool ? selected : selected?.node.laneOf ? scene.nodes.get(selected.node.laneOf) : undefined;
+    const pool = poolEntry?.node.pool;
+    if (!poolEntry || !pool || editor.blocked(poolEntry.id, 'content')) {
+      return null;
+    }
+    const { x, y, zoom } = state.viewport;
+    const toScreen = (point: DiagramPoint) => {
+      const world = transformDiagramPoint(poolEntry.transform, { x: point.x + poolEntry.localBounds.x, y: point.y + poolEntry.localBounds.y });
+      return { x: world.x * zoom + x, y: world.y * zoom + y };
+    };
+    const horizontal = pool.orientation === 'horizontal';
+    const layout = layoutDiagramPool(pool);
+    const t = this.texts();
+    const dividers = layout.lanes.map((lane) => {
+      const record = pool.lanes.find((item) => item.id === lane.id);
+      const b = lane.bounds;
+      const point = horizontal ? { x: b.x + b.width / 2, y: b.y + b.height } : { x: b.x + b.width, y: b.y + b.height / 2 };
+      return { laneId: lane.id, size: record?.size ?? 0, min: Math.max(32, record?.minSize ?? 0), point: toScreen(point), label: formatMessage(t.diagramResizeLane, { name: record?.name ?? lane.id }), collapsed: lane.collapsed };
+    });
+    const grips = layout.lanes.map((lane) => {
+      const record = pool.lanes.find((item) => item.id === lane.id);
+      const b = lane.bounds;
+      return { laneId: lane.id, point: toScreen({ x: b.x + 12, y: b.y + 12 }), label: formatMessage(t.diagramMoveLane, { name: record?.name ?? lane.id }) };
+    });
+    return { poolId: poolEntry.id, horizontal, dividers: dividers.filter((divider) => !divider.collapsed), grips, zoom };
+  });
+
+  /** The link button of the one selected or focused node that has a page link. */
+  readonly linkButton = computed(() => {
+    const scene = this.scene();
+    const state = this.state();
+    const id = state?.selectedIds.length === 1 ? state.selectedIds[0] : state?.focusedId;
+    const node = id ? scene?.nodes.get(id) : undefined;
+    if (!state || !node?.node.link || node.hidden) {
+      return null;
+    }
+    const { x, y, zoom } = state.viewport;
+    const box = node.worldBounds;
+    return { id: node.id, point: { x: (box.x + box.width) * zoom + x, y: box.y * zoom + y }, label: this.texts().diagramOpenLink };
+  });
+
+  private laneDrag: { poolId: string; laneId: string; start: number; size: number; min: number; horizontal: boolean; pointerId: number; mode: 'resize' | 'move'; last: number } | null = null;
+
+  laneDividerDown(event: PointerEvent, poolId: string, laneId: string, size: number, min: number, horizontal: boolean): void {
+    if (event.button !== 0) {
+      return;
+    }
+    event.stopPropagation();
+    event.preventDefault();
+    (event.currentTarget as HTMLElement | null)?.setPointerCapture?.(event.pointerId);
+    const position = horizontal ? event.clientY : event.clientX;
+    this.laneDrag = { poolId, laneId, start: position, size, min, horizontal, pointerId: event.pointerId, mode: 'resize', last: position };
+  }
+
+  laneGripDown(event: PointerEvent, poolId: string, laneId: string, horizontal: boolean): void {
+    if (event.button !== 0) {
+      return;
+    }
+    event.stopPropagation();
+    event.preventDefault();
+    (event.currentTarget as HTMLElement | null)?.setPointerCapture?.(event.pointerId);
+    const position = horizontal ? event.clientY : event.clientX;
+    this.laneDrag = { poolId, laneId, start: position, size: 0, min: 0, horizontal, pointerId: event.pointerId, mode: 'move', last: position };
+  }
+
+  laneDragMove(event: PointerEvent): void {
+    const drag = this.laneDrag;
+    if (drag && drag.pointerId === event.pointerId) {
+      drag.last = drag.horizontal ? event.clientY : event.clientX;
+    }
+  }
+
+  laneDragEnd(event: PointerEvent): void {
+    const drag = this.laneDrag;
+    if (!drag || drag.pointerId !== event.pointerId) {
+      return;
+    }
+    this.laneDrag = null;
+    const zoom = this.viewport().zoom;
+    const delta = ((drag.horizontal ? event.clientY : event.clientX) - drag.start) / zoom;
+    const swimlanes = this.root.swimlanes();
+    if (drag.mode === 'resize') {
+      if (Math.abs(delta) >= 1) {
+        swimlanes?.execute({ kind: 'lane-update', poolId: drag.poolId, laneId: drag.laneId, changes: { size: Math.max(drag.min, Math.round(drag.size + delta)) } });
+      }
+      return;
+    }
+    const pool = this.root.activeStore()?.getRecord('nodes', drag.poolId)?.pool;
+    if (!pool) {
+      return;
+    }
+    const ids = pool.lanes.map((lane) => lane.id);
+    const from = ids.indexOf(drag.laneId);
+    let offset = 0;
+    let to = from;
+    const sizes = pool.lanes.map((lane) => (lane.collapsed ? 32 : lane.size));
+    if (delta > 0) {
+      while (to < ids.length - 1 && offset + sizes[to + 1] / 2 < delta) {
+        offset += sizes[to + 1];
+        to += 1;
+      }
+    } else {
+      while (to > 0 && offset - sizes[to - 1] / 2 > delta) {
+        offset -= sizes[to - 1];
+        to -= 1;
+      }
+    }
+    if (to !== from) {
+      ids.splice(to, 0, ...ids.splice(from, 1));
+      swimlanes?.execute({ kind: 'lane-order', poolId: drag.poolId, ids });
+    }
+  }
+
+  laneDividerKey(event: KeyboardEvent, poolId: string, laneId: string, size: number, min: number, horizontal: boolean): void {
+    const grow = horizontal ? 'ArrowDown' : 'ArrowRight';
+    const shrink = horizontal ? 'ArrowUp' : 'ArrowLeft';
+    if (event.key !== grow && event.key !== shrink) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    const step = (event.shiftKey ? 20 : 5) * (event.key === grow ? 1 : -1);
+    this.root.swimlanes()?.execute({ kind: 'lane-update', poolId, laneId, changes: { size: Math.max(min, size + step) } });
+  }
+
+  laneGripKey(event: KeyboardEvent, poolId: string, laneId: string, horizontal: boolean): void {
+    const later = horizontal ? 'ArrowDown' : 'ArrowRight';
+    const earlier = horizontal ? 'ArrowUp' : 'ArrowLeft';
+    if (event.key !== later && event.key !== earlier) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    const pool = this.root.activeStore()?.getRecord('nodes', poolId)?.pool;
+    const ids = pool ? pool.lanes.map((lane) => lane.id) : [];
+    const from = ids.indexOf(laneId);
+    const to = from + (event.key === later ? 1 : -1);
+    if (from >= 0 && to >= 0 && to < ids.length) {
+      ids.splice(to, 0, ...ids.splice(from, 1));
+      this.root.swimlanes()?.execute({ kind: 'lane-order', poolId, ids });
+    }
+  }
+
   /** Port buttons of the focused node while connecting from the keyboard, in canvas pixels. */
   readonly portButtons = computed(() => {
     const scene = this.scene();
@@ -318,22 +508,34 @@ export class TxDiagramViewport implements TxDiagramPortHost {
     return name ? `${name}. ${count}` : count;
   });
 
+  private readonly measured = signal(false);
+  private fittedSession: unknown = null;
+
+  private measure(): void {
+    const session = this.root.session();
+    const element = this.host.nativeElement;
+    if (!session) {
+      return;
+    }
+    session.resize(element.clientWidth, element.clientHeight);
+    if (this.autoFit() && this.fittedSession !== session && element.clientWidth > 0 && element.clientHeight > 0 && session.fit()) {
+      this.fittedSession = session;
+    }
+  }
+
   constructor() {
     const destroyRef = inject(DestroyRef);
+    effect(() => {
+      this.root.session();
+      if (this.measured()) {
+        untracked(() => this.measure());
+      }
+    });
     afterNextRender(() => {
       const element = this.host.nativeElement;
-      let fitted = false;
-      const measure = () => {
-        const session = this.root.session();
-        if (!session) {
-          return;
-        }
-        session.resize(element.clientWidth, element.clientHeight);
-        if (this.autoFit() && !fitted && element.clientWidth > 0 && element.clientHeight > 0) {
-          fitted = session.fit();
-        }
-      };
+      const measure = () => this.measure();
       measure();
+      this.measured.set(true);
       const wheel = (event: WheelEvent) => this.input.wheel(event);
       element.addEventListener('wheel', wheel, { passive: false });
       destroyRef.onDestroy(() => element.removeEventListener('wheel', wheel));

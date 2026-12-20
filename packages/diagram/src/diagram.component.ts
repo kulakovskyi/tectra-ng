@@ -11,6 +11,7 @@ import {
   linkedSignal,
   model as modelSignal,
   output,
+  signal,
   untracked,
 } from '@angular/core';
 import {
@@ -33,6 +34,9 @@ import {
   type DiagramModelInput,
   type DiagramNavigationOptions,
   DiagramSceneCache,
+  DiagramStructure,
+  DiagramSwimlanes,
+  type DiagramPageReference,
   type DiagramSceneSettings,
   DiagramSession,
   type DiagramSessionState,
@@ -52,6 +56,8 @@ import { TxDiagramNodeTemplate } from './diagram-node-template.directive';
 import type { TxDiagramClipboardTransport, TxDiagramText } from './diagram.types';
 import { injectTokens } from '@tectra-ng/core/config';
 import { DIAGRAM_THEME } from './diagram.theme';
+import { provideTxIconDefaults } from '@tectra-ng/icons';
+import { DIAGRAM_ICON_DEFAULTS } from './diagram.icons';
 
 interface OwnedStore {
   readonly source: DiagramModelInput | DiagramModel | undefined;
@@ -68,6 +74,7 @@ interface OwnedStore {
   template: '<ng-content />',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'tx-diagram' },
+  viewProviders: [provideTxIconDefaults(DIAGRAM_ICON_DEFAULTS)],
 })
 export class TxDiagram {
   private readonly diagramTheme = injectTokens(DIAGRAM_THEME);
@@ -89,6 +96,7 @@ export class TxDiagram {
   readonly connectionType = modelSignal<DiagramConnectorType>('polyline');
   readonly text = input<Partial<TxDiagramText>>({});
   readonly commit = output<DiagramCommit>();
+  readonly navigatePage = output<DiagramPageReference>();
 
   private readonly templates = contentChildren(TxDiagramNodeTemplate, { descendants: true });
   private readonly components = contentChildren(TxDiagramNodeComponent, { descendants: true });
@@ -194,6 +202,21 @@ export class TxDiagram {
     return registry;
   });
 
+  /** Structure editing: group, ungroup, reparent, containers, pages and layers. */
+  readonly structure = computed<DiagramStructure | null>(() => {
+    const cache = this.sceneCache();
+    const editor = this.editor();
+    return cache && editor ? new DiagramStructure(cache, editor) : null;
+  });
+
+  /** Swimlane editing: pools, lanes, phases and transfer of content. */
+  readonly swimlanes = computed<DiagramSwimlanes | null>(() => {
+    const editor = this.editor();
+    return editor ? new DiagramSwimlanes(editor.store, editor) : null;
+  });
+
+  private readonly pendingReveal = signal<DiagramPageReference | null>(null);
+
   /** State of connection editing: stage, preview, request waiting for the host. */
   readonly connection = linkedSignal<DiagramConnectionSnapshot | null>(() => this.connections()?.getSnapshot() ?? null);
 
@@ -288,6 +311,21 @@ export class TxDiagram {
       const cache = untracked(this.sceneCache);
       if (cache && cache.sceneSettings !== settings) {
         cache.setSceneSettings(settings);
+      }
+    });
+    afterRenderEffect(() => {
+      const pageId = this.activePageId();
+      const session = this.session();
+      const target = this.pendingReveal();
+      if (!target || !session || target.pageId !== pageId || !this.interaction()?.size.width) {
+        return;
+      }
+      this.pendingReveal.set(null);
+      if (target.nodeId && session.scene.scene.nodes.has(target.nodeId)) {
+        session.reveal(target.nodeId);
+        session.focus(target.nodeId);
+      } else {
+        session.fit();
       }
     });
     afterRenderEffect(() => {
@@ -411,5 +449,16 @@ export class TxDiagram {
       text = '';
     }
     return this.pasteText(parseDiagramClipboard(text).ok ? text : this.clipboardMemory);
+  }
+
+  /** Follows the page link of a node: emits `navigatePage` and, once the host shows that page, reveals the target. Returns whether the node has a link. */
+  followLink(nodeId: string): boolean {
+    const link = this.activeStore()?.getRecord('nodes', nodeId)?.link;
+    if (!link) {
+      return false;
+    }
+    this.pendingReveal.set(link);
+    this.navigatePage.emit(link);
+    return true;
   }
 }

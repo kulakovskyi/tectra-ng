@@ -60,6 +60,7 @@
       [unavailableText]="texts().diagramUnavailable"
       [portsTemplate]="portsTemplateFor(item.entry)"
       [portsActive]="state()?.tool === 'connect' || selected().has(item.entry.id) || !!connectionPreview()"
+      [band]="bands().get(item.entry.id) ?? null"
     />
   }
 </div>
@@ -104,6 +105,49 @@
         (keydown)="input.connectorHandleKey($event, edit.id, item.handle)"
       ></button>
     }
+  </div>
+}
+@if (laneTools(); as lanes) {
+  <div class="tx-diagram-frame">
+    @for (divider of lanes.dividers; track divider.laneId) {
+      <button
+        type="button"
+        class="tx-diagram-lane-divider"
+        role="separator"
+        tabindex="0"
+        [attr.aria-orientation]="lanes.horizontal ? 'horizontal' : 'vertical'"
+        [attr.aria-valuenow]="divider.size"
+        [attr.aria-valuemin]="divider.min"
+        [attr.aria-label]="divider.label"
+        [attr.data-horizontal]="lanes.horizontal"
+        [style.left.px]="divider.point.x"
+        [style.top.px]="divider.point.y"
+        (pointerdown)="laneDividerDown($event, lanes.poolId, divider.laneId, divider.size, divider.min, lanes.horizontal)"
+        (pointermove)="laneDragMove($event)"
+        (pointerup)="laneDragEnd($event)"
+        (keydown)="laneDividerKey($event, lanes.poolId, divider.laneId, divider.size, divider.min, lanes.horizontal)"
+      ></button>
+    }
+    @for (grip of lanes.grips; track grip.laneId) {
+      <button
+        type="button"
+        class="tx-diagram-lane-grip"
+        [attr.aria-label]="grip.label"
+        [style.left.px]="grip.point.x"
+        [style.top.px]="grip.point.y"
+        (pointerdown)="laneGripDown($event, lanes.poolId, grip.laneId, lanes.horizontal)"
+        (pointermove)="laneDragMove($event)"
+        (pointerup)="laneDragEnd($event)"
+        (keydown)="laneGripKey($event, lanes.poolId, grip.laneId, lanes.horizontal)"
+      ></button>
+    }
+  </div>
+}
+@if (linkButton(); as link) {
+  <div class="tx-diagram-frame">
+    <button type="button" class="tx-diagram-link-button" [attr.aria-label]="link.label" [attr.title]="link.label" [style.left.px]="link.point.x" [style.top.px]="link.point.y" (click)="root.followLink(link.id)">
+      <tx-icon name="external-link" />
+    </button>
   </div>
 }
 @if (portButtons().length > 0) {

@@ -1,5 +1,5 @@
 import type { TxTranslations } from '@tectra-ng/core/i18n/types';
-import type { DiagramNode, DiagramSceneNode } from '@tectra-ng/diagram/model';
+import type { DiagramBounds, DiagramNode, DiagramSceneNode } from '@tectra-ng/diagram/model';
 
 /** Parts of the diagram canvas that take `pt` classes and styles. */
 export type TxDiagramPart = 'root' | 'grid' | 'world' | 'node' | 'shape' | 'content' | 'label' | 'port' | 'connector' | 'connectorLabel' | 'status';
@@ -46,7 +46,26 @@ export type TxDiagramText = Pick<
   | 'diagramHandleSegment'
   | 'diagramHandleControl1'
   | 'diagramHandleControl2'
+  | 'diagramResizeLane'
+  | 'diagramMoveLane'
+  | 'diagramOpenLink'
 >;
+
+/** Header geometry of a pool or lane node, in node-local units. */
+export interface TxDiagramBand {
+  /** Header box, or `null` when hidden. */
+  readonly header: DiagramBounds | null;
+  /** Title shown in the header. */
+  readonly title: string;
+  /** Whether the header text runs vertically. */
+  readonly vertical: boolean;
+  /** Phase headers of a pool. */
+  readonly phases: readonly { readonly id: string; readonly header: DiagramBounds; readonly title: string }[];
+  /** Whether a lane is collapsed. */
+  readonly collapsed: boolean;
+  /** Whether phase header text runs vertically (vertical pools). */
+  readonly phaseVertical?: boolean;
+}
 
 /** Context of a template of custom port controls. */
 export interface TxDiagramNodePortsContext {

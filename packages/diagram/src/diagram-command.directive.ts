@@ -4,6 +4,8 @@ import { TxButton } from '@tectra-ng/ui/button';
 import { TxDiagram } from './diagram.component';
 import { injectTokens } from '@tectra-ng/core/config';
 import { DIAGRAM_THEME } from './diagram.theme';
+import { provideTxIconDefaults } from '@tectra-ng/icons';
+import { DIAGRAM_ICON_DEFAULTS } from './diagram.icons';
 
 /**
  * Runs a diagram command from any button: `<button txDiagramCommand="undo">`. It tracks availability (a native
@@ -22,6 +24,7 @@ import { DIAGRAM_THEME } from './diagram.theme';
     '[attr.data-command]': 'commandId()',
     '(click)': 'run($event)',
   },
+  providers: [provideTxIconDefaults(DIAGRAM_ICON_DEFAULTS)],
 })
 export class TxDiagramCommand {
   private readonly diagramTheme = injectTokens(DIAGRAM_THEME);

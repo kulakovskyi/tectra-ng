@@ -37,6 +37,9 @@ if (store.ok) {
 | captureDiagramClipboard(model, scene, ids) | Copies nodes with their subtrees and the connectors between them in world units; ends outside the copy become free points |
 | serializeDiagramClipboard(fragment) / parseDiagramClipboard(text) | Clipboard text of a fragment and back, with format, version and limit checks |
 | planDiagramPaste(model, scene, fragment, target) | New ids for every node, port, label, row and connector, references kept, placed on a page, layer and container at an offset (24 / 24) or a point |
+| layoutDiagramPool(pool) | Header, lane and phase boxes of a pool in pool-local units; collapsed lanes are 32 units |
+| queryDiagramSemanticPage(model, pageId, query?) | Searches a page without rendering it (every word, case and accent insensitive): names, labels, ports, layers, containers, connected items; `limit` 20 (at most 50), `offset`, unavailable results with a reason |
+| diagramRecordName(record) | Name of a node or connector: `data.title`, its first label or its id |
 | routeDiagramConnector(scene, connector) | Resolves a connector record that is not saved (a preview) against a scene |
 | routeDiagramConnectors(requests, obstaclesIn, fixed, options, provisional) | The router behind the scene: bounded A* on a sparse grid around obstacles, rounded corridors for Bézier, separation of parallel runs, bridges and shared buses; a failed search keeps the unrouted path with `blocked` or `budget` |
 | diagramNodeShape(type) / containsDiagramShape(…) / dockDiagramShape(…) / diagramShapePolygon(…) | Outlines of nodes: rectangle, ellipse, diamond; hit test, docking point of a connector without a port, polygon |
@@ -72,6 +75,8 @@ if (store.ok) {
 | subscribe(listener) | Called with every new scene |
 | new DiagramCommandRegistry(context) | Commands of a canvas: `register(definition, replace?)`, `state(id)`, `execute(id)`, `configureShortcuts(map)`, `match(key)`, `runShortcut(key)`, `has(id)`, `ids()` |
 | new DiagramConnections(cache, editor) | Connection editing: rules, gestures with a preview, handles, the approval lane |
+| new DiagramStructure(cache, editor) | Structure commands: `execute(command)`, `availability(command)` |
+| new DiagramSwimlanes(store, editor) | Swimlane commands: `execute(command)`, `availability(command)`, `poolOf(id)` |
 | new DiagramSpatialIndex() | A dynamic R-tree of ids: `set(id, bounds)`, `remove(id)`, `search(bounds)`, `clear()`, `size` |
 
 ## Constants
@@ -81,6 +86,7 @@ if (store.ok) {
 | DIAGRAM_MODEL_LIMITS | `{ textLength: 16000000, depth: 64, values: 1000000 }` — ceilings of a document |
 | DIAGRAM_CODEC_LIMITS | `{ profiles: 16, steps: 32 }` |
 | DIAGRAM_CLIPBOARD_LIMITS | `{ textLength: 8000000, nodes: 1000, connectors: 4000 }` — ceilings of clipboard content |
+| DIAGRAM_COLLAPSED_LANE_SIZE | 32, the size of a collapsed lane |
 | DIAGRAM_CLIPBOARD_FORMAT | `tectra.diagram.fragment`, the format tag of clipboard text |
 | DIAGRAM_BUILT_IN_NODE_TYPES | Node types the package draws itself |
 | DIAGRAM_RESERVED_EXTENSIONS | Extension keys the package owns (`txSymbol`, `txEmbeddedSymbol`, `txSymbolPort`, `txNotation`, `txData`) |

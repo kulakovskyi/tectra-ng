@@ -982,6 +982,12 @@ export interface TxTranslations {
   diagramHandleControl1: string;
   /** Accessible name of the second Bézier control handle of a diagram connector. */
   diagramHandleControl2: string;
+  /** Accessible name of the divider that resizes a lane of a pool; takes `{name}`. */
+  diagramResizeLane: string;
+  /** Accessible name of the grip that moves a lane of a pool; takes `{name}`. */
+  diagramMoveLane: string;
+  /** Accessible name of the button that follows the page link of a diagram node. */
+  diagramOpenLink: string;
   /** Label of the success class of the HTTP status tag (2xx). */
   httpStatusOk: string;
   /** Label of the redirect class of the HTTP status tag (3xx). */

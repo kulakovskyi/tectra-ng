@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, Directive, input } from '@angular/core';
 import { injectTokens } from '@tectra-ng/core/config';
 import { DIAGRAM_THEME } from './diagram.theme';
+import { provideTxIconDefaults } from '@tectra-ng/icons';
+import { DIAGRAM_ICON_DEFAULTS } from './diagram.icons';
 
 /** Marks the header region of `tx-diagram-node-content`. */
 @Directive({ selector: '[txDiagramNodeHeader]' })
@@ -51,6 +53,7 @@ export class TxDiagramNodeFooter {}
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'tx-diagram-node-card', '[attr.data-align]': 'align()' },
+  viewProviders: [provideTxIconDefaults(DIAGRAM_ICON_DEFAULTS)],
 })
 export class TxDiagramNodeContent {
   private readonly diagramTheme = injectTokens(DIAGRAM_THEME);

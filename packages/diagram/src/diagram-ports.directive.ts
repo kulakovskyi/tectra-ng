@@ -4,6 +4,8 @@ import { TX_DIAGRAM_NODE } from './diagram-node-context';
 import type { TxDiagramNodePortsContext } from './diagram.types';
 import { injectTokens } from '@tectra-ng/core/config';
 import { DIAGRAM_THEME } from './diagram.theme';
+import { provideTxIconDefaults } from '@tectra-ng/icons';
+import { DIAGRAM_ICON_DEFAULTS } from './diagram.icons';
 
 /** What a port control needs from its canvas. */
 export interface TxDiagramPortHost {
@@ -48,6 +50,7 @@ export class TxDiagramNodePorts {
     '(pointerdown)': 'down($event)',
     '(keydown)': 'key($event)',
   },
+  providers: [provideTxIconDefaults(DIAGRAM_ICON_DEFAULTS)],
 })
 export class TxDiagramPort {
   private readonly diagramTheme = injectTokens(DIAGRAM_THEME);

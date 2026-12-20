@@ -90,6 +90,14 @@ export const diagramTokens = {
   guide: {
     color: tokenRef('primary-base'),
   },
+  band: {
+    fill: tokenRef('surface-card'),
+    border: tokenRef('surface-border'),
+    headerFill: lightDark(tokenRef('surface-50'), tokenRef('surface-900')),
+    headerColor: tokenRef('text-primary'),
+    headerFontSize: '12px',
+    headerFontWeight: tokenRef('font-weight-semibold'),
+  },
   ruler: {
     size: '20px',
     background: tokenRef('surface-card'),

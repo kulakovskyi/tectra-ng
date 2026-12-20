@@ -21,3 +21,6 @@ export * from './src/connections';
 export * from './src/routing';
 export * from './src/clipboard';
 export * from './src/command-registry';
+export * from './src/structure';
+export * from './src/swimlanes';
+export * from './src/search';

@@ -4,7 +4,7 @@ tokens: diagram
 source: packages/diagram
 package: @tectra-ng/diagram
 import: TxDiagram
-examples: basic, navigation, selection, editing, permissions, connecting, connection-rules, editing-connectors, port-controls, routing, org-bus, commands, node-templates, node-fields, shapes-and-labels, connectors, layers-and-containers, edge-layer, design-tokens
+examples: basic, navigation, selection, editing, permissions, connecting, connection-rules, editing-connectors, port-controls, routing, org-bus, commands, groups, pages-and-layers, swimlanes, search, node-templates, node-fields, shapes-and-labels, connectors, layers-and-containers, edge-layer, design-tokens
 ---
 # Diagram
 
