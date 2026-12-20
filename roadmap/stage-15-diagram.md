@@ -1,0 +1,190 @@
+# Stage 15 — diagram, detailed checklist
+
+Part of [ROADMAP.md](../ROADMAP.md). One section per item, in the order we build them. Tick a box only when the code, the docs example and the test for it exist.
+
+**Reference (2026-12-20):** the PrimeUI Pro Angular Diagram 1.0.1 (`@primeui/angular-diagram` + `diagram-core`, `diagram-types`, `diagram-style`) — a commercial, closed-source kit. Studied from its public material only: about 100 documentation pages with their demo sources (`llms-full.txt`), the 8 live demos of its overview page, its 14 showcase examples and its public type declarations. Feature parity with it is the goal of this stage: every feature, option and limit below exists there, and the look of the canvas parts (sizes, strokes, handles, spacing) follows what was measured on its pages. Local notes of that study: `tmp/diagram-reference/` (not in git).
+
+**Clean room — hard rule.** Its license forbids decompiling or extracting its code. We never read its compiled `.mjs`, its CSS files or any other implementation file, never copy code, CSS, SVG artwork or class names from it, and never install it in this repository. What we take is behaviour, API shape (renamed to ours), numeric defaults and limits, and measured sizes. Symbols, notation glyphs and demo stories are drawn and written by us. Docs, code, examples and commit messages never name it (only this roadmap does).
+
+**Package:** `@tectra-ng/diagram` — own package like `@tectra-ng/editor` and `@tectra-ng/charts`, **no dependencies** (layouts, routing, export, XML parsing are our code), tag `pkg:diagram` → ui, core, icons, themes, tokens. Part of the `tectra-ng` meta package. Docs category `Diagram` with its own page group (overview, getting started, features, layouts, notations, output, reference, examples).
+
+| Entry point | What | Angular |
+|---|---|---|
+| `@tectra-ng/diagram/model` | records, validation, store (transactions, managed / controlled, history, receipts, save checkpoints), geometry and scene, routing, clipboard planning, JSON codec and migrations, data binding and persistence controllers, semantic search — runs on the server and in a worker | no |
+| `@tectra-ng/diagram` | `tx-diagram` (root: store + session), `tx-diagram-viewport`, node / port / connector / label rendering, node templates, session API, commands, keyboard, aids, virtualization, overlays (context menu, tooltip, user handle) | yes |
+| `@tectra-ng/diagram/editor` | ready editor parts on kit components: shell, toolbar, tools, zoom, history, connection path, view controls, sidebars, inspector and its sections, pages / layers, explorer, overview, selection and quick actions, swimlane properties, persistence and output panels, layout settings | yes |
+| `@tectra-ng/diagram/palette` | symbol libraries (basic, flowchart, network, electrical, process, workflow), palette collection, JSON, palette parts | yes |
+| `@tectra-ng/diagram/layout`, `…/layout-worker` | layout controller, executors, 11 layout providers; worker body | core no |
+| `@tectra-ng/diagram/export` | scene → SVG, PNG / JPEG (single and tiles), print sheets; output host and transports | core no |
+| `@tectra-ng/diagram/er`, `…/uml`, `…/sequence`, `…/bpmn`, `…/bpmn-xml`, `…/activity` | notation modules, semantic roots and editors, symbols, inspectors | both |
+
+The reference ships its editor parts as source that users copy into their app. We ship them as normal, composable library components (every part usable alone, `dt` / `pt` / `unstyled` like the rest of the kit); a later schematic may copy them for heavy customisation.
+
+**Every item also needs** (not repeated below): tokens in `packages/themes/src/components/diagram*.tokens.ts` (light / dark, every style), `dt` / `pt` / `ptOptions` / `unstyled` on every themable part, README tables (Inputs / Outputs / Slots / Methods / Keyboard), docs pages with an example per feature built from kit components (no native controls, memory rule), unit tests keeping the package at 95% (pure functions for geometry, routing, layouts, codecs), e2e of what the browser shows (drag, connect, keyboard, axe light + dark, no layout shift after hydration), server rendering (nodes and connectors render on the server at authored bounds, measurement after `afterNextRender`, no jump), texts from `@tectra-ng/core/i18n` in `us` and `ua`, motion off with `prefers-reduced-motion`, lint clean, click-through of every new example on an own dev server with the console watched.
+
+---
+
+## The look (measured on the reference, dark mode, to map onto our tokens)
+
+Colours, font and radius always come from tectra tokens; the numbers below are the sizes we match.
+
+- **Rendering:** a world layer moved by one CSS `matrix(k, 0, 0, k, tx, ty)`; one layer element per model layer; nodes are HTML elements (absolute, `transform` to the position, width / height in px) holding an SVG body shape (rect / ellipse / diamond / symbol) + the app's content + a ports layer; every connector is its own element with its own SVG (so connectors can sit between node bodies in nested paint contexts); labels are HTML at their anchor. Aids are two screen-space SVG overlays (grid, guides).
+- **Grid:** SVG pattern of 20 world units, single 1px line at 30% of the border colour, offset follows the pan.
+- **Node card:** fill = surface, 1px border colour stroke, card radius 14 (plain shape rect radius 8); content font 13px / 1.5.
+- **Connector:** 2px muted stroke, butt caps, stroke scales with `--tx-diagram-connector-stroke-scale`; default arrow a filled triangle 7 long × 7 wide; default curve = cubic with handles 32 units out along the port direction.
+- **Connector label:** 12px / 600, centred on the anchor, label surface behind it when elevated.
+- **Selection:** 2px accent outline around the node with its radius; 4 corner resize handles (24px hit area, ~8px visible square, accent stroke, surface fill, `nwse` / `nesw` cursors); one rotation affordance 20px outward from the active corner; port handles 14px circles (surface fill, 1px accent border, accent dot, crosshair cursor); incident connectors of the selected node turn accent.
+- **Floating canvas tools** (bottom-left, 16px inset): group 46px high, surface, 1px border, radius 12, padding 6, gap 4; icon buttons 30 × 32, radius 7, pressed = accent text on 13% accent; order Select · Pan · Connect | Zoom out · `100%` · Zoom in · Fit | Duplicate · Delete | Undo · Redo.
+- **Editor surfaces:** radius 14 (editor), 12 (overlays), 7 (controls); hover = 7% accent mix, active = 13%, preview fill = 12% accent; panel padding 16, section gap 16, group gap 12, label gap 4; inspector width 14rem / 18rem, control height 2.5rem; `comfortable` / `compact` density.
+- **Swimlanes:** pool header 32, lane header 80, phase header 28, collapsed lane strip 32, lane reorder and resize handles on the header.
+- **Palette item:** 3rem preview (48 × 40 thumbnail on the canvas colour) + name and category, min-height 56, 64 items per page.
+
+---
+
+## 15.0 Package ⬜
+
+- [ ] `@tectra-ng/diagram`: `project.json` (`build`, `test` with 95% thresholds, tag `pkg:diagram`), `package.json` (peers on `@tectra-ng/*` and Angular, no dependencies, `publishConfig`), `ng-package.json`, entry points of the table above, `tsconfig.base.json` paths, module boundary in `eslint.config.mjs`, `build:packages` / `test` scripts, `release.projects`, part of `tectra-ng`
+- [ ] Install docs everywhere (root README install block and layout table, `packages/tectra-ng/README.md`, package README, `INSTALL_PACKAGES`, docs `overview.md` front matter), `CLAUDE.md` workspace tree and boundaries; the user publishes the `0.0.1` placeholder and sets the trusted publisher before the first release
+- [ ] Docs category `Diagram` with the page group and a landing page (the 8 live demos of 15.20 go there when they exist)
+- [ ] Bundle size scenarios: the canvas alone, canvas + editor, each optional entry point stays out until imported
+
+## 15.1 Model and store — `diagram/model` ⬜
+
+- [ ] Records: model (`schemaVersion` 1, id, pages, layers, nodes, connectors, `data`, `extensions`), page, layer (`visible`, `locked`, order = paint order), node (`type`, `bounds` parent-local, `rotation`, `parentId`, `ports`, `labels`, `container`, `pool` / `laneOf` / `phaseId`, `frame`, `link`, `data`), port (`mode` fixed / dynamic / measured, `position`, `direction`, `connectionType` tag, `capacity`, `data.title`), connector (`type` straight / polyline / orthogonal / bezier, `source` / `target` = node + port or free point, `waypoints`, `controls`, decorators, `strokeDash`, `lineCap`, `midpointAdornment`, `labels`, `parentId`, `stacking`), label (text, position, `centered-inside`, align, vertical align, rotation, font, stacking, `path` fraction / offset / tangent offset / rotate)
+- [ ] Short input (`DiagramModelInput`) normalised to the full model (default page and layer, ids, rotation, empty collections); validation with `{ code, path, message }` diagnostics; inert JSON only; limits (depth, values, sizes)
+- [ ] Store: `createDiagramStore(model, options)` → `{ ok, value | diagnostics }`; immutable snapshots, `getRecord`, `getIncoming` / `getOutgoing`, `revision`; `transact({ id, origin, baseRevision?, commands })` with `add` / `replace` / `update` / `remove` / `reorder` / `replace-model`, atomic over all commands; results `committed | pending | rejected | cancelled | stale | duplicate | noop`; `beforeTransaction` veto (also for undo / redo); subscriptions (commits, transactions, proposals, entity, previews)
+- [ ] Controlled mode: proposals, `acknowledge`, `cancelProposal`, `synchronize(model, revision, id)` for remote snapshots, receipt window of 4,096 ids (`'lifetime'` option), duplicate before stale
+- [ ] History: one transaction = one entry, `historyLimit` 100, no-op keeps redo, replay under current permissions, `inspectHistory`, selection restore after undo of a delete; save checkpoints (`createSaveCheckpoint`, `acknowledgeSave`, `isDirty`)
+- [ ] JSON codec: `serializeDiagramModel` / `deserializeDiagramModel`, migration profiles (`{ format, version, payload }` envelope, 16 profiles, 32 steps, limits), recovery inspection for missing node types / symbols / extensions (placeholder, data kept)
+
+## 15.2 Geometry and scene ⬜
+
+- [ ] Transforms (parent chain, rotation about the centre), local / world bounds, `sizeSource` (model / measurement / preview), effective port positions per mode, body docking on rect / ellipse / diamond boundaries, screen ↔ world through the full inverse transform (no DPR)
+- [ ] Scene read model: `createDiagramScene(model, pageId)` — nodes with `localBounds`, `worldBounds`, `transform`, `hidden`, ports; connectors with resolved paths and segments; labels with resolved anchors; container-derived sizes, clip polygons, collapse proxies; usable headless (server, worker, export)
+- [ ] Incremental scene cache: dependency graph (children, incident connectors, bus members), per-id invalidation from commits and previews (descendants + incident connectors only), work proportional to what changed, not to the model size
+- [ ] Own dynamic R-tree for picking and range queries, stroke hit tolerance, paint contexts (`edgeLayer` `below` / `endpoint` / `above`, nested container contexts), covered-body rule
+- [ ] Measurement channel: measured node content (`measureNodes`), measured ports, label metrics, convergence epochs, `invalidate(ids?)`, font load invalidation, estimated metrics on the server
+
+## 15.3 Canvas — `tx-diagram` + `tx-diagram-viewport` ⬜
+
+- [ ] Root: `[value]` (managed store, `commit` output) xor `[store]`; `[pageId]`, `[symbols]`, `[editingOptions]`, `[connectionOptions]`, `[connectionType]` (two-way), `[aidOptions]` (two-way), `[navigationOptions]`, `[sceneOptions]`, `[commands]`, `[commandShortcuts]`, `[contentAvailability]`, `[text]` overrides; `store()`, `session()`, `interaction()` (selected, focused, tool, viewport, size, edit result), `scene()`, `routingState()`, `measurements`, `followLink`; `navigatePage` output
+- [ ] Viewport: `label`, explicit height, grid / guides overlays, world layer, layers, `autoFit`, `initialFrame`, `portHitRadius` (22), `edgeLayer`, `virtualization`, `exportSource()`; projected world-space content slot (custom SVG behind nodes)
+- [ ] Nodes: built-in shapes rectangle / ellipse / diamond / text / note / frame / container; `*txDiagramNode="'type'; let node"` templates and `txDiagramNodeComponent` registration (`DIAGRAM_NODE_CONTEXT`: `node`, `geometry`, actions), fallback template; content clipped to the shape; `txDiagramField` for saved fields (draft on focus, commit on blur / Enter, Escape cancels, IME safe); node content part with header / body / footer
+- [ ] Ports: fixed, dynamic, measured; custom port controls (`*txDiagramNodePorts`, `[txDiagramPort]`); visibility on hover / selection / focus
+- [ ] Connectors: four path types, endpoint markers (arrow, open arrow, diamond, open diamond, circle, open circle, slash, hollow triangle, hollow diamond, crow's foot with cardinality), `size`, dash patterns (1–8 values, round dots for zero dashes, continuous through bends), line caps, midpoint adornment (upright, from the arc-length midpoint), tangent-oriented markers
+- [ ] Labels: node labels (centred inside, positioned, multi-line, multiple per owner) and connector labels along the path (fraction, normal and tangent offsets, horizontal / tangent / upright)
+- [ ] Data attributes on every part (`data-node-id`, `data-node-type`, `data-connector-id`, `data-port-id`, `data-label-id`, `data-layer-id`, `data-selected`, …) and a live status region ("idle. 1 selected. select mode.")
+- [ ] Server rendering: the scene from authored bounds, no measurement on the server, identical markup after hydration
+
+## 15.4 Navigation ⬜
+
+- [ ] Pan (wheel / trackpad, Pan tool, middle button, touch drag on empty canvas), zoom (Ctrl / ⌘ + wheel at the pointer, pinch, `+` / `−` by ×1.2), range 0.1–4, `fitMaxZoom`, `scrollBounds`
+- [ ] `panBy`, `zoomAt(zoom, anchor?)`, `fit(ids?, padding = 32)`, `reveal(id)`, `frame(id, { minZoom: 0.9, padding: 16 })`, Home / End / PageUp / PageDown; navigation works read-only and never writes history
+
+## 15.5 Selection and focus ⬜
+
+- [ ] Click, Shift / ⌘ / Ctrl toggle, empty click clears, marquee (rectangle intersection of nodes and connectors, mouse only; touch pans), Ctrl / ⌘ + A; `select(ids, mode)`, `focus`, `navigate`
+- [ ] Keyboard: Enter enters the canvas, arrows move focus between entities, Space selects, Shift + Space toggles, Escape cancels the gesture and leaves focus; focus and selection are separate and never saved
+
+## 15.6 Editing ⬜
+
+- [ ] Move: 4px threshold, multi-root normalisation, Alt + arrows 1 / 10 units, containment `inside` rejects, one undo entry per gesture, Escape / pointer cancel / blur cancel
+- [ ] Resize: corner handles in the node's own frame, anchors (`n … nw`, `center`), min / max / aspect ratio, clamp while dragging and reject explicit out-of-range commands, keyboard +10%
+- [ ] Rotate: one corner affordance, Shift snaps to 15°, multi-selection about the union centre, `rotate` command (Alt + R)
+- [ ] Snapping and guides: grid (size 20), geometry and port targets within 6px, 128 candidates (max 512), guides in the session snapshot, rulers
+- [ ] Drawing tools: rectangle, ellipse, diamond, text, note (drag to draw, then edit the text in place), `drawing.execute(spec, bounds)` and availability, insert at the viewport centre
+- [ ] Inline text editing of labels and shape text (double-click, Enter / F2 / Space on the edit button, Shift + Enter new line)
+- [ ] Arrange: align (x / y, start / centre / end, ≥ 2), distribute (≥ 3), order (front / back / forward / backward), duplicate, delete, group / ungroup
+- [ ] Permissions: `readOnly`, per-record constraints (`move`, `resize`, `rotate`, `locked`, min / max sizes, `labels`, `content`, `connect`, `ports`, …), inherited locks from layers and ancestors, `availability` with reasons for every command
+
+## 15.7 Connections ⬜
+
+- [ ] Create by dragging from a port, with the Connect tool (port or body, click → click), and from the keyboard (C, Enter, arrows, named port buttons); live preview; one undo entry
+- [ ] Rules: `allowDangling`, `allowSelfLoops`, `allowCycles`, `nodeTypes` matrix, `nodeCapacities`; port direction, type tags, capacity; rejection diagnostics without a partial connector
+- [ ] Approval: `requireApproval`, request `{ id, revision, command }`, `resolve(id, accepted)`, stale on any change
+- [ ] Edit: endpoint reconnect (pointer and keyboard), polyline bends (move, insert with the plus handle, remove with Delete), orthogonal segments (perpendicular drag, 6px alignment snap, 1 / 10 unit keys, cleanup of redundant points), Bézier controls with tangent guides; path type conversion (Polyline ↔ Orthogonal keeps bends, Reset manual path); occupied port policies `reject` / `detach` / `delete`
+- [ ] Connection session API: `getSnapshot`, `availability`, `begin` / `update` / `finish` / `cancel`, `execute` (`create`, `reconnect`, `path`, `decorate`, `adorn`, `port`, `composite`), handles
+
+## 15.8 Routing ⬜
+
+- [ ] Orthogonal obstacle avoidance (bounded A* on a sparse grid: clearance 10, bend cost 20, crossing cost 12, search margin 100, 160 obstacles, 16,000 states), port sides, manual waypoints as anchors, endpoint containers routed inside
+- [ ] Automatic Bézier through a clear corridor; parallel separation 8; crossing bridges radius 5
+- [ ] Shared buses for trees (direction, alignment, `connectorIds`), fallback with `bus-constraint`
+- [ ] Deferred routing (provisional → settled) with cancellable tickets, statuses and diagnostics (`blocked`, `budget`, `bridge-clearance`, …); `routes` / `connectorKinds` overrides
+
+## 15.9 Commands and history UI ⬜
+
+- [ ] `txDiagramCommand="id"` on any button (disabled state, reason as title, pressed for tools); built-in ids: undo, redo, delete, duplicate, rotate, front, back, forward, backward, align-x / y, distribute-x / y, fit, fit-selection, zoom-in, zoom-out, select, pan, connect, copy, cut, paste, nudges
+- [ ] Custom commands (`[commands]`, `session.commands.register`), shortcut precedence, default shortcuts (Delete / Backspace, ⌘ / Ctrl + D, ⌘ / Ctrl + Z, ⌘ / Ctrl + Shift + Z or Y, Alt + R); native fields keep their keys
+
+## 15.10 Clipboard ⬜
+
+- [ ] Copy / cut / paste through native events and `navigator.clipboard`, custom transports, cut only after a successful write; fragment format v1, graph closure, new ids with remapped references, paste target (page, layer, parent, offset 24 / 24), limits (8M chars, 1,000 nodes, 4,000 connectors), duplicate without the system clipboard
+
+## 15.11 Structure ⬜
+
+- [ ] Containers and groups: `sizing` fixed / children, padding, min size, `clip`, `containment`, `collapsed` (proxies for boundary connectors), visual frames; `group` / `ungroup` / `reparent` keeping world placement through rotated parents; cross-page subgraph moves
+- [ ] Pages and layers: structure commands (`page-add` / `-update` / `-remove`, `layer-add` / `-update` / `-order` / `-remove` with relocation), visibility and locks, insertion layer, page links (`link`, `navigatePage`, reveal after render)
+- [ ] Swimlanes: pools (horizontal / vertical, header position and sizes), lanes and phases (insert, update, order, remove with relocation, collapse to a 32 strip), content transfer, divider and reorder gestures with keys (±5 / ±20), `layoutDiagramPool`
+- [ ] Search: `queryDiagramSemanticPage` (names, labels, ports, layers, ancestors, connections; limit 20, max 50) and reveal of unavailable results with reasons
+
+## 15.12 Symbols and palette — `diagram/palette` ⬜
+
+- [ ] Symbol definitions (intrinsic size 1–4096, boundary, ports, graphics `path` / `rect` / `ellipse` / `text` / `image`, theme paints `nodeFill` / `currentColor`), registry with leases, embedded fallback, limits; restricted SVG import and PNG validation
+- [ ] Our own artwork for six libraries: flowchart (process, decision, start / end, data I/O, document, multiple documents, predefined process, database, manual input, manual operation, delay, on-page connector), basic shapes, network (server, router, switch, firewall, cloud, workstation, storage array, load balancer), logic and electrical (AND, OR, NOT, XOR, resistor, capacitor, inductor, diode, open switch, ground), P&ID process (tank, pump, manual valve, control valve, heat exchanger, filter, instrument, mixer), workflow (task, approval, message, timer, person, service task)
+- [ ] Palette: collection, search (all words, case and accent insensitive), categories, groups, 64 per page, drag or click / Enter to insert, preview thumbnails, unavailable items with reasons, capture of a selection as a fragment item, palette JSON v1 (512 items, 256 definitions)
+
+## 15.13 Editor parts — `diagram/editor` ⬜
+
+- [ ] Shell with regions toolbar / utilities / status / start / canvas / end, `dir` (logical regions, world never mirrored), `density`, expand to full screen with a focus trap
+- [ ] Toolbar, tools, drawing choices, zoom controls, command group, connection path chooser, view controls (grid / snap / rulers / geometry), aids
+- [ ] Sidebars (collapsible, overlay the canvas at every width, stay mounted), inspector with selection model and sections: label, label list, label properties, transform, arrange, connector properties
+- [ ] Pages / layers switcher and manage dialogs, explorer, overview (scene map with fit and zoom), selection actions, quick actions, context menu, tooltip, user handle — on the kit overlay (`txOverlayAnchor`, fade-out kept)
+- [ ] Swimlane properties, persistence panel (save / load / import JSON / status), layout settings, output panel
+
+## 15.14 Data binding and persistence ⬜
+
+- [ ] `DiagramDataController` (namespace, id, node / edge templates, hierarchy by containment or connectors, field ownership, full-snapshot refresh as one undo entry, loader with latest-wins, writer with idempotency keys; limits 1,000 nodes, 4,000 edges)
+- [ ] `DiagramPersistenceController` (save with exact-bytes acknowledgement, load, import, retry, cancel; migration codec)
+
+## 15.15 Virtualization and performance ⬜
+
+- [ ] Rich budgets (160 nodes / 300 connectors), overscan 160, hysteresis 96, overview below zoom 0.35 drawn as aggregate SVG, pinned focus / editor / gesture; the 1,000-node / 1,935-connector demo stays smooth; a 10,000-node / 20,000-connector demo (search + reveal of a remote node) works with at most 160 / 300 mounted views; frame time and heap measured and written down
+- [ ] Performance page: numbers we measured, routing and layout budgets
+
+## 15.16 Layouts — `diagram/layout` ⬜
+
+- [ ] Controller (`run`, `cancel`, `state`, progress phases, one undo entry, stale input rejected), `txDiagramLayout` directive, cooperative executor, worker executor with fallback and timeout
+- [ ] Layered (Sugiyama: cycles, ranks, crossings, coordinates; 4 directions; rank gap 64, node gap 32, component gap 96; pins; container scope)
+- [ ] Tree, mind map (branch sides), radial
+- [ ] Force (seed, 150 iterations, ideal length 120, convergence 0.1, exact separation, component packing)
+- [ ] Bracket, family; structured (grid, timeline, serpentine, neural); specialized (spiral, funnel with its geometry helper, fishbone); Venn (2–3 equal circles, ≤ 24 region labels)
+
+## 15.17 Output — `diagram/export` ⬜
+
+- [ ] Detached scene → SVG (adapters for custom nodes, theme, fonts and images through a resource provider, links), source-backed capture of the rendered canvas (`foreignObject`, inlined CSS, fonts, images, light / dark re-evaluation)
+- [ ] PNG / JPEG (scale, background, quality), tiles with backpressure, limits; a non-blank pixel check
+- [ ] Print: isolated frame, A4 / Letter / custom paper, orientation, margins, `fit` or `actual` scale sheets, state machine, cleanup
+- [ ] Output host and panel (format, scope page / selection / all pages, colour scheme, status, cancel); headless export recipe
+
+## 15.18 Notations ⬜
+
+- [ ] Notation contract: module (`validate`, `remap`, envelope with version), semantic root and editor (one transaction per edit), errors vs warnings, inspector models and ready inspectors
+- [ ] ER: entities with field rows and per-row ports, keys, four cardinalities, identifying / non-identifying, completeness warnings
+- [ ] UML class: classifiers, compartments, members with parameters, six relationships, multiplicities
+- [ ] Sequence: participants, lifelines, six message sorts, executions; then ten fragment operators with nested operands
+- [ ] BPMN in slices: tasks / events / gateways / flows → pools, lanes, messages → subprocesses, boundary events, calls, loops → data and groups → composite, link and compensation events → graph reuse; our own glyphs for every marker
+- [ ] BPMN XML: own hardened parser (no DTD / entities, caps), reader / writer with DI, identity map, diagnostics, import preview and accept as one undo entry
+- [ ] Activity: actions and control flow, decisions / forks / joins, object nodes and pins, partitions, accept / send, structured nodes and exception handlers
+
+## 15.19 Accessibility and locale ⬜
+
+- [ ] Checks the reference leaves unverified become our acceptance tests: VoiceOver on macOS / iOS, touch and pen on the iOS Simulator, IME input in labels and fields, forced colours
+- [ ] Keyboard alternative for every pointer gesture, named port buttons, roving focus, generated phrases overridable per root (`text`), `ua` translations, RTL shell, axe clean in light / dark and every style
+
+## 15.20 Showcase ⬜
+
+The overview page demos and the examples, rewritten with our own stories, data and artwork, each a docs example and an e2e spec.
+
+- [ ] Overview demos (tabbed, a select on narrow screens): workflow automation (trace a journey, add step, configure), team map (org chart with bus routes, filters, find a person), data modeler (ER with field ports, filters), flowchart builder (palette, pool with two lanes, snap, SVG / PNG export), drawing board (tools, style panel, notes), system architecture (auto arrange, dependency trace, details), process walkthrough (BPMN with play / step / speed), delivery planner (day grid, task bars with start / finish ports, duration, critical path)
+- [ ] Examples: seat map, data pipeline lab, device teardown, mirror puzzle, movement lab, org chart, parcel sorter, rack builder, schema modeler, signal studio, workflow editor, workshop board, floor planner — with a shared export bar and an expandable example frame
