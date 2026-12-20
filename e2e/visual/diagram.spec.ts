@@ -283,4 +283,35 @@ test.describe('diagram canvas', () => {
     await team.getByText('Near the reports', { exact: true }).click();
     await expect(drop).not.toHaveAttribute('d', middle ?? '');
   });
+
+  test('runs command buttons, shortcuts and the clipboard', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    const root = example(page, 'commands');
+    await root.locator('tx-diagram-viewport').scrollIntoViewIfNeeded();
+    const undo = root.getByRole('button', { name: 'Undo', exact: true });
+    await expect(undo).toBeDisabled();
+    await expect(undo).toHaveAttribute('title', 'Nothing to undo.');
+    const nodes = root.locator('tx-diagram-node');
+    await expect(nodes).toHaveCount(3);
+    const sort = await root.locator('[data-node-id="two"]').boundingBox();
+    if (!sort) {
+      throw new Error('sort');
+    }
+    await page.mouse.click(sort.x + 60, sort.y + 30);
+    await root.getByRole('button', { name: 'Duplicate', exact: true }).click();
+    await expect(nodes).toHaveCount(4);
+    await root.locator('tx-diagram-viewport').focus();
+    await page.keyboard.press('ControlOrMeta+c');
+    await page.keyboard.press('ControlOrMeta+v');
+    await expect(nodes).toHaveCount(5);
+    await page.keyboard.press('s');
+    await expect(root.locator('.status')).toHaveText('Stamped 1 time');
+    await expect(undo).toBeEnabled();
+    await undo.click();
+    await expect(nodes).toHaveCount(4);
+    const connect = root.getByRole('button', { name: 'Connect', exact: true });
+    await connect.click();
+    await expect(connect).toHaveAttribute('aria-pressed', 'true');
+    await expect(root.locator('tx-diagram-viewport')).toHaveAttribute('data-tool', 'connect');
+  });
 });

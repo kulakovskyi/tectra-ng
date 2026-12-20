@@ -1,6 +1,7 @@
 import {
   type DiagramAidOptions,
   type DiagramBounds,
+  type DiagramCommandRegistry,
   type DiagramConnectionHandle,
   type DiagramConnections,
   type DiagramConnectorType,
@@ -44,6 +45,8 @@ export interface TxDiagramInputHost {
   editText(id: string): void;
   /** Connection editing of the shown page. */
   connections(): DiagramConnections | null;
+  /** Commands and shortcuts of the canvas. */
+  commands(): DiagramCommandRegistry | null;
   /** Path type of new connectors. */
   connectionType(): DiagramConnectorType;
   /** Distance in canvas pixels within which a port is taken. */
@@ -71,8 +74,6 @@ const LINE_HEIGHT = 16;
 const SEGMENT_SNAP = 6;
 const OPPOSITE: Record<Exclude<TxDiagramHandle, 'rotate'>, DiagramResizeAnchor> = { nw: 'se', ne: 'sw', se: 'nw', sw: 'ne' };
 
-let sequence = 0;
-const nextId = (kind: string) => `tx-diagram-${kind}-${(sequence += 1)}-${Date.now().toString(36)}`;
 
 /** Pointer, wheel and keyboard input of a canvas: picking, selection, pan and zoom, and every editing gesture. */
 export class TxDiagramInput {
@@ -450,9 +451,6 @@ export class TxDiagramInput {
     if (!session || this.isInteractive(event.target)) {
       return;
     }
-    const editor = this.host.editor();
-    const modifier = event.metaKey || event.ctrlKey;
-    const selected = session.state.selectedIds;
     let handled = true;
     switch (event.key) {
       case ' ':
@@ -460,22 +458,6 @@ export class TxDiagramInput {
           session.select([session.state.focusedId], event.shiftKey ? 'toggle' : 'replace');
         } else {
           this.spaceHeld = true;
-        }
-        break;
-      case '+':
-      case '=':
-        session.zoomBy(1);
-        break;
-      case '-':
-      case '_':
-        session.zoomBy(-1);
-        break;
-      case 'Home':
-        session.fit();
-        break;
-      case 'End':
-        if (selected.length > 0) {
-          session.fit(selected);
         }
         break;
       case 'PageUp':
@@ -492,7 +474,7 @@ export class TxDiagramInput {
           if (handled) {
             this.focusAndShow(session, session.navigate('next'));
           }
-        } else if (editor?.blocked(session.state.focusedId, 'labels') === null) {
+        } else if (this.host.editor()?.blocked(session.state.focusedId, 'labels') === null) {
           this.host.editText(session.state.focusedId);
         } else {
           handled = false;
@@ -502,27 +484,19 @@ export class TxDiagramInput {
       case 'ArrowRight':
       case 'ArrowUp':
       case 'ArrowDown': {
+        if (event.altKey || event.metaKey || event.ctrlKey) {
+          handled = this.host.commands()?.runShortcut(event) ?? false;
+          break;
+        }
         const direction = event.key.slice(5).toLowerCase() as 'left' | 'right' | 'up' | 'down';
-        if (event.altKey) {
-          const step = event.shiftKey ? 10 : 1;
-          const delta = { x: direction === 'left' ? -step : direction === 'right' ? step : 0, y: direction === 'up' ? -step : direction === 'down' ? step : 0 };
-          editor?.edit({ kind: 'move', delta }, selected);
-        } else {
-          this.focusAndShow(session, session.navigate(direction));
-          const connections = this.host.connections();
-          const focused = session.state.focusedId;
-          if (focused && (connections?.active?.kind === 'create' || connections?.active?.kind === 'reconnect') && session.scene.scene.nodes.has(focused)) {
-            connections.update({ kind: 'node', nodeId: focused });
-          }
+        this.focusAndShow(session, session.navigate(direction));
+        const connections = this.host.connections();
+        const focused = session.state.focusedId;
+        if (focused && (connections?.active?.kind === 'create' || connections?.active?.kind === 'reconnect') && session.scene.scene.nodes.has(focused)) {
+          connections.update({ kind: 'node', nodeId: focused });
         }
         break;
       }
-      case 'Delete':
-      case 'Backspace':
-        if (editor && selected.length > 0) {
-          editor.edit({ kind: 'delete' }, selected);
-        }
-        break;
       case 'Escape':
         if (this.gesture) {
           this.cancel();
@@ -536,55 +510,8 @@ export class TxDiagramInput {
           session.focus(null);
         }
         break;
-      case 'c':
-      case 'C':
-        handled = !modifier && !event.altKey && !!editor && !editor.editing.readOnly;
-        if (handled) {
-          this.host.connections()?.cancel();
-          session.setTool(session.state.tool === 'connect' ? 'select' : 'connect');
-        }
-        break;
-      case 'a':
-      case 'A':
-        handled = modifier;
-        if (modifier) {
-          session.selectAll();
-        }
-        break;
-      case 'd':
-      case 'D':
-        handled = modifier;
-        if (modifier && editor) {
-          const result = editor.edit({ kind: 'duplicate' }, selected);
-          if (result.createdIds.length > 0) {
-            session.select(result.createdIds);
-          }
-        }
-        break;
-      case 'z':
-      case 'Z':
-        handled = modifier;
-        if (modifier) {
-          this.history(event.shiftKey ? 'redo' : 'undo');
-        }
-        break;
-      case 'y':
-      case 'Y':
-        handled = modifier;
-        if (modifier) {
-          this.history('redo');
-        }
-        break;
-      case 'r':
-      case 'R':
-      case '®':
-        handled = event.altKey;
-        if (event.altKey && editor) {
-          editor.edit({ kind: 'rotate', degrees: 15 }, selected);
-        }
-        break;
       default:
-        handled = false;
+        handled = this.host.commands()?.runShortcut(event) ?? false;
     }
     if (handled) {
       event.preventDefault();
@@ -594,18 +521,6 @@ export class TxDiagramInput {
   keyup(event: KeyboardEvent): void {
     if (event.key === ' ') {
       this.spaceHeld = false;
-    }
-  }
-
-  private history(direction: 'undo' | 'redo'): void {
-    const editor = this.host.editor();
-    if (!editor || editor.editing.readOnly) {
-      return;
-    }
-    if (direction === 'undo') {
-      editor.store.undo(nextId('undo'));
-    } else {
-      editor.store.redo(nextId('redo'));
     }
   }
 
@@ -879,7 +794,7 @@ export class TxDiagramInput {
     return { x: event.clientX - rect.left, y: event.clientY - rect.top };
   }
 
-  private isInteractive(target: EventTarget | null): boolean {
+  isInteractive(target: EventTarget | null): boolean {
     return target instanceof Element && target !== this.host.element && !!target.closest(INTERACTIVE);
   }
 

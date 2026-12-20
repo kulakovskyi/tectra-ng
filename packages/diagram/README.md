@@ -33,6 +33,9 @@ Its own package — `tectra-ng` does not include it yet.
 | editingOptions | Edit policy: `readOnly` (selection and navigation stay), `constraints` per record (`locked` with everything inside, `move`, `resize`, `rotate`, `delete`, `duplicate`, `labels`, `minWidth` … `maxHeight`, `aspectRatio`, `containment: 'inside'`); locked layers block their content |
 | connectionOptions | Rules of connections, never saved: `allowDangling` (off), `allowSelfLoops`, `allowCycles`, `nodeTypes` (source type → target types), `nodeCapacities`, `occupiedPort` (`reject`, `detach`, `delete`), `requireApproval` with `onApprovalRequest`, `connectorDefaults` (an arrow at the target) |
 | sceneOptions | Routing and path overrides, never saved: `routing` (`enabled` (on), `deferred`, `clearance` (10), `bendCost` (20), `crossingCost` (12), `separation` (8), `bridgeRadius` (5), `searchMargin` (100), `maxObstacles` (160), `maxStates` (16,000), `portSides`, `bus` with `direction`, `alignment`, `connectorIds`), `routes` (paths the application owns) and `connectorKinds` (path type overrides) |
+| commands | Your own commands `{ id, label, shortcuts?, availability?, pressed?, run }`; an id that exists replaces the built-in while it is listed |
+| commandShortcuts | Key overrides by command id: a list replaces the keys, `null` or `[]` turns them off (`Mod` is ⌘ on Apple systems, Ctrl elsewhere) |
+| clipboardTransport | Where copy, cut and paste go instead of the system clipboard: `{ write(text), read() }`; a cut deletes only after `write` succeeds |
 | connectionType | Two-way path of new connectors: `polyline` (default), `orthogonal`, `bezier`, `straight`; a change cancels a connection being drawn |
 | aidOptions | Two-way snapping options: `snap` (on), `grid` (on), `gridSize` (20), `geometry` and `ports` targets, `tolerance` (6 screen px), `maxCandidates` (128, at most 512) |
 | text | Overrides of the texts read by screen readers: `diagramLabel`, `diagramInstructions`, `diagramStatus`, `diagramSelected`, `diagramConnection`, `diagramFreePoint`, `diagramPort`, `diagramUnavailable`, `diagramResizeNw` … `diagramResizeSw`, `diagramRotate`, `diagramEditText` |
@@ -54,6 +57,11 @@ Its own package — `tectra-ng` does not include it yet.
 | editor() | Policy-aware edits of the shown page: `edit(command, ids)`, `plan`, `availability(command, ids)`, `draw(spec, bounds)`, `editLabel(id, text)`; every call is one undo step |
 | connections() | Connection editing: `create(source, target, type)`, `execute(command)` (`create`, `reconnect`, `path`, `decorate`, `adorn`, `port`, `composite`), `availability`, `begin` / `update` / `finish` / `cancel`, `resolve(requestId, accepted)`, `handles(id)`, `handleCommand`, `removeHandleCommand`, `convertCommand`, `resetCommand`, `endpointAt`, `getSnapshot`, `subscribe` |
 | connection() | Connection state as a signal: `status` (`idle`, `preview`, `pending-approval`, `pending-store`, `committed`, `rejected`, `cancelled`, `stale`), `diagnostics`, `request`, `preview` |
+| commandRegistry() | Commands of the canvas: `state(id)` (`available`, `reason`, `pressed`, `shortcuts`), `execute(id)`, `register(definition, replace)`, `match(key)`, `runShortcut(key)` |
+| clipboard | `copy()`, `cut()`, `paste()` of the selection through `clipboardTransport` or the system clipboard, with an in-memory fallback |
+| clipboardText() | Clipboard text of the selection, or `null` |
+| pasteText(text) | Pastes clipboard text: new ids, references kept inside the content, each paste shifted by 24 more |
+| removeCut(ids) | Deletes what was cut, once its copy is written |
 | insert(spec, at?) | Creates a node of `spec.type` at the centre of the visible area (or at a world point), selects and focuses it |
 
 ## Inputs — tx-diagram-viewport
@@ -86,6 +94,12 @@ Its own package — `tectra-ng` does not include it yet.
 | txDiagramNodeComponent | Component that renders the nodes of `nodeType`; it injects `TX_DIAGRAM_NODE` (`node`, `geometry`, `selected`, `zoom` signals). It wins over a template of the same type |
 | nodeType | Node type; without it the component renders every node that has nothing of its own |
 
+## Inputs — txDiagramCommand
+| Name | Description |
+|---|---|
+| txDiagramCommand | Id of the command the button runs; a native button is disabled while it cannot run, the reason shows as its title, tools get `aria-pressed`. With `txButton`, bind `[disabled]="!command.available()"` through `#command="txDiagramCommand"` |
+| txDiagramCommandFor | The diagram, for a button outside `tx-diagram` |
+
 ## Inputs — txDiagramPort
 | Name | Description |
 |---|---|
@@ -116,8 +130,11 @@ Its own package — `tectra-ng` does not include it yet.
 | Alt + arrow keys | Moves the selection by 1 unit (Shift: 10) |
 | Delete / Backspace | Deletes the selection |
 | Ctrl / ⌘ + D | Duplicates the selection |
-| Ctrl / ⌘ + Z, Ctrl / ⌘ + Shift + Z, Ctrl + Y | Undo / redo |
+| Ctrl / ⌘ + C, X, V | Copies, cuts and pastes the selection (each paste lands 24 further) |
+| Ctrl / ⌘ + Z, Ctrl / ⌘ + Shift + Z, Ctrl / ⌘ + Y | Undo / redo |
 | Alt + R | Turns the selection by 15° (Shift: back) |
+| Ctrl / ⌘ + ] / [ | Brings the selection forward / sends it backward; with } / { to the front / back |
+| V / H | Select tool / Pan tool |
 | F2 / Enter on a focused item | Edits its text in place (Enter saves, Shift + Enter adds a line, Escape cancels) |
 | Enter / Space on a handle | Resizes by 10% from that corner, or turns by 15° |
 | C | Turns the Connect tool on or off |

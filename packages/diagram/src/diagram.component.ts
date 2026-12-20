@@ -14,6 +14,9 @@ import {
   untracked,
 } from '@angular/core';
 import {
+  type DiagramClipboardHost,
+  type DiagramCommandDefinition,
+  DiagramCommandRegistry,
   type DiagramCommit,
   type DiagramConnectionOptions,
   type DiagramConnectionSnapshot,
@@ -35,13 +38,18 @@ import {
   type DiagramSessionState,
   type DiagramStore,
   createDiagramStore,
+  captureDiagramClipboard,
+  createDiagramCommands,
   inspectDiagramRecovery,
+  parseDiagramClipboard,
+  planDiagramPaste,
+  serializeDiagramClipboard,
 } from '@tectra-ng/diagram/model';
 import { TxDiagramNodeComponent } from './diagram-node-component.directive';
 import { TxDiagramNodePorts } from './diagram-ports.directive';
 import { drawingBoundsAt } from './diagram-drawing';
 import { TxDiagramNodeTemplate } from './diagram-node-template.directive';
-import type { TxDiagramText } from './diagram.types';
+import type { TxDiagramClipboardTransport, TxDiagramText } from './diagram.types';
 import { injectTokens } from '@tectra-ng/core/config';
 import { DIAGRAM_THEME } from './diagram.theme';
 
@@ -75,6 +83,9 @@ export class TxDiagram {
   readonly aidOptions = modelSignal<DiagramAidOptions>({ snap: true });
   readonly connectionOptions = input<DiagramConnectionOptions>({});
   readonly sceneOptions = input<DiagramSceneSettings>({});
+  readonly commands = input<readonly DiagramCommandDefinition[]>([]);
+  readonly commandShortcuts = input<ReadonlyMap<string, readonly string[] | null> | null>(null);
+  readonly clipboardTransport = input<TxDiagramClipboardTransport | null>(null);
   readonly connectionType = modelSignal<DiagramConnectorType>('polyline');
   readonly text = input<Partial<TxDiagramText>>({});
   readonly commit = output<DiagramCommit>();
@@ -159,6 +170,28 @@ export class TxDiagram {
     const connections = new DiagramConnections(cache, editor);
     connections.configure(untracked(this.connectionOptions));
     return connections;
+  });
+
+  private clipboardMemory = '';
+  private pasteCount = 0;
+
+  /** The clipboard of this diagram: copies through `clipboardTransport` or the system clipboard, with an in-memory fallback. */
+  readonly clipboard: DiagramClipboardHost = {
+    copy: () => this.copySelection(false),
+    cut: () => this.copySelection(true),
+    paste: () => this.pasteClipboard(),
+  };
+
+  /** Commands and shortcuts: the built-ins and `commands`; `state(id)`, `execute(id)`, `register(definition, replace)`. */
+  readonly commandRegistry = computed<DiagramCommandRegistry | null>(() => {
+    const session = this.session();
+    const editor = this.editor();
+    if (!session || !editor) {
+      return null;
+    }
+    const registry = new DiagramCommandRegistry(() => ({ session, editor, connections: untracked(this.connections), clipboard: this.clipboard }));
+    createDiagramCommands().forEach((definition) => registry.register(definition));
+    return registry;
   });
 
   /** State of connection editing: stage, preview, request waiting for the host. */
@@ -264,6 +297,19 @@ export class TxDiagram {
         cache.settleRouting();
       }
     });
+    effect((onCleanup) => {
+      const registry = this.commandRegistry();
+      const definitions = this.commands();
+      if (!registry) {
+        return;
+      }
+      const removers = definitions.map((definition) => registry.register(definition, true));
+      onCleanup(() => removers.forEach((remove) => remove()));
+    });
+    effect(() => {
+      const shortcuts = this.commandShortcuts();
+      this.commandRegistry()?.configureShortcuts(shortcuts);
+    });
     effect(() => {
       const options = this.connectionOptions();
       untracked(this.connections)?.configure(options);
@@ -291,5 +337,79 @@ export class TxDiagram {
       session.focus(result.createdIds[0]);
     }
     return result;
+  }
+
+  /** Text of the selection for the clipboard, or `null` when nothing is selected. */
+  clipboardText(): string | null {
+    const model = this.model();
+    const scene = this.scene();
+    const ids = this.interaction()?.selectedIds ?? [];
+    const fragment = model && scene ? captureDiagramClipboard(model, scene, ids) : null;
+    if (!fragment) {
+      return null;
+    }
+    const text = serializeDiagramClipboard(fragment);
+    this.clipboardMemory = text;
+    this.pasteCount = 0;
+    return text;
+  }
+
+  /** Pastes clipboard text: new ids, references kept inside the content, each paste shifted by 24 more. */
+  pasteText(text: string): boolean {
+    const model = this.model();
+    const scene = this.scene();
+    const editor = this.editor();
+    const session = this.session();
+    const parsed = parseDiagramClipboard(text);
+    if (!model || !scene || !editor || !session || !parsed.ok || editor.editing.readOnly) {
+      return false;
+    }
+    this.pasteCount += 1;
+    const step = 24 * this.pasteCount;
+    const plan = planDiagramPaste(model, scene, parsed.value, { pageId: scene.pageId, offset: { x: step, y: step } });
+    if (!plan.ok) {
+      return false;
+    }
+    const result = editor.commit(plan.value);
+    if (result.createdIds.length > 0) {
+      session.select(result.createdIds);
+    }
+    return result.status === 'committed' || result.status === 'pending';
+  }
+
+  /** Removes what was cut once its copy is written. */
+  removeCut(ids: readonly string[]): void {
+    this.editor()?.edit({ kind: 'delete' }, ids);
+  }
+
+  private async copySelection(cut: boolean): Promise<boolean> {
+    const ids = this.interaction()?.selectedIds ?? [];
+    const text = this.clipboardText();
+    if (!text) {
+      return false;
+    }
+    const write = this.clipboardTransport()?.write ?? ((value: string) => (typeof navigator !== 'undefined' && navigator.clipboard ? navigator.clipboard.writeText(value) : Promise.resolve()));
+    try {
+      await write(text);
+    } catch {
+      if (cut) {
+        return false;
+      }
+    }
+    if (cut) {
+      this.removeCut(ids);
+    }
+    return true;
+  }
+
+  private async pasteClipboard(): Promise<boolean> {
+    const read = this.clipboardTransport()?.read ?? (() => (typeof navigator !== 'undefined' && navigator.clipboard ? navigator.clipboard.readText() : Promise.resolve('')));
+    let text = '';
+    try {
+      text = await read();
+    } catch {
+      text = '';
+    }
+    return this.pasteText(parseDiagramClipboard(text).ok ? text : this.clipboardMemory);
   }
 }

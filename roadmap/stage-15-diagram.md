@@ -124,14 +124,14 @@ Done 2026-12-20: diagram tokens (`diagram.tokens.ts`, light / dark), `tx-diagram
 - [x] Shared buses for trees (direction, alignment, `connectorIds`), fallback with `bus-constraint`
 - [x] Deferred routing (provisional → settled, `routingPending` / `settleRouting`, provisional while previews are shown), statuses and issues (`blocked`, `budget`, `bus-constraint`, `provisional`); `routes` / `connectorKinds` overrides; routes far from a change are reused
 
-## 15.9 Commands and history UI ⬜
+## 15.9 Commands and history UI ✅
 
-- [ ] `txDiagramCommand="id"` on any button (disabled state, reason as title, pressed for tools); built-in ids: undo, redo, delete, duplicate, rotate, front, back, forward, backward, align-x / y, distribute-x / y, fit, fit-selection, zoom-in, zoom-out, select, pan, connect, copy, cut, paste, nudges
-- [ ] Custom commands (`[commands]`, `session.commands.register`), shortcut precedence, default shortcuts (Delete / Backspace, ⌘ / Ctrl + D, ⌘ / Ctrl + Z, ⌘ / Ctrl + Shift + Z or Y, Alt + R); native fields keep their keys
+- [x] `txDiagramCommand="id"` on any button (disabled state, reason as title, pressed for tools, `aria-keyshortcuts`; `txDiagramCommandFor` outside the diagram); built-in ids: undo, redo, delete, duplicate, rotate, rotate-back, front, back, forward, backward, align-left / x / right / top / y / bottom, distribute-x / y, fit, fit-selection, zoom-in, zoom-out, select-all, select, pan, connect, copy, cut, paste, nudges (1 and 10 units)
+- [x] Custom commands (`[commands]`, `commandRegistry().register(definition, replace)` with a restoring stack), `[commandShortcuts]` overrides, default shortcuts (Delete / Backspace, ⌘ / Ctrl + D, ⌘ / Ctrl + Z, ⌘ / Ctrl + Shift + Z or Y, Alt + R, ⌘ / Ctrl + ] [ } {, V / H / C, Alt + arrows); native fields keep their keys
 
-## 15.10 Clipboard ⬜
+## 15.10 Clipboard ✅
 
-- [ ] Copy / cut / paste through native events and `navigator.clipboard`, custom transports, cut only after a successful write; fragment format v1, graph closure, new ids with remapped references, paste target (page, layer, parent, offset 24 / 24), limits (8M chars, 1,000 nodes, 4,000 connectors), duplicate without the system clipboard
+- [x] Copy / cut / paste through native events and `navigator.clipboard`, custom transports (`clipboardTransport`), cut only after a successful write, in-memory fallback; fragment format v1 (`tectra.diagram.fragment`), graph closure with outside ends turned into free points, new ids with remapped references (ports, labels, compartment rows), paste target (page, layer, parent, offset 24 / 24 growing with each paste, or a point), limits (8M chars, 1,000 nodes, 4,000 connectors); duplicate without the system clipboard
 
 ## 15.11 Structure ⬜
 

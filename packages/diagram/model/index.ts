@@ -19,3 +19,5 @@ export * from './src/editor';
 export * from './src/aids';
 export * from './src/connections';
 export * from './src/routing';
+export * from './src/clipboard';
+export * from './src/command-registry';

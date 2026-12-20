@@ -1,0 +1,1 @@
+`txDiagramCommand="id"` turns any button into a command button: it follows availability, shows the reason it cannot run as a title and the pressed state of tools. Built-ins cover history, editing, arrangement, view, tools, clipboard and nudges; `commands` adds your own (here: Stamp, key S) and `commandShortcuts` remaps keys. Copy, cut and paste work with ⌘ / Ctrl + C, X, V too.

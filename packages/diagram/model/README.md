@@ -32,6 +32,11 @@ if (store.ok) {
 | createDiagramScene(model, pageId, options?) | Resolves a page for drawing: node boxes and transforms (rotation about the centre, parents, containers sized by their children), visibility (hidden layers, collapsed containers), clipping, ports and connector paths. `options.measurements` / `portMeasurements` override sizes while drawing |
 | updateDiagramScene(scene, model, changedIds, options?) | Resolves only the changed nodes, their subtrees and ancestors and the connectors around them again |
 | diagramSceneExtent(scene, ids?) | The world box of the given records, or of everything visible |
+| createDiagramCommands() | The built-in commands: `undo`, `redo`, `delete`, `duplicate`, `rotate`, `rotate-back`, `front`, `back`, `forward`, `backward`, `align-left` / `align-x` / `align-right` / `align-top` / `align-y` / `align-bottom`, `distribute-x` / `distribute-y`, `fit`, `fit-selection`, `zoom-in`, `zoom-out`, `select-all`, `select`, `pan`, `connect`, `copy`, `cut`, `paste`, `nudge-left` … `nudge-down` and their `-10` forms |
+| normalizeDiagramShortcut(shortcut) / diagramShortcutOf(key) | Normal form `Mod+Alt+Shift+Key` of a shortcut and of a key press |
+| captureDiagramClipboard(model, scene, ids) | Copies nodes with their subtrees and the connectors between them in world units; ends outside the copy become free points |
+| serializeDiagramClipboard(fragment) / parseDiagramClipboard(text) | Clipboard text of a fragment and back, with format, version and limit checks |
+| planDiagramPaste(model, scene, fragment, target) | New ids for every node, port, label, row and connector, references kept, placed on a page, layer and container at an offset (24 / 24) or a point |
 | routeDiagramConnector(scene, connector) | Resolves a connector record that is not saved (a preview) against a scene |
 | routeDiagramConnectors(requests, obstaclesIn, fixed, options, provisional) | The router behind the scene: bounded A* on a sparse grid around obstacles, rounded corridors for Bézier, separation of parallel runs, bridges and shared buses; a failed search keeps the unrouted path with `blocked` or `budget` |
 | diagramNodeShape(type) / containsDiagramShape(…) / dockDiagramShape(…) / diagramShapePolygon(…) | Outlines of nodes: rectangle, ellipse, diamond; hit test, docking point of a connector without a port, polygon |
@@ -65,6 +70,8 @@ if (store.ok) {
 | setSceneSettings(settings) | Routing options, application-owned `routes` and `connectorKinds` overrides; the scene is resolved again |
 | settleRouting() | Runs deferred routing for the current state while `routingPending` is set |
 | subscribe(listener) | Called with every new scene |
+| new DiagramCommandRegistry(context) | Commands of a canvas: `register(definition, replace?)`, `state(id)`, `execute(id)`, `configureShortcuts(map)`, `match(key)`, `runShortcut(key)`, `has(id)`, `ids()` |
+| new DiagramConnections(cache, editor) | Connection editing: rules, gestures with a preview, handles, the approval lane |
 | new DiagramSpatialIndex() | A dynamic R-tree of ids: `set(id, bounds)`, `remove(id)`, `search(bounds)`, `clear()`, `size` |
 
 ## Constants
@@ -73,5 +80,7 @@ if (store.ok) {
 | DIAGRAM_IDENTITY | The identity transform |
 | DIAGRAM_MODEL_LIMITS | `{ textLength: 16000000, depth: 64, values: 1000000 }` — ceilings of a document |
 | DIAGRAM_CODEC_LIMITS | `{ profiles: 16, steps: 32 }` |
+| DIAGRAM_CLIPBOARD_LIMITS | `{ textLength: 8000000, nodes: 1000, connectors: 4000 }` — ceilings of clipboard content |
+| DIAGRAM_CLIPBOARD_FORMAT | `tectra.diagram.fragment`, the format tag of clipboard text |
 | DIAGRAM_BUILT_IN_NODE_TYPES | Node types the package draws itself |
 | DIAGRAM_RESERVED_EXTENSIONS | Extension keys the package owns (`txSymbol`, `txEmbeddedSymbol`, `txSymbolPort`, `txNotation`, `txData`) |

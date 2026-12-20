@@ -9,7 +9,7 @@ const NOT_ICONS = {
   'packages/charts/line': ['brush'],
   'packages/code-editor': ['redo'],
   'packages/diagram': ['redo', 'text', 'undo', 'user'],
-  'packages/diagram/model': ['backward', 'bold', 'circle', 'forward', 'italic', 'layers', 'link', 'redo', 'slash', 'square', 'text', 'underline', 'undo', 'user'],
+  'packages/diagram/model': ['align-left', 'align-right', 'backward', 'bold', 'circle', 'copy', 'forward', 'italic', 'layers', 'link', 'redo', 'slash', 'square', 'text', 'underline', 'undo', 'user'],
   'packages/editor': ['bug', 'cake', 'coffee', 'fire', 'redo', 'rocket'],
   'packages/ui/breadcrumb': ['command'],
   'packages/ui/file-upload': ['archive'],

@@ -302,7 +302,7 @@ A diagram editor package at parity with the PrimeUI Pro Angular Diagram: canvas,
 |---|---|---|
 | 1. Foundation | package (15.0), model and store (15.1) ✅, geometry and scene (15.2) ✅ | 🟡 |
 | 2. Canvas | root and viewport, nodes, ports, connectors, labels, server rendering (15.3) ✅, navigation (15.4), selection (15.5) | 🟡 |
-| 3. Editing | move, resize, rotate, snapping, drawing, arrange, permissions (15.6), connections (15.7), commands (15.9), clipboard (15.10) | 🟡 |
+| 3. Editing | move, resize, rotate, snapping, drawing, arrange, permissions (15.6), connections (15.7), commands (15.9), clipboard (15.10) | ✅ |
 | 4. Routing and structure | obstacle routing, buses, bridges (15.8), containers, pages, layers, swimlanes, search (15.11) | ⬜ |
 | 5. Editor | symbols and palette (15.12), editor parts (15.13), data binding and persistence (15.14), virtualization (15.15) | ⬜ |
 | 6. Layouts and output | 11 layout providers with a worker (15.16), SVG / PNG / JPEG / print (15.17) | ⬜ |

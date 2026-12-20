@@ -1,4 +1,4 @@
-import { type DiagramAidOptions, DiagramConnections, DiagramEditor, type DiagramGuide, type DiagramNodeInput, DiagramSceneCache, DiagramSession, createDiagramStore } from '@tectra-ng/diagram/model';
+import { type DiagramAidOptions, DiagramCommandRegistry, DiagramConnections, createDiagramCommands, DiagramEditor, type DiagramGuide, type DiagramNodeInput, DiagramSceneCache, DiagramSession, createDiagramStore } from '@tectra-ng/diagram/model';
 import { TxDiagramInput } from './diagram-input';
 
 function setup(extra: DiagramNodeInput[] = []) {
@@ -18,6 +18,8 @@ function setup(extra: DiagramNodeInput[] = []) {
   const session = new DiagramSession(cache);
   const editor = new DiagramEditor(created.value, () => cache.scene);
   const connections = new DiagramConnections(cache, editor);
+  const commands = new DiagramCommandRegistry(() => ({ session, editor, connections, clipboard: null }));
+  createDiagramCommands().forEach((definition) => commands.register(definition));
   session.resize(800, 600);
   const element = document.createElement('div');
   Object.defineProperty(element, 'clientHeight', { value: 600 });
@@ -37,6 +39,7 @@ function setup(extra: DiagramNodeInput[] = []) {
     setDraft: (rect) => drafts.push(rect),
     editText: (id) => texts.push(id),
     connections: () => connections,
+    commands: () => commands,
     connectionType: () => 'orthogonal',
     portRadius: () => 22,
   });
@@ -237,6 +240,7 @@ describe('TxDiagramInput', () => {
       setDraft: () => undefined,
       editText: () => undefined,
       connections: () => null,
+      commands: () => null,
       connectionType: () => 'polyline',
       portRadius: () => 22,
     });

@@ -86,6 +86,9 @@ interface Painted<T> {
     '(keydown)': 'input.keydown($event)',
     '(dblclick)': 'input.doubleClick($event)',
     '(keyup)': 'input.keyup($event)',
+    '(copy)': 'clipboardEvent($event, false)',
+    '(cut)': 'clipboardEvent($event, true)',
+    '(paste)': 'pasteEvent($event)',
   },
 })
 export class TxDiagramViewport implements TxDiagramPortHost {
@@ -187,6 +190,7 @@ export class TxDiagramViewport implements TxDiagramPortHost {
     setDraft: (rect) => this.draft.set(rect),
     editText: (id) => this.openEditor(id),
     connections: () => this.root.connections(),
+    commands: () => this.root.commandRegistry(),
     connectionType: () => this.root.connectionType(),
     portRadius: () => this.portHitRadius(),
   });
@@ -401,6 +405,32 @@ export class TxDiagramViewport implements TxDiagramPortHost {
 
   portKey(event: KeyboardEvent, nodeId: string, portId: string): void {
     this.input.portKey(event, nodeId, portId);
+  }
+
+  clipboardEvent(event: ClipboardEvent, cut: boolean): void {
+    if (this.input.isInteractive(event.target) || !event.clipboardData) {
+      return;
+    }
+    const ids = this.state()?.selectedIds ?? [];
+    const text = this.root.clipboardText();
+    if (!text) {
+      return;
+    }
+    event.preventDefault();
+    event.clipboardData.setData('text/plain', text);
+    if (cut) {
+      this.root.removeCut(ids);
+    }
+  }
+
+  pasteEvent(event: ClipboardEvent): void {
+    const text = event.clipboardData?.getData('text/plain');
+    if (this.input.isInteractive(event.target) || !text) {
+      return;
+    }
+    if (this.root.pasteText(text)) {
+      event.preventDefault();
+    }
   }
 
   portButtonKey(event: KeyboardEvent, nodeId: string, portId: string): void {

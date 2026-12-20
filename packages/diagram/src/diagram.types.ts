@@ -57,3 +57,11 @@ export interface TxDiagramNodePortsContext {
   /** Whether connections can start or end here now (the Connect tool is on or the node is selected). */
   readonly active: boolean;
 }
+
+/** Where copied diagram content goes instead of the system clipboard. */
+export interface TxDiagramClipboardTransport {
+  /** Stores clipboard text; a rejected promise keeps a cut from deleting. */
+  write(text: string): Promise<void>;
+  /** Reads clipboard text. */
+  read(): Promise<string>;
+}
