@@ -6,7 +6,7 @@ Part of [ROADMAP.md](../ROADMAP.md). One section per item, in the order we build
 
 **Clean room — hard rule.** Its license forbids decompiling or extracting its code. We never read its compiled `.mjs`, its CSS files or any other implementation file, never copy code, CSS, SVG artwork or class names from it, and never install it in this repository. What we take is behaviour, API shape (renamed to ours), numeric defaults and limits, and measured sizes. Symbols, notation glyphs and demo stories are drawn and written by us. Docs, code, examples and commit messages never name it (only this roadmap does).
 
-**Package:** `@tectra-ng/diagram` — own package like `@tectra-ng/editor` and `@tectra-ng/charts`, **no dependencies** (layouts, routing, export, XML parsing are our code), tag `pkg:diagram` → ui, core, icons, themes, tokens. Part of the `tectra-ng` meta package. Docs category `Diagram` with its own page group (overview, getting started, features, layouts, notations, output, reference, examples).
+**Package:** `@tectra-ng/diagram` — own package like `@tectra-ng/editor` and `@tectra-ng/charts`, **no dependencies** (layouts, routing, export, XML parsing are our code), tag `pkg:diagram` → ui, core, icons, themes, tokens. Published on its own first; it joins the `tectra-ng` meta package once the canvas (15.3) ships. Docs category `Diagram` with its own page group (overview, getting started, features, layouts, notations, output, reference, examples).
 
 | Entry point | What | Angular |
 |---|---|---|
@@ -41,21 +41,23 @@ Colours, font and radius always come from tectra tokens; the numbers below are t
 
 ---
 
-## 15.0 Package ⬜
+## 15.0 Package 🟡
 
-- [ ] `@tectra-ng/diagram`: `project.json` (`build`, `test` with 95% thresholds, tag `pkg:diagram`), `package.json` (peers on `@tectra-ng/*` and Angular, no dependencies, `publishConfig`), `ng-package.json`, entry points of the table above, `tsconfig.base.json` paths, module boundary in `eslint.config.mjs`, `build:packages` / `test` scripts, `release.projects`, part of `tectra-ng`
-- [ ] Install docs everywhere (root README install block and layout table, `packages/tectra-ng/README.md`, package README, `INSTALL_PACKAGES`, docs `overview.md` front matter), `CLAUDE.md` workspace tree and boundaries; the user publishes the `0.0.1` placeholder and sets the trusted publisher before the first release
-- [ ] Docs category `Diagram` with the page group and a landing page (the 8 live demos of 15.20 go there when they exist)
-- [ ] Bundle size scenarios: the canvas alone, canvas + editor, each optional entry point stays out until imported
+- [x] `@tectra-ng/diagram`: `project.json` (`build`, `test` with 95% thresholds, tag `pkg:diagram`), `package.json` (peers on `@tectra-ng/*` and Angular, no dependencies, `publishConfig`), `ng-package.json`, entry points of the table above, `tsconfig.base.json` paths, module boundary in `eslint.config.mjs`, `build:packages` / `test` scripts, `release.projects`, joins `tectra-ng` with 15.3; ESLint keeps `diagram/model` free of Angular and DOM globals
+- [x] Install docs everywhere (root README install block and layout table, `packages/tectra-ng/README.md`, package README, `INSTALL_PACKAGES`, docs `overview.md` front matter), `CLAUDE.md` workspace tree and boundaries; the user publishes the `0.0.1` placeholder and sets the trusted publisher before the first release
+- [x] Docs category `Diagram` (navigation, category page); the 8 live demos of 15.20 go to its landing page when they exist
+- [ ] Bundle size scenarios: the canvas alone, canvas + editor, each optional entry point stays out until imported (with 15.3, when there is a canvas to import)
 
-## 15.1 Model and store — `diagram/model` ⬜
+## 15.1 Model and store — `diagram/model` ✅
 
-- [ ] Records: model (`schemaVersion` 1, id, pages, layers, nodes, connectors, `data`, `extensions`), page, layer (`visible`, `locked`, order = paint order), node (`type`, `bounds` parent-local, `rotation`, `parentId`, `ports`, `labels`, `container`, `pool` / `laneOf` / `phaseId`, `frame`, `link`, `data`), port (`mode` fixed / dynamic / measured, `position`, `direction`, `connectionType` tag, `capacity`, `data.title`), connector (`type` straight / polyline / orthogonal / bezier, `source` / `target` = node + port or free point, `waypoints`, `controls`, decorators, `strokeDash`, `lineCap`, `midpointAdornment`, `labels`, `parentId`, `stacking`), label (text, position, `centered-inside`, align, vertical align, rotation, font, stacking, `path` fraction / offset / tangent offset / rotate)
-- [ ] Short input (`DiagramModelInput`) normalised to the full model (default page and layer, ids, rotation, empty collections); validation with `{ code, path, message }` diagnostics; inert JSON only; limits (depth, values, sizes)
-- [ ] Store: `createDiagramStore(model, options)` → `{ ok, value | diagnostics }`; immutable snapshots, `getRecord`, `getIncoming` / `getOutgoing`, `revision`; `transact({ id, origin, baseRevision?, commands })` with `add` / `replace` / `update` / `remove` / `reorder` / `replace-model`, atomic over all commands; results `committed | pending | rejected | cancelled | stale | duplicate | noop`; `beforeTransaction` veto (also for undo / redo); subscriptions (commits, transactions, proposals, entity, previews)
-- [ ] Controlled mode: proposals, `acknowledge`, `cancelProposal`, `synchronize(model, revision, id)` for remote snapshots, receipt window of 4,096 ids (`'lifetime'` option), duplicate before stale
-- [ ] History: one transaction = one entry, `historyLimit` 100, no-op keeps redo, replay under current permissions, `inspectHistory`, selection restore after undo of a delete; save checkpoints (`createSaveCheckpoint`, `acknowledgeSave`, `isDirty`)
-- [ ] JSON codec: `serializeDiagramModel` / `deserializeDiagramModel`, migration profiles (`{ format, version, payload }` envelope, 16 profiles, 32 steps, limits), recovery inspection for missing node types / symbols / extensions (placeholder, data kept)
+Done 2026-12-20: `createDiagramModel`, `validateDiagramModel`, `createDiagramStore` (managed / controlled, history, receipts, checkpoints, observers), `applyDiagramCommands` with patches, the JSON codec with migration profiles and `inspectDiagramRecovery`; 50 unit tests (99% of statements, 97% of branches), a 5,000-node layout commit and its undo in one transaction; docs page Diagram → Model and store with four live examples and an e2e spec.
+
+- [x] Records: model (`schemaVersion` 1, id, pages, layers, nodes, connectors, `data`, `extensions`), page, layer (`visible`, `locked`, order = paint order), node (`type`, `bounds` parent-local, `rotation`, `parentId`, `ports`, `labels`, `container`, `pool` / `laneOf` / `phaseId`, `frame`, `link`, `data`), port (`mode` fixed / dynamic / measured, `position`, `direction`, `connectionType` tag, `capacity`, `data.title`), connector (`type` straight / polyline / orthogonal / bezier, `source` / `target` = node + port or free point, `waypoints`, `controls`, decorators, `strokeDash`, `lineCap`, `midpointAdornment`, `labels`, `parentId`, `stacking`), label (text, position, `centered-inside`, align, vertical align, rotation, font, stacking, `path` fraction / offset / tangent offset / rotate)
+- [x] Short input (`DiagramModelInput`) normalised to the full model (default page and layer, ids, rotation, empty collections); validation with `{ code, path, message }` diagnostics; inert JSON only; limits (depth, values, sizes)
+- [x] Store: `createDiagramStore(model, options)` → `{ ok, value | diagnostics }`; immutable snapshots, `getRecord`, `getIncoming` / `getOutgoing`, `revision`; `transact({ id, origin, baseRevision?, commands })` with `add` / `replace` / `update` / `remove` / `reorder` / `replace-model`, atomic over all commands; results `committed | pending | rejected | cancelled | stale | duplicate | noop`; `beforeTransaction` veto (also for undo / redo); subscriptions (commits, transactions, proposals, entity)
+- [x] Controlled mode: proposals, `acknowledge`, `cancelProposal`, `synchronize(model, revision, id)` for remote snapshots, receipt window of 4,096 ids (`'lifetime'` option), duplicate before stale
+- [x] History: one transaction = one entry, `historyLimit` 100, no-op keeps redo, replay under current permissions, `inspectHistory`; save checkpoints (`createSaveCheckpoint`, `acknowledgeSave`, `isDirty`)
+- [x] JSON codec: `serializeDiagramModel` / `deserializeDiagramModel`, migration profiles (`{ format, version, payload }` envelope, 16 profiles, 32 steps, limits), recovery inspection for missing node types / symbols / extensions (placeholder, data kept)
 
 ## 15.2 Geometry and scene ⬜
 
@@ -84,10 +86,12 @@ Colours, font and radius always come from tectra tokens; the numbers below are t
 ## 15.5 Selection and focus ⬜
 
 - [ ] Click, Shift / ⌘ / Ctrl toggle, empty click clears, marquee (rectangle intersection of nodes and connectors, mouse only; touch pans), Ctrl / ⌘ + A; `select(ids, mode)`, `focus`, `navigate`
+- [ ] Selection and focus come back when an undo restores deleted records
 - [ ] Keyboard: Enter enters the canvas, arrows move focus between entities, Space selects, Shift + Space toggles, Escape cancels the gesture and leaves focus; focus and selection are separate and never saved
 
 ## 15.6 Editing ⬜
 
+- [ ] Preview lane in the store (`beginPreview` / `updatePreview` / `cancelPreview` / `finishPreview`, `subscribePreviews`): gestures show transient bounds and commit once
 - [ ] Move: 4px threshold, multi-root normalisation, Alt + arrows 1 / 10 units, containment `inside` rejects, one undo entry per gesture, Escape / pointer cancel / blur cancel
 - [ ] Resize: corner handles in the node's own frame, anchors (`n … nw`, `center`), min / max / aspect ratio, clamp while dragging and reject explicit out-of-range commands, keyboard +10%
 - [ ] Rotate: one corner affordance, Shift snaps to 15°, multi-selection about the union centre, `rotate` command (Alt + R)

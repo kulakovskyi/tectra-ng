@@ -1,0 +1,1 @@
+Write only the nodes; `createDiagramModel` adds the default page and layer, fills page, layer, rotation, ports, labels and waypoints, and checks everything. Ambiguous input comes back as diagnostics with a JSON Pointer to the problem.

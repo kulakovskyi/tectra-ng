@@ -3,7 +3,7 @@ import { basename, dirname, join, relative } from 'node:path';
 
 const root = join(new URL('.', import.meta.url).pathname, '../..');
 const check = process.argv.includes('--check');
-const PACKAGES = ['core', 'ui', 'blocks', 'charts', 'utils', 'editor', 'code-editor'];
+const PACKAGES = ['core', 'ui', 'blocks', 'charts', 'utils', 'editor', 'code-editor', 'diagram'];
 
 const registry = readFileSync(join(root, 'packages/themes/src/components/component-tokens.ts'), 'utf8');
 const GROUPS = [...registry.slice(registry.indexOf('export const COMPONENT_TOKENS')).matchAll(/^ {2}(\w+): (\w+),/gm)].map(([, key, constant]) => ({

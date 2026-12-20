@@ -1,0 +1,1 @@
+`createSaveCheckpoint` gives the content to store and `acknowledgeSave` marks it saved, so `isDirty` follows your storage — undo back to the saved content and it is clean again. Loading checks the JSON before anything replaces the model.

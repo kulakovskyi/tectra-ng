@@ -8,6 +8,7 @@ export const CATEGORY_ICONS: Record<string, TxIconName> = {
   Charts: 'chart-line',
   Code: 'code',
   Data: 'table',
+  Diagram: 'sitemap',
   Display: 'eye',
   Feedback: 'comment',
   Form: 'pencil',

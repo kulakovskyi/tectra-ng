@@ -32,7 +32,9 @@
       "@tectra-ng/utils/*": ["./packages/utils/*/index.ts"],
       "@tectra-ng/editor/*": ["./packages/editor/*/index.ts"],
       "@tectra-ng/code-editor": ["./packages/code-editor/index.ts"],
-      "@tectra-ng/code-editor/*": ["./packages/code-editor/*/index.ts"]
+      "@tectra-ng/code-editor/*": ["./packages/code-editor/*/index.ts"],
+      "@tectra-ng/diagram": ["./packages/diagram/index.ts"],
+      "@tectra-ng/diagram/*": ["./packages/diagram/*/index.ts"]
     }
   },
   "angularCompilerOptions": {

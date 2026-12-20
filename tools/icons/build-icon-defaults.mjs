@@ -4,7 +4,7 @@ import { iconConstant } from './icon-constant.mjs';
 
 const root = join(new URL('.', import.meta.url).pathname, '../..');
 const check = process.argv.includes('--check');
-const PACKAGES = ['ui', 'blocks', 'charts', 'utils', 'editor', 'code-editor'];
+const PACKAGES = ['ui', 'blocks', 'charts', 'utils', 'editor', 'code-editor', 'diagram'];
 const NOT_ICONS = {
   'packages/charts/line': ['brush'],
   'packages/code-editor': ['redo'],

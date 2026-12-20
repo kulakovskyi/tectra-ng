@@ -11,6 +11,7 @@ const DEPENDENCY_RULES = [
   { sourceTag: 'pkg:ui', onlyDependOnLibsWithTags: ['pkg:core', 'pkg:icons', 'pkg:themes', 'pkg:tokens'] },
   { sourceTag: 'pkg:editor', onlyDependOnLibsWithTags: ['pkg:ui', 'pkg:core', 'pkg:icons', 'pkg:themes', 'pkg:tokens'] },
   { sourceTag: 'pkg:code-editor', onlyDependOnLibsWithTags: ['pkg:ui', 'pkg:core', 'pkg:icons', 'pkg:themes', 'pkg:tokens'] },
+  { sourceTag: 'pkg:diagram', onlyDependOnLibsWithTags: ['pkg:ui', 'pkg:core', 'pkg:icons', 'pkg:themes', 'pkg:tokens'] },
   { sourceTag: 'pkg:charts', onlyDependOnLibsWithTags: ['pkg:ui', 'pkg:core', 'pkg:icons', 'pkg:themes', 'pkg:tokens'] },
   { sourceTag: 'pkg:utils', onlyDependOnLibsWithTags: ['pkg:ui', 'pkg:core', 'pkg:icons', 'pkg:themes', 'pkg:tokens'] },
   { sourceTag: 'pkg:blocks', onlyDependOnLibsWithTags: ['pkg:utils', 'pkg:code-editor', 'pkg:ui', 'pkg:core', 'pkg:icons', 'pkg:themes', 'pkg:tokens', 'pkg:qr'] },
@@ -42,6 +43,14 @@ export default [
       '@angular-eslint/prefer-on-push-component-change-detection': 'error',
       '@angular-eslint/prefer-signals': 'error',
       '@typescript-eslint/no-explicit-any': 'error',
+    },
+  },
+  {
+    files: ['packages/diagram/model/**/*.ts'],
+    ignores: ['**/*.spec.ts'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [{ group: ['@angular/*', '@tectra-ng/*', 'rxjs', 'rxjs/*'], message: 'diagram/model runs without Angular: on the server, in workers and in export.' }] }],
+      'no-restricted-globals': ['error', 'window', 'document', 'navigator', 'requestAnimationFrame', 'ResizeObserver'],
     },
   },
   {

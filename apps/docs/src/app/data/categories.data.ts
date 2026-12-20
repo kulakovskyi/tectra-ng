@@ -33,6 +33,12 @@ const CATEGORY_TEXT: Record<string, DocCategoryText> = {
     intro:
       'Components for showing data in Angular: a data table with sorting, filters, pagination, server data, selection, editing and row actions, a tree table, a tree, a data view with list and grid layouts, a paginator, a virtual scroller, a timeline, stat tiles, sparklines and export to CSV, Excel, PDF and more.',
   },
+  Diagram: {
+    heading: 'Angular diagram editor',
+    title: 'Angular diagram editor: flowcharts, workflows, ER, UML and BPMN — tectra',
+    intro:
+      'A diagram editor for Angular with no diagram library: a canvas of nodes with your own templates, ports and connectors, editing with undo, pages, layers and swimlanes, layouts, SVG and PNG output and ER, UML, sequence, BPMN and activity notations. It starts from a document model and store that run without Angular, on the server and in workers.',
+  },
   Display: {
     heading: 'Angular display components',
     title: 'Angular display components: avatar, badge, chip, tag — tectra',
