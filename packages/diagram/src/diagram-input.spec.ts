@@ -539,4 +539,107 @@ describe('TxDiagramInput', () => {
       expect(store.getRecord('connectors', 'ac')?.type).toBe('orthogonal');
     });
   });
+
+  describe('edge cases', () => {
+    const key = (name: string, extra: Partial<KeyboardEvent> = {}) => new KeyboardEvent('keydown', { key: name, cancelable: true, ...extra });
+    const at = (x: number, y: number, extra: Partial<PointerEvent> = {}) =>
+      ({ pointerId: 1, button: 0, clientX: x, clientY: y, pointerType: 'mouse', shiftKey: false, metaKey: false, ctrlKey: false, altKey: false, target: null, preventDefault: () => undefined, stopPropagation: () => undefined, ...extra }) as PointerEvent;
+
+    it('refuses connection gestures the policy blocks', () => {
+      const { input, editor, connections, session } = setup([{ id: 'p', type: 'rectangle', bounds: { x: 500, y: 300, width: 100, height: 100 }, ports: [{ id: 'p-out', position: { x: 1, y: 0.5 }, mode: 'dynamic' }] }]);
+      connections.execute({ kind: 'create', connector: connections.create({ kind: 'node', nodeId: 'a' }, { kind: 'node', nodeId: 'c' }, 'orthogonal', 'ac') });
+      const handles = connections.handles('ac');
+      editor.configure({ constraints: new Map([['ac', { locked: true }], ['p', { connect: false }], ['a', { connect: false }]]) });
+      input.connectorHandleDown(at(0, 0), 'ac', handles[0]);
+      expect(connections.active).toBeNull();
+      input.portDown(at(598, 350), 'p', 'p-out');
+      expect(connections.active).toBeNull();
+      session.setTool('connect');
+      input.pointerDown(at(50, 50));
+      input.pointerUp(at(50, 50));
+      expect(connections.active).toBeNull();
+      editor.configure({});
+      const segment = connections.handles('ac').find((handle) => handle.kind === 'segment');
+      if (segment) {
+        input.connectorHandleKey(key('ArrowLeft'), 'ac', { ...segment, axis: 'x' });
+      }
+      input.connectorHandleKey(key('ArrowLeft'), 'ac', { id: 'nope', kind: 'waypoint', index: 0, point: { x: 0, y: 0 } });
+      input.connectorHandleKey(key('Enter'), 'ac', { id: 'insert:99', kind: 'insert', index: 99, point: { x: 0, y: 0 } });
+      input.connectorHandleKey(key('Delete'), 'ac', { id: 'waypoint:99', kind: 'waypoint', index: 99, point: { x: 0, y: 0 } });
+      expect(connections.getSnapshot().status).not.toBe('preview');
+    });
+
+    it('ignores input without connections or commands and with native targets', () => {
+      const { element } = setup();
+      const bare = new TxDiagramInput({
+        session: () => null,
+        editor: () => null,
+        aids: () => ({}),
+        element,
+        setMarquee: () => undefined,
+        setGuides: () => undefined,
+        setDraft: () => undefined,
+        editText: () => undefined,
+        connections: () => null,
+        commands: () => null,
+        connectionType: () => 'polyline',
+        portRadius: () => 22,
+      });
+      bare.connectorHandleKey(key('ArrowLeft'), 'x', { id: 'source', kind: 'source', index: 0, point: { x: 0, y: 0 } });
+      bare.connectorHandleDown(at(0, 0), 'x', { id: 'source', kind: 'source', index: 0, point: { x: 0, y: 0 } });
+      bare.portKey(key('Enter'), 'a', 'p');
+      bare.portDown(at(0, 0), 'a', 'p');
+      const { session, input, store } = setup();
+      const field = document.createElement('input');
+      input.doubleClick({ clientX: 50, clientY: 50, target: field } as unknown as MouseEvent);
+      expect(store.historySize).toBe(0);
+      const loose = setup();
+      const withoutCommands = new TxDiagramInput({
+        session: () => loose.session,
+        editor: () => loose.editor,
+        aids: () => ({}),
+        element: loose.element,
+        setMarquee: () => undefined,
+        setGuides: () => undefined,
+        setDraft: () => undefined,
+        editText: () => undefined,
+        connections: () => null,
+        commands: () => null,
+        connectionType: () => 'polyline',
+        portRadius: () => 22,
+      });
+      const ctrlArrow = key('ArrowLeft', { ctrlKey: true });
+      withoutCommands.keydown(ctrlArrow);
+      withoutCommands.keydown(key('q'));
+      expect(ctrlArrow.defaultPrevented).toBe(false);
+      input.pointerDown(at(500, 500, { button: 1 }));
+      input.keydown(key('Escape'));
+      expect(session.state.selectedIds).toEqual([]);
+    });
+
+    it('resizes rotated nodes, ends gestures without a change and handles refused drawing', () => {
+      const { input, session, store, editor } = setup([{ id: 'turned', type: 'rectangle', rotation: 30, bounds: { x: 400, y: 300, width: 100, height: 60 } }]);
+      session.select(['turned']);
+      input.handleDown(at(450, 330), 'se');
+      input.pointerUp(at(450, 330));
+      expect(store.historySize).toBe(0);
+      input.handleDown(at(450, 330), 'se');
+      input.pointerMove(at(520, 380));
+      input.pointerUp(at(520, 380));
+      expect(store.historySize).toBe(1);
+      input.handleDown(at(450, 330), 'rotate');
+      input.pointerMove(at(470, 400));
+      input.pointerUp(at(470, 400));
+      editor.configure({ readOnly: true });
+      session.setDrawingTool({ type: 'rectangle' });
+      input.pointerDown(at(700, 500));
+      input.pointerUp(at(700, 500));
+      editor.configure({});
+      session.setDrawingTool({ type: 'rectangle' });
+      input.pointerDown(at(700, 500));
+      session.setDrawingTool(null);
+      input.pointerUp(at(700, 500));
+      expect(store.getSnapshot().nodes).toHaveLength(4);
+    });
+  });
 });

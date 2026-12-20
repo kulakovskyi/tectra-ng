@@ -101,6 +101,8 @@ export class TxDiagramViewport implements TxDiagramPortHost {
   private readonly diagramTheme = injectTokens(DIAGRAM_THEME);
   readonly root = inject(TxDiagram);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  /** The canvas element. */
+  readonly element: HTMLElement = this.host.nativeElement;
   private readonly translations = injectTranslations();
 
   readonly label = input<string | undefined>(undefined);

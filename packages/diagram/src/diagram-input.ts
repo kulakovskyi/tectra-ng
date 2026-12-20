@@ -85,7 +85,7 @@ export class TxDiagramInput {
 
   pointerDown(event: PointerEvent): void {
     const session = this.host.session();
-    if (!session || this.isInteractive(event.target)) {
+    if (!session || this.isInteractive(event.target) || event.button === 2) {
       return;
     }
     const point = this.point(event);

@@ -1,0 +1,1 @@
+The parts work without the shell: put tools and a history group above the canvas, zoom controls and view toggles under it, and the overview next to it. Each part finds the `tx-diagram` it sits in, or takes one through `for`.

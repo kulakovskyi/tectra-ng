@@ -401,4 +401,35 @@ test.describe('diagram canvas', () => {
     await gallery.getByText('P&ID process', { exact: true }).click();
     await expect(gallery.locator('tx-diagram-node[data-symbol]')).toHaveCount(8);
   });
+
+  test('runs the full editor', async ({ page }) => {
+    await page.goto('/components/diagram-editor');
+    const editor = page.locator('diagram-editor-full-editor-example');
+    const check = editor.locator('[data-node-id="check"]');
+    await check.scrollIntoViewIfNeeded();
+    const box = await check.boundingBox();
+    if (!box) {
+      throw new Error('check');
+    }
+    await page.mouse.move(box.x + 40, box.y + 20);
+    await expect(editor.locator('.tx-diagram-tooltip-text')).toHaveText('Stock is reserved for 30 minutes');
+    await page.mouse.click(box.x + 40, box.y + 20);
+    await expect(editor.locator('.tx-diagram-floating')).toHaveCount(1);
+    await expect(editor.locator('tx-diagram-inspector input[txInput]').first()).toHaveValue('Check stock');
+    await editor.getByRole('button', { name: 'Show or hide the end panel' }).click();
+    await expect(editor.locator('.tx-diagram-editor-sidebar[data-side="end"]')).toBeHidden();
+    await check.scrollIntoViewIfNeeded();
+    const again = await check.boundingBox();
+    if (!again) {
+      throw new Error('again');
+    }
+    await page.mouse.click(again.x + again.width - 20, again.y + again.height - 15, { button: 'right' });
+    await expect(page.getByRole('menuitem', { name: 'Duplicate' })).toBeVisible();
+    await page.getByRole('menuitem', { name: 'Duplicate' }).click();
+    await expect(editor.locator('[data-node-id="check-copy"]')).toHaveCount(1);
+    await editor.getByRole('button', { name: 'Full screen' }).click();
+    await expect(editor.locator('tx-diagram-editor')).toHaveAttribute('data-full-screen', 'true');
+    await page.keyboard.press('Escape');
+    await expect(editor.locator('tx-diagram-editor')).not.toHaveAttribute('data-full-screen', 'true');
+  });
 });

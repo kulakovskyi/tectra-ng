@@ -1006,6 +1006,152 @@ export interface TxTranslations {
   diagramPaletteNext: string;
   /** Accessible name of a diagram palette item; takes `{name}`. */
   diagramPaletteInsert: string;
+  /** Accessible name of the start sidebar of a diagram editor. */
+  diagramEditorStart: string;
+  /** Accessible name of the end sidebar of a diagram editor. */
+  diagramEditorEnd: string;
+  /** Accessible name of the button that toggles the start sidebar of a diagram editor. */
+  diagramEditorToggleStart: string;
+  /** Accessible name of the button that toggles the end sidebar of a diagram editor. */
+  diagramEditorToggleEnd: string;
+  /** Accessible name of the button that expands a diagram editor to the whole screen. */
+  diagramEditorFullScreen: string;
+  /** Accessible name of the tool group of a diagram editor. */
+  diagramTools: string;
+  /** Label of the select tool of a diagram editor. */
+  diagramToolSelect: string;
+  /** Label of the pan tool of a diagram editor. */
+  diagramToolPan: string;
+  /** Label of the connect tool of a diagram editor. */
+  diagramToolConnect: string;
+  /** Accessible name of the zoom controls of a diagram editor. */
+  diagramZoom: string;
+  /** Accessible name of the zoom-in button of a diagram editor. */
+  diagramZoomIn: string;
+  /** Accessible name of the zoom-out button of a diagram editor. */
+  diagramZoomOut: string;
+  /** Accessible name of the fit button of a diagram editor. */
+  diagramZoomFit: string;
+  /** Accessible name of the connection path chooser of a diagram editor. */
+  diagramPathType: string;
+  /** Label of the straight connector path. */
+  diagramPathStraight: string;
+  /** Label of the polyline connector path. */
+  diagramPathPolyline: string;
+  /** Label of the orthogonal connector path. */
+  diagramPathOrthogonal: string;
+  /** Label of the Bézier connector path. */
+  diagramPathBezier: string;
+  /** Label of the grid toggle of a diagram editor. */
+  diagramViewGrid: string;
+  /** Label of the snapping toggle of a diagram editor. */
+  diagramViewSnap: string;
+  /** Label of the rulers toggle of a diagram editor. */
+  diagramViewRulers: string;
+  /** Label of the toggle that snaps to other shapes in a diagram editor. */
+  diagramViewGeometry: string;
+  /** Accessible name of the inspector of a diagram editor. */
+  diagramInspector: string;
+  /** Hint of an inspector with nothing selected. */
+  diagramInspectorEmpty: string;
+  /** Heading of an inspector with several items selected; takes `{count}`. */
+  diagramInspectorMany: string;
+  /** Note of an inspector whose item cannot be edited. */
+  diagramInspectorLocked: string;
+  /** Heading of the text section of a diagram inspector. */
+  diagramSectionLabel: string;
+  /** Heading of the transform section of a diagram inspector. */
+  diagramSectionTransform: string;
+  /** Heading of the arrange section of a diagram inspector. */
+  diagramSectionArrange: string;
+  /** Heading of the connector section of a diagram inspector. */
+  diagramSectionConnector: string;
+  /** Label of the text field of a diagram inspector. */
+  diagramFieldText: string;
+  /** Label of the horizontal position field of a diagram inspector. */
+  diagramFieldX: string;
+  /** Label of the vertical position field of a diagram inspector. */
+  diagramFieldY: string;
+  /** Label of the width field of a diagram inspector. */
+  diagramFieldWidth: string;
+  /** Label of the height field of a diagram inspector. */
+  diagramFieldHeight: string;
+  /** Label of the rotation field of a diagram inspector. */
+  diagramFieldRotation: string;
+  /** Label of the start marker field of a diagram inspector. */
+  diagramFieldStartMarker: string;
+  /** Label of the end marker field of a diagram inspector. */
+  diagramFieldEndMarker: string;
+  /** Label of the dash field of a diagram inspector. */
+  diagramFieldDash: string;
+  /** Option of a marker field without a marker. */
+  diagramMarkerNone: string;
+  /** Option of a marker field. */
+  diagramMarkerArrow: string;
+  /** Option of a marker field. */
+  diagramMarkerOpenArrow: string;
+  /** Option of a marker field. */
+  diagramMarkerDiamond: string;
+  /** Option of a marker field. */
+  diagramMarkerCircle: string;
+  /** Option of a dash field. */
+  diagramDashSolid: string;
+  /** Option of a dash field. */
+  diagramDashDashed: string;
+  /** Option of a dash field. */
+  diagramDashDotted: string;
+  /** Label of the button that clears manual bends of a connector. */
+  diagramResetPath: string;
+  /** Accessible name of the page switcher of a diagram editor. */
+  diagramPages: string;
+  /** Label of the button that adds a page. */
+  diagramPageAdd: string;
+  /** Label of the button that removes the current page. */
+  diagramPageRemove: string;
+  /** Name of a new page; takes `{index}`. */
+  diagramPageName: string;
+  /** Accessible name of the layer list of a diagram editor. */
+  diagramLayers: string;
+  /** Label of the button that adds a layer. */
+  diagramLayerAdd: string;
+  /** Name of a new layer; takes `{index}`. */
+  diagramLayerName: string;
+  /** Accessible name of the visibility toggle of a layer; takes `{name}`. */
+  diagramLayerVisible: string;
+  /** Accessible name of the lock toggle of a layer; takes `{name}`. */
+  diagramLayerLocked: string;
+  /** Accessible name of the button that removes a layer; takes `{name}`. */
+  diagramLayerRemove: string;
+  /** Accessible name of the button that raises a layer; takes `{name}`. */
+  diagramLayerUp: string;
+  /** Accessible name of the explorer of a diagram editor. */
+  diagramExplorer: string;
+  /** Accessible name of the overview map of a diagram editor. */
+  diagramOverview: string;
+  /** Accessible name of the actions shown next to the selection. */
+  diagramSelectionActions: string;
+  /** Accessible name of the context menu of a diagram. */
+  diagramContextMenu: string;
+  /** Heading of the swimlane properties of a diagram editor. */
+  diagramSwimlane: string;
+  /** Label of the lane name field. */
+  diagramLaneName: string;
+  /** Label of the lane size field. */
+  diagramLaneSize: string;
+  /** Label of a button that applies a draft. */
+  diagramApply: string;
+  /** Label of the save button of a diagram editor. */
+  diagramSave: string;
+  /** Label of the button that opens a diagram file. */
+  diagramLoad: string;
+  /** Label of the button that imports diagram JSON. */
+  diagramImport: string;
+  /** Status of a saved diagram. */
+  diagramSaved: string;
+  /** Status of a diagram with changes since the last save. */
+  diagramUnsaved: string;
+  /** Status of a failed load; takes `{reason}`. */
+  diagramLoadFailed: string;
   /** Label of the success class of the HTTP status tag (2xx). */
   httpStatusOk: string;
   /** Label of the redirect class of the HTTP status tag (3xx). */

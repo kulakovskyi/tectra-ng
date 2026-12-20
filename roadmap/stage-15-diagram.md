@@ -146,13 +146,13 @@ Done 2026-12-20: diagram tokens (`diagram.tokens.ts`, light / dark), `tx-diagram
 - [x] Our own artwork for six libraries (52 symbols): basic shapes (8), flowchart (12), network (8), logic and electrical (10), P&ID process (8), workflow (6)
 - [x] Palette: collection, search (all words, case and accent insensitive), categories, groups, 64 per page, drag or click / Enter to insert, preview thumbnails, unavailable items with reasons, capture of a selection as a fragment item, palette JSON v1 (512 items, 256 definitions); `tx-diagram-palette`
 
-## 15.13 Editor parts — `diagram/editor` ⬜
+## 15.13 Editor parts — `diagram/editor` ✅
 
-- [ ] Shell with regions toolbar / utilities / status / start / canvas / end, `dir` (logical regions, world never mirrored), `density`, expand to full screen with a focus trap
-- [ ] Toolbar, tools, drawing choices, zoom controls, command group, connection path chooser, view controls (grid / snap / rulers / geometry), aids
-- [ ] Sidebars (collapsible, overlay the canvas at every width, stay mounted), inspector with selection model and sections: label, label list, label properties, transform, arrange, connector properties
-- [ ] Pages / layers switcher and manage dialogs, explorer, overview (scene map with fit and zoom), selection actions, quick actions, context menu, tooltip, user handle — on the kit overlay (`txOverlayAnchor`, fade-out kept)
-- [ ] Swimlane properties, persistence panel (save / load / import JSON / status), layout settings, output panel
+- [x] Shell with regions toolbar / utilities / status / start / canvas / end, `dir` (logical regions, world never mirrored), `density`, expand to full screen with a focus trap
+- [x] Toolbar, tools, drawing choices, zoom controls, command group, connection path chooser, view controls (grid / snap / rulers / geometry)
+- [x] Sidebars (collapsible, overlay the canvas at every width, stay mounted), inspector with sections: text, transform, arrange, connector properties; locked items keep their fields disabled
+- [x] Pages switcher, layers list (visibility, lock, order, add, remove with relocation), explorer tree, overview (map with click and keys), selection actions, context menu (`tx-context-menu`), tooltip, user handle
+- [x] Swimlane properties, persistence panel (save / open file / import JSON / status); layout settings and the output panel come with 15.16 and 15.17
 
 ## 15.14 Data binding and persistence ⬜
 
