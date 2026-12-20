@@ -1,12 +1,17 @@
-import type { DiagramPoint, DiagramPort } from './model.types';
+import type { DiagramJsonObject, DiagramPoint, DiagramPort } from './model.types';
 
 /** Outline used to draw, pick and dock a node. */
 export type DiagramShape = 'rectangle' | 'ellipse' | 'diamond';
 
 const ELLIPSE_SEGMENTS = 32;
 
-/** The outline of a node type: `ellipse` and `diamond` have their own, everything else is a rectangle. */
-export function diagramNodeShape(type: string): DiagramShape {
+/** The outline of a node type: `ellipse` and `diamond` have their own, a symbol takes its boundary, everything else is a rectangle. */
+export function diagramNodeShape(type: string, extensions?: DiagramJsonObject): DiagramShape {
+  if (type === 'symbol') {
+    const reference = extensions?.['txSymbol'];
+    const boundary = reference && typeof reference === 'object' && !Array.isArray(reference) ? (reference as DiagramJsonObject)['boundary'] : undefined;
+    return boundary === 'ellipse' || boundary === 'diamond' ? boundary : 'rectangle';
+  }
   return type === 'ellipse' || type === 'diamond' ? type : 'rectangle';
 }
 

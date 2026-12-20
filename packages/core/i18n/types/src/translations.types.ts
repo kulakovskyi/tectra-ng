@@ -988,6 +988,24 @@ export interface TxTranslations {
   diagramMoveLane: string;
   /** Accessible name of the button that follows the page link of a diagram node. */
   diagramOpenLink: string;
+  /** Accessible name of a diagram symbol palette. */
+  diagramPaletteLabel: string;
+  /** Accessible name of the search field of a diagram symbol palette. */
+  diagramPaletteSearch: string;
+  /** Accessible name of the category filter of a diagram symbol palette. */
+  diagramPaletteCategory: string;
+  /** Option of the category filter that shows every category. */
+  diagramPaletteAll: string;
+  /** Text of a diagram symbol palette with no matching items. */
+  diagramPaletteEmpty: string;
+  /** Count of a diagram symbol palette; takes `{matching}` and `{total}`. */
+  diagramPaletteCount: string;
+  /** Accessible name of the button that shows the previous page of a diagram symbol palette. */
+  diagramPalettePrevious: string;
+  /** Accessible name of the button that shows the next page of a diagram symbol palette. */
+  diagramPaletteNext: string;
+  /** Accessible name of a diagram palette item; takes `{name}`. */
+  diagramPaletteInsert: string;
   /** Label of the success class of the HTTP status tag (2xx). */
   httpStatusOk: string;
   /** Label of the redirect class of the HTTP status tag (3xx). */

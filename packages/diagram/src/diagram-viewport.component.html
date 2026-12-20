@@ -61,6 +61,7 @@
       [portsTemplate]="portsTemplateFor(item.entry)"
       [portsActive]="state()?.tool === 'connect' || selected().has(item.entry.id) || !!connectionPreview()"
       [band]="bands().get(item.entry.id) ?? null"
+      [symbol]="root.nodeSymbols().get(item.entry.id) ?? null"
     />
   }
 </div>

@@ -1,7 +1,8 @@
 import { NgComponentOutlet, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Injector, TemplateRef, type Type, computed, inject, input } from '@angular/core';
-import { type DiagramLabel, type DiagramSceneNode, diagramShapePolygon, invertDiagramMatrix, transformDiagramPoint } from '@tectra-ng/diagram/model';
+import { type DiagramLabel, type DiagramSceneNode, type DiagramSymbolDefinition, diagramShapePolygon, invertDiagramMatrix, transformDiagramPoint } from '@tectra-ng/diagram/model';
 import { TX_DIAGRAM_NODE, type TxDiagramNodeState } from './diagram-node-context';
+import { TxDiagramSymbolView } from './diagram-symbol.component';
 import type { TxDiagramBand, TxDiagramNodeContext, TxDiagramNodePortsContext } from './diagram.types';
 import { injectTokens } from '@tectra-ng/core/config';
 import { DIAGRAM_THEME } from './diagram.theme';
@@ -14,10 +15,12 @@ const LABEL_BASELINE = { top: '0%', middle: '-50%', bottom: '-100%', baseline: '
 /** One node on the canvas; rendered by `tx-diagram-viewport`. */
 @Component({
   selector: 'tx-diagram-node',
-  imports: [NgTemplateOutlet, NgComponentOutlet],
+  imports: [NgTemplateOutlet, NgComponentOutlet, TxDiagramSymbolView],
   template: `
     @let box = entry().localBounds;
-    @if (!plain()) {
+    @if (symbol(); as definition) {
+      <tx-diagram-symbol [symbol]="definition" />
+    } @else if (!plain()) {
       <svg class="tx-diagram-node-shape" aria-hidden="true" [attr.viewBox]="box.x + ' ' + box.y + ' ' + box.width + ' ' + box.height">
         @switch (entry().shape) {
           @case ('ellipse') {
@@ -104,6 +107,7 @@ const LABEL_BASELINE = { top: '0%', middle: '-50%', bottom: '-100%', baseline: '
     '[attr.data-selected]': 'selected()',
     '[attr.data-hovered]': 'hovered() || null',
     '[attr.data-ports-active]': 'portsActive() || null',
+    '[attr.data-symbol]': 'symbol()?.id ?? null',
     '[attr.data-band]': 'entry().node.pool ? "pool" : entry().node.laneOf ? "lane" : null',
     '[attr.data-collapsed]': 'band()?.collapsed || null',
     '[attr.data-focused]': 'focused() || null',
@@ -148,6 +152,7 @@ export class TxDiagramNodeView {
   };
   readonly injector = Injector.create({ providers: [{ provide: TX_DIAGRAM_NODE, useValue: this.state }], parent: inject(Injector) });
   readonly band = input<TxDiagramBand | null>(null);
+  readonly symbol = input<DiagramSymbolDefinition | null>(null);
   readonly labels = computed(() => (this.band() ? [] : this.entry().node.labels));
   readonly ariaLabel = computed(() => (this.selected() ? this.selectedText().replace('{name}', this.name()) : this.name()));
 
@@ -166,8 +171,8 @@ export class TxDiagramNodeView {
   });
 
   readonly contentClip = computed(() => {
-    const { shape, localBounds: box } = this.entry();
-    if (shape === 'rectangle') {
+    const { shape, localBounds: box, node } = this.entry();
+    if (shape === 'rectangle' || node.type === 'symbol') {
       return null;
     }
     const points = diagramShapePolygon(shape, box.width, box.height).map((point) => `${point.x}px ${point.y}px`);

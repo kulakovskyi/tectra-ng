@@ -38,6 +38,9 @@ import {
   DiagramSwimlanes,
   type DiagramPageReference,
   type DiagramSceneSettings,
+  type DiagramSymbolDefinition,
+  type DiagramSymbolRegistry,
+  resolveDiagramSymbol,
   DiagramSession,
   type DiagramSessionState,
   type DiagramStore,
@@ -90,6 +93,7 @@ export class TxDiagram {
   readonly aidOptions = modelSignal<DiagramAidOptions>({ snap: true });
   readonly connectionOptions = input<DiagramConnectionOptions>({});
   readonly sceneOptions = input<DiagramSceneSettings>({});
+  readonly symbols = input<DiagramSymbolRegistry | null>(null);
   readonly commands = input<readonly DiagramCommandDefinition[]>([]);
   readonly commandShortcuts = input<ReadonlyMap<string, readonly string[] | null> | null>(null);
   readonly clipboardTransport = input<TxDiagramClipboardTransport | null>(null);
@@ -226,18 +230,36 @@ export class TxDiagram {
   /** Interaction state: camera, size, selection, focus, hover, tool. */
   readonly interaction = linkedSignal<DiagramSessionState | null>(() => this.session()?.state ?? null);
 
-  /** Ids of nodes the application cannot render (by `contentAvailability`); they show a placeholder. */
+  private readonly symbolsVersion = signal(0);
+  private readonly viewports = new Set<Element>();
+
+  /** Symbol definitions of the symbol nodes of the model, by node id. */
+  readonly nodeSymbols = computed(() => {
+    this.symbolsVersion();
+    const registry = this.symbols();
+    const model = this.model();
+    const map = new Map<string, DiagramSymbolDefinition | null>();
+    for (const node of model?.nodes ?? []) {
+      if (node.type === 'symbol') {
+        map.set(node.id, resolveDiagramSymbol(node, registry));
+      }
+    }
+    return map;
+  });
+
+  /** Ids of nodes the application cannot render (by `contentAvailability`, or a symbol that is neither registered nor embedded); they show a placeholder. */
   readonly unavailableIds = computed<ReadonlySet<string>>(() => {
     const availability = this.contentAvailability();
     const model = this.model();
+    const missing = [...this.nodeSymbols()].filter(([, definition]) => !definition).map(([id]) => id);
     if (!availability || !model) {
-      return new Set();
+      return new Set(missing);
     }
     const ids = inspectDiagramRecovery(model, availability)
       .filter((item) => item.code === 'unavailable-node' || item.code === 'unavailable-symbol')
       .map((item) => model.nodes[Number(item.path.split('/')[2])]?.id)
       .filter((id): id is string => !!id);
-    return new Set(ids);
+    return new Set([...ids, ...missing]);
   });
 
   /** Node templates by type; `''` is the template for every other type. */
@@ -333,6 +355,12 @@ export class TxDiagram {
       const cache = untracked(this.sceneCache);
       if (cache?.routingPending) {
         cache.settleRouting();
+      }
+    });
+    effect((onCleanup) => {
+      const symbols = this.symbols();
+      if (symbols) {
+        onCleanup(symbols.subscribe(() => this.symbolsVersion.update((value) => value + 1)));
       }
     });
     effect((onCleanup) => {
@@ -460,5 +488,16 @@ export class TxDiagram {
     this.pendingReveal.set(link);
     this.navigatePage.emit(link);
     return true;
+  }
+
+  /** Whether a canvas element belongs to this diagram. */
+  owns(element: Element): boolean {
+    return this.viewports.has(element);
+  }
+
+  /** Called by each canvas of this diagram. */
+  registerViewport(element: Element): () => void {
+    this.viewports.add(element);
+    return () => this.viewports.delete(element);
   }
 }

@@ -525,6 +525,7 @@ export class TxDiagramViewport implements TxDiagramPortHost {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
+    destroyRef.onDestroy(this.root.registerViewport(this.host.nativeElement));
     effect(() => {
       this.root.session();
       if (this.measured()) {

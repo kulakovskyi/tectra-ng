@@ -140,11 +140,11 @@ Done 2026-12-20: diagram tokens (`diagram.tokens.ts`, light / dark), `tx-diagram
 - [x] Swimlanes: pools (horizontal / vertical, header position and sizes), lanes and phases (insert, update, order, remove with relocation or cascade, collapse to a 32 strip), content transfer with fit checks, orientation change turning the content, divider and reorder gestures with keys (±5 / ±20, one place), `layoutDiagramPool`; lanes follow their pool, pools size to their lanes (`swimlanes()`)
 - [x] Search: `queryDiagramSemanticPage` (names, labels, ports, layers, ancestors, connections; every word, case and accent insensitive; limit 20, max 50) and unavailable results with reasons (`hidden-layer`, `collapsed`, `not-visible`)
 
-## 15.12 Symbols and palette — `diagram/palette` ⬜
+## 15.12 Symbols and palette — `diagram/palette` ✅
 
-- [ ] Symbol definitions (intrinsic size 1–4096, boundary, ports, graphics `path` / `rect` / `ellipse` / `text` / `image`, theme paints `nodeFill` / `currentColor`), registry with leases, embedded fallback, limits; restricted SVG import and PNG validation
-- [ ] Our own artwork for six libraries: flowchart (process, decision, start / end, data I/O, document, multiple documents, predefined process, database, manual input, manual operation, delay, on-page connector), basic shapes, network (server, router, switch, firewall, cloud, workstation, storage array, load balancer), logic and electrical (AND, OR, NOT, XOR, resistor, capacitor, inductor, diode, open switch, ground), P&ID process (tank, pump, manual valve, control valve, heat exchanger, filter, instrument, mixer), workflow (task, approval, message, timer, person, service task)
-- [ ] Palette: collection, search (all words, case and accent insensitive), categories, groups, 64 per page, drag or click / Enter to insert, preview thumbnails, unavailable items with reasons, capture of a selection as a fragment item, palette JSON v1 (512 items, 256 definitions)
+- [x] Symbol definitions (intrinsic size 1–4096, boundary, ports, graphics `path` / `rect` / `ellipse` / `text` / `image`, theme paints `nodeFill` / `currentColor`), registry with leases, embedded fallback, placeholder for missing symbols, limits (`DIAGRAM_SYMBOL_LIMITS`); restricted SVG import and PNG validation; `tx-diagram-symbol` and root `[symbols]`
+- [x] Our own artwork for six libraries (52 symbols): basic shapes (8), flowchart (12), network (8), logic and electrical (10), P&ID process (8), workflow (6)
+- [x] Palette: collection, search (all words, case and accent insensitive), categories, groups, 64 per page, drag or click / Enter to insert, preview thumbnails, unavailable items with reasons, capture of a selection as a fragment item, palette JSON v1 (512 items, 256 definitions); `tx-diagram-palette`
 
 ## 15.13 Editor parts — `diagram/editor` ⬜
 

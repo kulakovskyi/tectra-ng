@@ -33,6 +33,7 @@ Its own package — `tectra-ng` does not include it yet.
 | editingOptions | Edit policy: `readOnly` (selection and navigation stay), `constraints` per record (`locked` with everything inside, `move`, `resize`, `rotate`, `delete`, `duplicate`, `labels`, `minWidth` … `maxHeight`, `aspectRatio`, `containment: 'inside'`); locked layers block their content |
 | connectionOptions | Rules of connections, never saved: `allowDangling` (off), `allowSelfLoops`, `allowCycles`, `nodeTypes` (source type → target types), `nodeCapacities`, `occupiedPort` (`reject`, `detach`, `delete`), `requireApproval` with `onApprovalRequest`, `connectorDefaults` (an arrow at the target) |
 | sceneOptions | Routing and path overrides, never saved: `routing` (`enabled` (on), `deferred`, `clearance` (10), `bendCost` (20), `crossingCost` (12), `separation` (8), `bridgeRadius` (5), `searchMargin` (100), `maxObstacles` (160), `maxStates` (16,000), `portSides`, `bus` with `direction`, `alignment`, `connectorIds`), `routes` (paths the application owns) and `connectorKinds` (path type overrides) |
+| symbols | `DiagramSymbolRegistry` of the symbols that nodes of type `symbol` draw; a node whose symbol is neither registered nor embedded shows a placeholder |
 | commands | Your own commands `{ id, label, shortcuts?, availability?, pressed?, run }`; an id that exists replaces the built-in while it is listed |
 | commandShortcuts | Key overrides by command id: a list replaces the keys, `null` or `[]` turns them off (`Mod` is ⌘ on Apple systems, Ctrl elsewhere) |
 | clipboardTransport | Where copy, cut and paste go instead of the system clipboard: `{ write(text), read() }`; a cut deletes only after `write` succeeds |
@@ -66,6 +67,8 @@ Its own package — `tectra-ng` does not include it yet.
 | structure() | Structure editing: `execute(command)` / `availability(command)` for `group`, `ungroup`, `reparent` (keeps the world place, moves whole subgraphs across pages), `container`, `page-add` / `-update` / `-remove`, `layer-add` / `-update` / `-order` / `-remove` |
 | swimlanes() | Swimlane editing: `create`, `update`, `lane-insert` / `-update` / `-order` / `-remove`, `phase-insert` / `-update` / `-order` / `-remove`, `remove`, `transfer`; content that would not fit is refused |
 | followLink(nodeId) | Follows the page link of a node (emits `navigatePage`); returns whether it has one |
+| nodeSymbols() | Symbol definitions of the symbol nodes, by node id (`null` when missing) |
+| owns(element) | Whether a canvas element belongs to this diagram |
 | insert(spec, at?) | Creates a node of `spec.type` at the centre of the visible area (or at a world point), selects and focuses it |
 
 ## Inputs — tx-diagram-viewport
@@ -97,6 +100,11 @@ Its own package — `tectra-ng` does not include it yet.
 |---|---|
 | txDiagramNodeComponent | Component that renders the nodes of `nodeType`; it injects `TX_DIAGRAM_NODE` (`node`, `geometry`, `selected`, `zoom` signals). It wins over a template of the same type |
 | nodeType | Node type; without it the component renders every node that has nothing of its own |
+
+## Inputs — tx-diagram-symbol
+| Name | Description |
+|---|---|
+| symbol | The symbol definition to draw, scaled to the box of the element |
 
 ## Inputs — txDiagramCommand
 | Name | Description |

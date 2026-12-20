@@ -42,14 +42,17 @@ export type DiagramResult<T> =
   | { readonly ok: true; readonly value: T; readonly diagnostics: readonly DiagramDiagnostic[] }
   | { readonly ok: false; readonly diagnostics: readonly DiagramDiagnostic[] };
 
+/** A diagnostic with a code, a JSON Pointer and a message. */
 export function diagnostic(code: DiagramDiagnosticCode, path: string, message: string): DiagramDiagnostic {
   return { code, path, message };
 }
 
+/** A successful result. */
 export function success<T>(value: T, diagnostics: readonly DiagramDiagnostic[] = []): DiagramResult<T> {
   return { ok: true, value, diagnostics };
 }
 
+/** A failed result. */
 export function failure<T>(diagnostics: readonly DiagramDiagnostic[]): DiagramResult<T> {
   return { ok: false, diagnostics };
 }

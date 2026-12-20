@@ -218,7 +218,7 @@ function placeNode(
 ): DiagramSceneNode {
   const { box, source } = localBox(build, node, boxes);
   const transform = multiplyDiagramMatrix(parent?.transform ?? DIAGRAM_IDENTITY, nodeDiagramMatrix(node.bounds, node.rotation));
-  const shape = diagramNodeShape(node.type);
+  const shape = diagramNodeShape(node.type, node.extensions);
   const layerHidden = build.layerVisible.get(node.layerId) === false;
   const collapsedBy = parent ? (parent.collapsedBy ?? (parent.node.container?.collapsed && parent.hidden === null ? parent.id : null)) : null;
   const hidden: DiagramHiddenReason | null = collapsedBy ? 'collapse' : layerHidden || parent?.hidden === 'layer' ? 'layer' : null;

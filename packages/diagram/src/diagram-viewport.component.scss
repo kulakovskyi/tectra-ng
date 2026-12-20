@@ -114,6 +114,15 @@
     }
   }
 
+  .tx-diagram-symbol {
+    color: var(--tx-diagram-node-stroke);
+    transition: color var(--tx-diagram-motion-duration) var(--tx-diagram-motion-easing);
+  }
+
+  .tx-diagram-node[data-hovered] .tx-diagram-symbol {
+    color: var(--tx-diagram-node-hover-stroke);
+  }
+
   .tx-diagram-node[data-hovered] .tx-diagram-node-shape :is(rect, ellipse, polygon) {
     stroke: var(--tx-diagram-node-hover-stroke);
   }
@@ -634,6 +643,20 @@
   > * {
     pointer-events: auto;
   }
+}
+
+.tx-diagram-symbol {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+
+.tx-diagram-symbol-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
 .tx-diagram-band-header {

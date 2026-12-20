@@ -361,4 +361,44 @@ test.describe('diagram canvas', () => {
     await search.getByRole('option', { name: /^Billing service/ }).click();
     await expect(search.locator('[data-node-id="billing"]')).toHaveAttribute('data-selected', 'true');
   });
+
+  test('draws symbols and places palette items', async ({ page }) => {
+    const symbols = example(page, 'symbols');
+    await symbols.locator('tx-diagram-viewport').scrollIntoViewIfNeeded();
+    await expect(symbols.locator('tx-diagram-node[data-symbol]')).toHaveCount(13);
+    await expect(symbols.locator('[data-node-id="star"]')).toHaveAttribute('data-symbol', 'app.star');
+
+    await page.goto('/components/diagram-palette');
+    const palette = page.locator('diagram-palette-palette-example');
+    await palette.locator('tx-diagram-viewport').scrollIntoViewIfNeeded();
+    await palette.getByRole('button', { name: 'Insert Process' }).click();
+    await expect(palette.locator('[data-node-id="process"]')).toHaveAttribute('data-symbol', 'tectra.flowchart.process');
+    const server = palette.getByRole('button', { name: 'Insert Server' });
+    await server.scrollIntoViewIfNeeded();
+    const from = await server.boundingBox();
+    const canvas = await palette.locator('tx-diagram-viewport').boundingBox();
+    if (!from || !canvas) {
+      throw new Error('palette');
+    }
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(canvas.x + 300, canvas.y + 300, { steps: 8 });
+    await page.mouse.up();
+    await expect(palette.locator('[data-node-id="server"]')).toHaveCount(1);
+    await palette.getByRole('searchbox', { name: 'Search symbols' }).fill('valve');
+    await expect(palette.locator('.tx-diagram-palette-item')).toHaveCount(2);
+    await palette.getByRole('searchbox', { name: 'Search symbols' }).fill('');
+    await palette.getByRole('button', { name: 'Save selection to the palette' }).click();
+    await palette.getByRole('searchbox', { name: 'Search symbols' }).fill('saved');
+    await expect(palette.getByRole('button', { name: 'Insert Saved 1' })).toHaveCount(1);
+  });
+
+  test('shows every symbol library', async ({ page }) => {
+    await page.goto('/components/diagram-palette');
+    const gallery = page.locator('diagram-palette-libraries-example');
+    await gallery.locator('tx-diagram-viewport').scrollIntoViewIfNeeded();
+    await expect(gallery.locator('tx-diagram-node[data-symbol]')).toHaveCount(12);
+    await gallery.getByText('P&ID process', { exact: true }).click();
+    await expect(gallery.locator('tx-diagram-node[data-symbol]')).toHaveCount(8);
+  });
 });

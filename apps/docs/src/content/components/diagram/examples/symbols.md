@@ -1,0 +1,1 @@
+A node of type `symbol` draws a symbol definition scaled to its box: paths, rectangles, ellipses, text and PNG images, painted with `nodeFill` and `currentColor` so they follow the theme. Pass a `DiagramSymbolRegistry` as `symbols`; six libraries ship in `@tectra-ng/diagram/palette`, and `importDiagramSymbolSvg` turns a flat SVG into your own symbol.
