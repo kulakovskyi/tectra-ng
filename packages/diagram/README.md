@@ -12,6 +12,10 @@ Its own package — `tectra-ng` does not include it yet.
 |---|---|
 | `@tectra-ng/diagram` | `<tx-diagram>` (store, scene and session of a page), `<tx-diagram-viewport>` (the canvas), node templates |
 | `@tectra-ng/diagram/model` | the document and its store without Angular: records, validation, transactions, undo and redo, controlled proposals, save checkpoints, JSON with migrations, geometry, the page scene and the interaction session |
+| `@tectra-ng/diagram/palette` | symbol libraries and `<tx-diagram-palette>` |
+| `@tectra-ng/diagram/editor` | editor parts on tectra components: `<tx-diagram-editor>`, toolbars, inspector, pages, layers, explorer, overview, context menu, persistence |
+| `@tectra-ng/diagram/layout` | automatic layouts: `txDiagramLayout`, `<tx-diagram-layout-settings>` and everything of `layout-engine` |
+| `@tectra-ng/diagram/layout-engine` | the layout algorithms, controller and executors without Angular, for workers and the server |
 
 ```html
 <tx-diagram [value]="flow">

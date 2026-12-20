@@ -165,13 +165,13 @@ Done 2026-12-20: diagram tokens (`diagram.tokens.ts`, light / dark), `tx-diagram
 - [x] Rich budgets (160 nodes / 300 connectors), overscan 160, hysteresis 96, overview below zoom 0.35 drawn as aggregate SVG, pinned selection / focus / hover / editor / connection preview; the 1,000-node / 1,935-connector demo and the 10,000-node / 20,000-connector demo (reveal of a remote node) keep at most 160 / 300 mounted views; frame time and heap measured and written down
 - [x] Performance page: numbers we measured, routing budgets
 
-## 15.16 Layouts — `diagram/layout` ⬜
+## 15.16 Layouts — `diagram/layout` ✅
 
-- [ ] Controller (`run`, `cancel`, `state`, progress phases, one undo entry, stale input rejected), `txDiagramLayout` directive, cooperative executor, worker executor with fallback and timeout
-- [ ] Layered (Sugiyama: cycles, ranks, crossings, coordinates; 4 directions; rank gap 64, node gap 32, component gap 96; pins; container scope)
-- [ ] Tree, mind map (branch sides), radial
-- [ ] Force (seed, 150 iterations, ideal length 120, convergence 0.1, exact separation, component packing)
-- [ ] Bracket, family; structured (grid, timeline, serpentine, neural); specialized (spiral, funnel with its geometry helper, fishbone); Venn (2–3 equal circles, ≤ 24 region labels)
+- [x] Controller (`start`, `cancel`, state, progress phases, one undo entry, stale input rejected, controlled stores stay `pending`), `txDiagramLayout` directive, `tx-diagram-layout-settings`, cooperative executor, worker executor with fallback, timeout and metrics; the engine is its own entry point `diagram/layout-engine` without Angular (a 40 kB worker)
+- [x] Layered (cycles reversed for ranking only, longest-path ranks, dummy nodes, barycenter sweeps with port order and crossing counts, priority coordinates; 4 directions; rank gap 64, node gap 32, component gap 96; label space; pins; container scope)
+- [x] Tree (contour packing), mind map (`branchSides`, balanced by leaves), radial (sectors by leaves, rings sized by footprints)
+- [x] Force (seeded, 150 iterations, ideal length 120, convergence 0.1, grid repulsion with a work budget, exact separation, component packing, pins)
+- [x] Bracket (`leafOrder`, byes, contiguity), family (unions, generations, partner chains); structured (grid, timeline with tracks, serpentine, neural with `recurrent`); specialized (spiral with a step budget, funnel with `createDiagramFunnelGeometry`, fishbone with exact connectors); Venn (2–3 equal circles, ≤ 24 region labels)
 
 ## 15.17 Output — `diagram/export` ⬜
 

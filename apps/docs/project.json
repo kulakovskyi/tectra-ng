@@ -28,6 +28,7 @@
         "server": "apps/docs/src/main.server.ts",
         "outputMode": "static",
         "tsConfig": "apps/docs/tsconfig.app.json",
+        "webWorkerTsConfig": "apps/docs/tsconfig.worker.json",
         "inlineStyleLanguage": "scss",
         "styles": ["apps/docs/src/styles.scss"],
         "assets": [{ "glob": "**/*", "input": "apps/docs/public" }]

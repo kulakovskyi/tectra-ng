@@ -1,0 +1,1 @@
+`parentId` arranges the children of one expanded container in its own frame; the cards outside stay where they are and the container keeps its size. Switch to the page scope and the container moves as one rigid card. Each run is its own undo step.

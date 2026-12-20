@@ -1,0 +1,1 @@
+Three special shapes. A spiral winds twelve stages out from the centre (turn it the other way), a funnel stacks stages whose outlines come from `createDiagramFunnelGeometry` — every stage narrows from its value to the next — and a fishbone puts causes on alternating branches of a spine that ends in the effect.

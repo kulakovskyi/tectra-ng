@@ -54,6 +54,14 @@ export default [
     },
   },
   {
+    files: ['packages/diagram/layout-engine/**/*.ts'],
+    ignores: ['**/*.spec.ts'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [{ regex: '^(@angular/|rxjs|@tectra-ng/(?!diagram/model$))', message: 'The layout engine runs without Angular: on the server and in workers.' }] }],
+      'no-restricted-globals': ['error', 'window', 'document', 'navigator', 'requestAnimationFrame', 'ResizeObserver'],
+    },
+  },
+  {
     files: ['packages/themes/src/components/*.ts'],
     rules: {
       '@typescript-eslint/no-empty-object-type': ['error', { allowInterfaces: 'with-single-extends' }],

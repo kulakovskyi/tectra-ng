@@ -10,6 +10,7 @@ const NOT_ICONS = {
   'packages/code-editor': ['redo'],
   'packages/diagram': ['redo', 'text', 'undo', 'user'],
   'packages/diagram/editor': ['circle', 'file', 'text', 'user'],
+  'packages/diagram/layout-engine': ['user'],
   'packages/diagram/palette': ['check', 'clock', 'cloud', 'database', 'desktop', 'filter', 'gauge', 'pause', 'search', 'server', 'text', 'user'],
   'packages/diagram/model': ['align-left', 'align-right', 'backward', 'bold', 'circle', 'copy', 'forward', 'image', 'italic', 'key', 'layers', 'link', 'redo', 'slash', 'square', 'text', 'underline', 'undo', 'user'],
   'packages/editor': ['bug', 'cake', 'coffee', 'fire', 'redo', 'rocket'],

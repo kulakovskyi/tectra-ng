@@ -1,0 +1,33 @@
+:host {
+  display: grid;
+  gap: var(--tx-space-3);
+  min-width: 0;
+}
+
+.tx-diagram-layout-settings-grid {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--tx-space-2) var(--tx-space-3);
+}
+
+.tx-diagram-layout-settings-label {
+  color: var(--tx-text-muted);
+  font-size: var(--tx-font-size-sm);
+}
+
+.tx-diagram-layout-settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tx-space-2);
+}
+
+.tx-diagram-layout-settings-status {
+  margin: 0;
+  color: var(--tx-text-muted);
+  font-size: var(--tx-font-size-sm);
+
+  &:empty {
+    display: none;
+  }
+}

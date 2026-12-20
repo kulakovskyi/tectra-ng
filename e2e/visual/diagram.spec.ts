@@ -443,4 +443,37 @@ test.describe('diagram canvas', () => {
     expect(await big.locator('tx-diagram-node').count()).toBeLessThanOrEqual(160);
     expect(await big.locator('tx-diagram-connector').count()).toBeLessThanOrEqual(301);
   });
+
+  test('arranges diagrams with layouts, undoes them and runs them in a worker', async ({ page }) => {
+    await page.goto('/components/diagram-layout');
+    const layered = page.locator('diagram-layout-layered-example');
+    await layered.locator('tx-diagram-viewport').scrollIntoViewIfNeeded();
+    const design = layered.locator('[data-node-id="design"]');
+    const before = await design.boundingBox();
+    await layered.getByRole('button', { name: 'Run layout' }).click();
+    await expect(layered.getByText('Arranged. Undo puts everything back.')).toBeVisible();
+    await layered.getByRole('button', { name: 'Undo' }).click();
+    await expect.poll(async () => Math.round((await design.boundingBox())?.x ?? 0)).toBe(Math.round(before?.x ?? 0));
+
+    const venn = page.locator('diagram-layout-venn-example');
+    await venn.locator('tx-diagram-viewport').scrollIntoViewIfNeeded();
+    await venn.getByText('Three sets', { exact: true }).click();
+    await venn.getByRole('button', { name: 'Run layout' }).click();
+    await expect(venn.locator('.status')).toHaveText('Every name is in its region.');
+
+    const structured = page.locator('diagram-layout-structured-example');
+    await structured.locator('tx-diagram-viewport').scrollIntoViewIfNeeded();
+    await structured.getByText('Timeline', { exact: true }).click();
+    await structured.getByRole('button', { name: 'Run layout' }).click();
+    await expect.poll(async () => ((await structured.locator('[data-node-id="v1"]').boundingBox())?.x ?? 0) - ((await structured.locator('[data-node-id="idea"]').boundingBox())?.x ?? 0)).toBeGreaterThan(0);
+
+    const worker = page.locator('diagram-layout-worker-example');
+    await worker.locator('tx-diagram-viewport').scrollIntoViewIfNeeded();
+    await worker.getByRole('button', { name: 'Run in a worker' }).click();
+    await expect(worker.locator('.status')).toContainText('Arranged in a worker', { timeout: 15000 });
+    await worker.getByText('Simulate a broken worker').click();
+    await worker.getByRole('button', { name: 'Scatter' }).click();
+    await worker.getByRole('button', { name: 'Run in a worker' }).click();
+    await expect(worker.locator('.status')).toContainText('the main thread arranged it', { timeout: 15000 });
+  });
 });

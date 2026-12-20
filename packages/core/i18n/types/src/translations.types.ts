@@ -1152,6 +1152,46 @@ export interface TxTranslations {
   diagramUnsaved: string;
   /** Status of a failed load; takes `{reason}`. */
   diagramLoadFailed: string;
+  /** Label of the layout picker of the layout settings. */
+  diagramLayout: string;
+  /** Label of the direction picker of the layout settings. */
+  diagramLayoutDirection: string;
+  /** Label of the rank gap field of the layout settings. */
+  diagramLayoutRankGap: string;
+  /** Label of the node gap field of the layout settings. */
+  diagramLayoutNodeGap: string;
+  /** Label of the switch that keeps the current order in a layout run. */
+  diagramLayoutKeepOrder: string;
+  /** Button that runs a layout. */
+  diagramLayoutRun: string;
+  /** Button that cancels a running layout. */
+  diagramLayoutCancel: string;
+  /** Status while a layout runs. */
+  diagramLayoutRunning: string;
+  /** Status after a layout moved the diagram. */
+  diagramLayoutDone: string;
+  /** Status after a layout that moved nothing. */
+  diagramLayoutUnchanged: string;
+  /** Status after a cancelled layout. */
+  diagramLayoutCancelled: string;
+  /** Name of the layered layout. */
+  diagramLayoutLayered: string;
+  /** Name of the tree layout. */
+  diagramLayoutTree: string;
+  /** Name of the mind map layout. */
+  diagramLayoutMindMap: string;
+  /** Name of the radial layout. */
+  diagramLayoutRadial: string;
+  /** Name of the force layout. */
+  diagramLayoutForce: string;
+  /** Layout direction: down. */
+  diagramLayoutDown: string;
+  /** Layout direction: up. */
+  diagramLayoutUp: string;
+  /** Layout direction: right. */
+  diagramLayoutRight: string;
+  /** Layout direction: left. */
+  diagramLayoutLeft: string;
   /** Label of the success class of the HTTP status tag (2xx). */
   httpStatusOk: string;
   /** Label of the redirect class of the HTTP status tag (3xx). */
