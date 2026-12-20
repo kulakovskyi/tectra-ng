@@ -1,0 +1,1 @@
+Drag from a port of a hovered or selected node to another node or port, or switch to the Connect tool (C) and click the source, then the target. From the keyboard: C, Enter on the focused node, arrows to the target, Enter. `connectionType` sets the path of new connectors; every connection is one undo step.

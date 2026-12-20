@@ -1,6 +1,9 @@
 import {
   type DiagramAidOptions,
   type DiagramBounds,
+  type DiagramConnectionHandle,
+  type DiagramConnections,
+  type DiagramConnectorType,
   DiagramEditor,
   type DiagramEditPlan,
   type DiagramGuide,
@@ -39,6 +42,12 @@ export interface TxDiagramInputHost {
   setDraft(rect: DiagramBounds | null): void;
   /** Opens the inline text editor of a node or connector. */
   editText(id: string): void;
+  /** Connection editing of the shown page. */
+  connections(): DiagramConnections | null;
+  /** Path type of new connectors. */
+  connectionType(): DiagramConnectorType;
+  /** Distance in canvas pixels within which a port is taken. */
+  portRadius(): number;
 }
 
 type Gesture =
@@ -50,7 +59,8 @@ type Gesture =
   | { readonly kind: 'move'; readonly start: DiagramPoint; readonly roots: readonly string[]; readonly box: DiagramBounds; readonly editor: DiagramEditor; plan: DiagramEditPlan | null }
   | { readonly kind: 'resize'; readonly id: string; readonly corner: Exclude<TxDiagramHandle, 'rotate'>; readonly scene: DiagramScene; readonly editor: DiagramEditor; plan: DiagramEditPlan | null }
   | { readonly kind: 'rotate'; readonly roots: readonly string[]; readonly pivot: DiagramPoint; readonly from: number; readonly editor: DiagramEditor; plan: DiagramEditPlan | null }
-  | { readonly kind: 'draw'; readonly start: DiagramPoint; readonly screen: DiagramPoint; rect: DiagramBounds | null };
+  | { readonly kind: 'draw'; readonly start: DiagramPoint; readonly screen: DiagramPoint; rect: DiagramBounds | null }
+  | { readonly kind: 'connect'; readonly screen: DiagramPoint; readonly click: boolean; readonly handle: DiagramConnectionHandle | null; moved: boolean };
 
 /** Pixels a pointer moves before a press becomes a drag. */
 export const TX_DIAGRAM_DRAG_THRESHOLD = 4;
@@ -58,6 +68,7 @@ export const TX_DIAGRAM_DRAG_THRESHOLD = 4;
 const PICK_TOLERANCE = 6;
 const INTERACTIVE = 'input, textarea, select, button, a[href], [contenteditable=""], [contenteditable="true"], [data-diagram-interactive]';
 const LINE_HEIGHT = 16;
+const SEGMENT_SNAP = 6;
 const OPPOSITE: Record<Exclude<TxDiagramHandle, 'rotate'>, DiagramResizeAnchor> = { nw: 'se', ne: 'sw', se: 'nw', sw: 'ne' };
 
 let sequence = 0;
@@ -95,6 +106,9 @@ export class TxDiagramInput {
       return;
     }
     if (event.button !== 0) {
+      return;
+    }
+    if (this.connectDown(session, point)) {
       return;
     }
     if (session.state.drawing && this.host.editor()) {
@@ -166,6 +180,10 @@ export class TxDiagramInput {
       if (event.pointerType !== 'touch' && !this.isInteractive(event.target)) {
         session.hover(this.pick(session, point)?.id ?? null);
       }
+      const connections = this.host.connections();
+      if (connections?.active?.kind === 'create') {
+        this.updateConnection(session, connections, null, point);
+      }
       return;
     }
     switch (gesture.kind) {
@@ -203,6 +221,15 @@ export class TxDiagramInput {
       case 'rotate':
         this.updateRotate(session, gesture, point, event.shiftKey);
         break;
+      case 'connect': {
+        const connections = this.host.connections();
+        if (!connections || (!gesture.moved && Math.hypot(point.x - gesture.screen.x, point.y - gesture.screen.y) < TX_DIAGRAM_DRAG_THRESHOLD)) {
+          return;
+        }
+        gesture.moved = true;
+        this.updateConnection(session, connections, gesture.handle, point);
+        break;
+      }
       case 'draw': {
         if (Math.hypot(point.x - gesture.screen.x, point.y - gesture.screen.y) < TX_DIAGRAM_DRAG_THRESHOLD) {
           return;
@@ -271,6 +298,108 @@ export class TxDiagramInput {
       case 'draw':
         this.finishDraw(session, gesture);
         break;
+      case 'connect':
+        this.finishConnect(session, gesture);
+        break;
+    }
+  }
+
+  connectorHandleDown(event: PointerEvent, id: string, handle: DiagramConnectionHandle): void {
+    const connections = this.host.connections();
+    if (!connections || event.button !== 0) {
+      return;
+    }
+    event.stopPropagation();
+    event.preventDefault();
+    const end = handle.kind === 'source' || handle.kind === 'target' ? handle.kind : null;
+    if (!connections.begin(end ? { kind: 'reconnect', id, end } : { kind: 'handle', id, handleId: handle.id })) {
+      return;
+    }
+    this.host.element.setPointerCapture?.(event.pointerId);
+    const point = this.point(event);
+    this.pointers.set(event.pointerId, point);
+    this.gesture = { kind: 'connect', screen: point, click: false, handle, moved: false };
+  }
+
+  connectorHandleKey(event: KeyboardEvent, id: string, handle: DiagramConnectionHandle): void {
+    const connections = this.host.connections();
+    if (!connections) {
+      return;
+    }
+    let handled = true;
+    const step = event.shiftKey ? 10 : 1;
+    const arrows: Record<string, DiagramPoint> = { ArrowLeft: { x: -step, y: 0 }, ArrowRight: { x: step, y: 0 }, ArrowUp: { x: 0, y: -step }, ArrowDown: { x: 0, y: step } };
+    const delta = arrows[event.key];
+    const end = handle.kind === 'source' || handle.kind === 'target' ? handle.kind : null;
+    if (delta && !end && handle.kind !== 'insert') {
+      const moved = handle.axis === 'x' ? { x: delta.x, y: 0 } : handle.axis === 'y' ? { x: 0, y: delta.y } : delta;
+      const command = moved.x === 0 && moved.y === 0 ? null : connections.handleCommand(id, handle.id, { x: handle.point.x + moved.x, y: handle.point.y + moved.y });
+      if (command) {
+        connections.execute(command);
+      }
+    } else if ((event.key === 'Delete' || event.key === 'Backspace') && handle.kind === 'waypoint') {
+      const command = connections.removeHandleCommand(id, handle.id);
+      if (command) {
+        connections.execute(command);
+      }
+    } else if (event.key === 'Enter' || event.key === ' ') {
+      if (end) {
+        connections.begin({ kind: 'reconnect', id, end });
+        this.host.element.focus();
+      } else if (handle.kind === 'insert') {
+        const command = connections.handleCommand(id, handle.id, handle.point);
+        if (command) {
+          connections.execute(command);
+        }
+      } else {
+        handled = false;
+      }
+    } else if (event.key === 'Escape') {
+      connections.cancel();
+    } else {
+      handled = false;
+    }
+    if (handled) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }
+
+  portDown(event: PointerEvent, nodeId: string, portId: string): void {
+    const session = this.host.session();
+    const connections = this.host.connections();
+    if (!session || !connections || event.button !== 0) {
+      return;
+    }
+    event.stopPropagation();
+    event.preventDefault();
+    const at = { kind: 'node' as const, nodeId, portId };
+    if (connections.active?.kind === 'create' || connections.active?.kind === 'reconnect') {
+      this.completeConnection(session, connections, at);
+      return;
+    }
+    if (!connections.begin({ kind: 'create', source: at, type: this.host.connectionType() })) {
+      return;
+    }
+    this.host.element.setPointerCapture?.(event.pointerId);
+    const point = this.point(event);
+    this.pointers.set(event.pointerId, point);
+    this.gesture = { kind: 'connect', screen: point, click: true, handle: null, moved: false };
+  }
+
+  portKey(event: KeyboardEvent, nodeId: string, portId: string): void {
+    const session = this.host.session();
+    const connections = this.host.connections();
+    if (!session || !connections) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    const at = { kind: 'node' as const, nodeId, portId };
+    if (connections.active?.kind === 'create' || connections.active?.kind === 'reconnect') {
+      this.completeConnection(session, connections, at);
+    } else {
+      connections.begin({ kind: 'create', source: at, type: this.host.connectionType() });
     }
   }
 
@@ -355,6 +484,9 @@ export class TxDiagramInput {
         break;
       case 'Enter':
       case 'F2':
+        if (event.key === 'Enter' && this.connectKey(session)) {
+          break;
+        }
         if (!session.state.focusedId) {
           handled = event.key === 'Enter';
           if (handled) {
@@ -377,6 +509,11 @@ export class TxDiagramInput {
           editor?.edit({ kind: 'move', delta }, selected);
         } else {
           this.focusAndShow(session, session.navigate(direction));
+          const connections = this.host.connections();
+          const focused = session.state.focusedId;
+          if (focused && (connections?.active?.kind === 'create' || connections?.active?.kind === 'reconnect') && session.scene.scene.nodes.has(focused)) {
+            connections.update({ kind: 'node', nodeId: focused });
+          }
         }
         break;
       }
@@ -389,10 +526,22 @@ export class TxDiagramInput {
       case 'Escape':
         if (this.gesture) {
           this.cancel();
+        } else if (this.host.connections()?.active || this.host.connections()?.getSnapshot().request) {
+          this.host.connections()?.cancel();
+        } else if (session.state.tool === 'connect') {
+          session.setTool('select');
         } else if (session.state.drawing) {
           session.setDrawingTool(null);
         } else {
           session.focus(null);
+        }
+        break;
+      case 'c':
+      case 'C':
+        handled = !modifier && !event.altKey && !!editor && !editor.editing.readOnly;
+        if (handled) {
+          this.host.connections()?.cancel();
+          session.setTool(session.state.tool === 'connect' ? 'select' : 'connect');
         }
         break;
       case 'a':
@@ -585,6 +734,86 @@ export class TxDiagramInput {
     }
   }
 
+  private connectDown(session: DiagramSession, point: DiagramPoint): boolean {
+    const connections = this.host.connections();
+    const editor = this.host.editor();
+    if (!connections || !editor || editor.editing.readOnly) {
+      return false;
+    }
+    if (connections.active?.kind === 'create' || connections.active?.kind === 'reconnect') {
+      const world = session.screenToWorld(point);
+      this.completeConnection(session, connections, connections.endpointAt(world, this.host.portRadius() / session.state.viewport.zoom));
+      return true;
+    }
+    const world = session.screenToWorld(point);
+    const at = connections.endpointAt(world, this.host.portRadius() / session.state.viewport.zoom);
+    const connecting = session.state.tool === 'connect';
+    if (at.kind !== 'node' || (!connecting && (!at.portId || !(session.state.hoveredId === at.nodeId || session.state.selectedIds.includes(at.nodeId))))) {
+      return connecting;
+    }
+    if (!connections.begin({ kind: 'create', source: at, type: this.host.connectionType() })) {
+      return true;
+    }
+    connections.update({ kind: 'point', point: world });
+    this.gesture = { kind: 'connect', screen: point, click: connecting, handle: null, moved: false };
+    return true;
+  }
+
+  private connectKey(session: DiagramSession): boolean {
+    const connections = this.host.connections();
+    const focused = session.state.focusedId;
+    if (!connections || !focused || !session.scene.scene.nodes.has(focused)) {
+      return false;
+    }
+    if (connections.active?.kind === 'create' || connections.active?.kind === 'reconnect') {
+      this.completeConnection(session, connections, { kind: 'node', nodeId: focused });
+      return true;
+    }
+    if (session.state.tool === 'connect') {
+      connections.begin({ kind: 'create', source: { kind: 'node', nodeId: focused }, type: this.host.connectionType() });
+      return true;
+    }
+    return false;
+  }
+
+  private updateConnection(session: DiagramSession, connections: DiagramConnections, handle: DiagramConnectionHandle | null, point: DiagramPoint): void {
+    const world = session.screenToWorld(point);
+    const zoom = session.state.viewport.zoom;
+    if (handle && handle.kind !== 'source' && handle.kind !== 'target') {
+      connections.update({ kind: 'point', point: world }, this.host.aids().snap === false ? 0 : SEGMENT_SNAP / zoom);
+    } else {
+      connections.update(connections.endpointAt(world, this.host.portRadius() / zoom));
+    }
+  }
+
+  private finishConnect(session: DiagramSession, gesture: Extract<Gesture, { kind: 'connect' }>): void {
+    const connections = this.host.connections();
+    if (!connections) {
+      return;
+    }
+    if (!gesture.moved) {
+      if (!gesture.click) {
+        connections.cancel();
+      }
+      return;
+    }
+    const result = connections.finish();
+    this.selectCreated(session, result.createdIds);
+  }
+
+  private completeConnection(session: DiagramSession, connections: DiagramConnections, at: Parameters<DiagramConnections['finish']>[0]): void {
+    this.gesture = null;
+    const result = connections.finish(at);
+    this.selectCreated(session, result.createdIds);
+  }
+
+  private selectCreated(session: DiagramSession, ids: readonly string[]): void {
+    if (ids.length > 0) {
+      session.select(ids);
+      session.focus(ids[0]);
+    }
+  }
+
   private cancelGesture(): void {
     const session = this.host.session();
     const gesture = this.gesture;
@@ -593,6 +822,9 @@ export class TxDiagramInput {
     }
     if (gesture?.kind === 'move' || gesture?.kind === 'resize' || gesture?.kind === 'rotate') {
       session?.scene.clearPreviews();
+    }
+    if (gesture?.kind === 'connect') {
+      this.host.connections()?.cancel();
     }
     this.gesture = null;
     this.host.setMarquee(null);

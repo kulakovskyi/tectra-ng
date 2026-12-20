@@ -108,14 +108,14 @@ Done 2026-12-20: diagram tokens (`diagram.tokens.ts`, light / dark), `tx-diagram
 - [x] Arrange: align (x / y, start / centre / end, ≥ 2), distribute (≥ 3), order (front / back / forward / backward), duplicate, delete; group / ungroup come with containers in 15.11
 - [x] Permissions: `readOnly`, per-record constraints (`move`, `resize`, `rotate`, `locked`, min / max sizes, `labels`, `content`, `connect`, …), inherited locks from layers and ancestors, `availability` with reasons for every command
 
-## 15.7 Connections ⬜
+## 15.7 Connections ✅
 
-- [ ] Create by dragging from a port, with the Connect tool (port or body, click → click), and from the keyboard (C, Enter, arrows, named port buttons); live preview; one undo entry
-- [ ] Rules: `allowDangling`, `allowSelfLoops`, `allowCycles`, `nodeTypes` matrix, `nodeCapacities`; port direction, type tags, capacity; rejection diagnostics without a partial connector
-- [ ] Approval: `requireApproval`, request `{ id, revision, command }`, `resolve(id, accepted)`, stale on any change
-- [ ] Edit: endpoint reconnect (pointer and keyboard), polyline bends (move, insert with the plus handle, remove with Delete), orthogonal segments (perpendicular drag, 6px alignment snap, 1 / 10 unit keys, cleanup of redundant points), Bézier controls with tangent guides; path type conversion (Polyline ↔ Orthogonal keeps bends, Reset manual path); occupied port policies `reject` / `detach` / `delete`
-- [ ] Custom port controls (`*txDiagramNodePorts`, `[txDiagramPort]`) that measure their anchor and start connections
-- [ ] Connection session API: `getSnapshot`, `availability`, `begin` / `update` / `finish` / `cancel`, `execute` (`create`, `reconnect`, `path`, `decorate`, `adorn`, `port`, `composite`), handles
+- [x] Create by dragging from a port, with the Connect tool (port or body, click → click), and from the keyboard (C, Enter, arrows, named port buttons); live preview; one undo entry; root `[connectionType]` (two-way) and viewport `portHitRadius` (22)
+- [x] Rules: `allowDangling`, `allowSelfLoops`, `allowCycles`, `nodeTypes` matrix, `nodeCapacities`; port direction, type tags, capacity; rejection diagnostics without a partial connector
+- [x] Approval: `requireApproval`, request `{ id, revision, command }`, `resolve(id, accepted)`, stale on any change
+- [x] Edit: endpoint reconnect (pointer and keyboard), polyline bends (move, insert with the plus handle, remove with Delete), orthogonal segments (perpendicular drag, 6px alignment snap, 1 / 10 unit keys, cleanup of redundant points), Bézier controls with tangent guides; path type conversion (Polyline ↔ Orthogonal keeps bends, Reset manual path); occupied port policies `reject` / `detach` / `delete`
+- [x] Custom port controls (`txDiagramNodePorts`, `[txDiagramPort]`) that measure their anchor and start connections
+- [x] Connection API: `getSnapshot`, `availability`, `begin` / `update` / `finish` / `cancel`, `execute` (`create`, `reconnect`, `path`, `decorate`, `adorn`, `port`, `composite`), `handles`, `handleCommand`, `endpointAt`
 
 ## 15.8 Routing ⬜
 

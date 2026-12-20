@@ -966,6 +966,22 @@ export interface TxTranslations {
   diagramRotate: string;
   /** Accessible name of the inline text editor of a diagram item. */
   diagramEditText: string;
+  /** Accessible name of a port control that starts or ends a diagram connection; takes `{name}` and `{node}`. */
+  diagramConnectPort: string;
+  /** Accessible name of the source end handle of a selected diagram connector. */
+  diagramHandleSource: string;
+  /** Accessible name of the target end handle of a selected diagram connector. */
+  diagramHandleTarget: string;
+  /** Accessible name of a bend handle of a diagram connector; takes `{index}`. */
+  diagramHandleBend: string;
+  /** Accessible name of the handle that adds a bend to a diagram connector. */
+  diagramHandleInsert: string;
+  /** Accessible name of an orthogonal segment handle of a diagram connector; takes `{index}`. */
+  diagramHandleSegment: string;
+  /** Accessible name of the first Bézier control handle of a diagram connector. */
+  diagramHandleControl1: string;
+  /** Accessible name of the second Bézier control handle of a diagram connector. */
+  diagramHandleControl2: string;
   /** Label of the success class of the HTTP status tag (2xx). */
   httpStatusOk: string;
   /** Label of the redirect class of the HTTP status tag (3xx). */

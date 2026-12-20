@@ -9,3 +9,4 @@ export * from './src/diagram-node-content.component';
 export * from './src/diagram-field.directive';
 export * from './src/diagram.component';
 export * from './src/diagram-viewport.component';
+export * from './src/diagram-ports.directive';

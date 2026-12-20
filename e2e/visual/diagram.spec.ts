@@ -189,4 +189,70 @@ test.describe('diagram canvas', () => {
     await root.getByText('Read only', { exact: true }).click();
     await expect(root.locator('.tx-diagram-handle')).toHaveCount(0);
   });
+
+  test('connects ports, edits a connector and waits for the host', async ({ page }) => {
+    const root = example(page, 'connecting');
+    await root.locator('tx-diagram-viewport').scrollIntoViewIfNeeded();
+    const invoice = await root.locator('[data-node-id="invoice"]').boundingBox();
+    const ship = await root.locator('[data-node-id="ship"]').boundingBox();
+    if (!invoice || !ship) {
+      throw new Error('nodes');
+    }
+    const connectors = root.locator('tx-diagram-connector[data-connector-id]');
+    await expect(connectors).toHaveCount(1);
+    await page.mouse.move(invoice.x + 60, invoice.y + 30);
+    await page.mouse.move(invoice.x + invoice.width - 1, invoice.y + invoice.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(ship.x + 20, ship.y + 20, { steps: 8 });
+    await expect(root.locator('.tx-diagram-connector--preview')).toHaveAttribute('data-valid', 'true');
+    await page.mouse.up();
+    await expect(connectors).toHaveCount(2);
+    await expect(root.locator('.status')).toContainText('2 connectors · committed');
+    await expect(root.locator('.tx-diagram-connector-handle[data-handle="segment"]')).toHaveCount(1);
+    await root.getByRole('button', { name: 'Undo' }).click();
+    await expect(connectors).toHaveCount(1);
+    await root.getByText('Connect', { exact: true }).click();
+    const order = await root.locator('[data-node-id="order"]').boundingBox();
+    if (!order) {
+      throw new Error('order');
+    }
+    await page.mouse.click(order.x + 40, order.y + 30);
+    await page.mouse.move(ship.x + 50, ship.y + 30, { steps: 5 });
+    await page.mouse.click(ship.x + 50, ship.y + 30);
+    await expect(connectors).toHaveCount(2);
+
+    const editing = example(page, 'editing-connectors');
+    await editing.locator('tx-diagram-viewport').scrollIntoViewIfNeeded();
+    const point = await editing.locator('[data-connector-id="api-queue"] .tx-diagram-connector-path').evaluate((path: SVGPathElement) => {
+      const at = path.getPointAtLength(path.getTotalLength() * 0.25);
+      const matrix = path.getScreenCTM() as DOMMatrix;
+      return { x: at.x * matrix.a + at.y * matrix.c + matrix.e, y: at.x * matrix.b + at.y * matrix.d + matrix.f };
+    });
+    await page.mouse.click(point.x, point.y);
+    const bend = editing.locator('.tx-diagram-connector-handle[data-handle="waypoint"]');
+    await expect(bend).toHaveCount(1);
+    await bend.focus();
+    await page.keyboard.press('Delete');
+    await expect(bend).toHaveCount(0);
+    await editing.getByText('Orthogonal', { exact: true }).click();
+    await expect(editing.locator('[data-connector-id="api-queue"]')).toHaveAttribute('data-connector-type', 'orthogonal');
+
+    const rules = example(page, 'connection-rules');
+    await rules.locator('tx-diagram-viewport').scrollIntoViewIfNeeded();
+    await rules.getByText('Ask the host', { exact: true }).click();
+    const request = await rules.locator('[data-node-id="request"]').boundingBox();
+    const done = await rules.locator('[data-node-id="done"]').boundingBox();
+    if (!request || !done) {
+      throw new Error('rules');
+    }
+    await page.mouse.move(request.x + 60, request.y + 30);
+    await page.mouse.move(request.x + request.width - 1, request.y + request.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(done.x + 20, done.y + 20, { steps: 6 });
+    await page.mouse.up();
+    await expect(rules.locator('.status')).toHaveText('pending-approval');
+    await rules.getByRole('button', { name: 'Accept' }).click();
+    await expect(rules.locator('.status')).toHaveText('committed');
+    await expect(rules.locator('[data-connector-id="request-done"]')).toHaveCount(1);
+  });
 });

@@ -36,7 +36,11 @@
       [hovered]="state()?.hoveredId === item.entry.id"
       [focused]="state()?.focusedId === item.entry.id"
       [ariaLabel]="connectorName(item.entry)"
+      [replaced]="connectionPreview()?.replaces === item.entry.id"
     />
+  }
+  @if (connectionPreview(); as preview) {
+    <tx-diagram-connector class="tx-diagram-connector--preview" [attr.data-valid]="preview.valid" [entry]="preview.connector" [zIndex]="100000" [preview]="true" ariaLabel="" />
   }
   @for (item of nodes(); track item.entry.id) {
     <tx-diagram-node
@@ -54,6 +58,8 @@
       [selectedText]="texts().diagramSelected"
       [unavailable]="isUnavailable(item.entry)"
       [unavailableText]="texts().diagramUnavailable"
+      [portsTemplate]="portsTemplateFor(item.entry)"
+      [portsActive]="state()?.tool === 'connect' || selected().has(item.entry.id) || !!connectionPreview()"
     />
   }
 </div>
@@ -72,6 +78,46 @@
         [style.top.px]="handle.point.y"
         (pointerdown)="input.handleDown($event, handle.id)"
         (keydown)="input.handleKey($event, handle.id)"
+      ></button>
+    }
+  </div>
+}
+@if (connectorHandles(); as edit) {
+  <div class="tx-diagram-frame">
+    <svg class="tx-diagram-tangents" aria-hidden="true">
+      @for (item of edit.handles; track item.handle.id) {
+        @if (item.anchor; as anchor) {
+          <line [attr.x1]="anchor.x" [attr.y1]="anchor.y" [attr.x2]="item.point.x" [attr.y2]="item.point.y" />
+        }
+      }
+    </svg>
+    @for (item of edit.handles; track item.handle.id) {
+      <button
+        type="button"
+        class="tx-diagram-handle tx-diagram-connector-handle"
+        [attr.data-handle]="item.handle.kind"
+        [attr.data-axis]="item.handle.axis ?? null"
+        [attr.aria-label]="item.label"
+        [style.left.px]="item.point.x"
+        [style.top.px]="item.point.y"
+        (pointerdown)="input.connectorHandleDown($event, edit.id, item.handle)"
+        (keydown)="input.connectorHandleKey($event, edit.id, item.handle)"
+      ></button>
+    }
+  </div>
+}
+@if (portButtons().length > 0) {
+  <div class="tx-diagram-frame">
+    @for (port of portButtons(); track port.portId) {
+      <button
+        type="button"
+        class="tx-diagram-port-button"
+        [attr.data-port-id]="port.portId"
+        [attr.aria-label]="port.label"
+        [style.left.px]="port.point.x"
+        [style.top.px]="port.point.y"
+        (pointerdown)="portDown($event, port.nodeId, port.portId)"
+        (keydown)="portButtonKey($event, port.nodeId, port.portId)"
       ></button>
     }
   </div>

@@ -2,7 +2,7 @@ import { NgComponentOutlet, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Injector, TemplateRef, type Type, computed, inject, input } from '@angular/core';
 import { type DiagramLabel, type DiagramSceneNode, diagramShapePolygon, invertDiagramMatrix, transformDiagramPoint } from '@tectra-ng/diagram/model';
 import { TX_DIAGRAM_NODE, type TxDiagramNodeState } from './diagram-node-context';
-import type { TxDiagramNodeContext } from './diagram.types';
+import type { TxDiagramNodeContext, TxDiagramNodePortsContext } from './diagram.types';
 import { injectTokens } from '@tectra-ng/core/config';
 import { DIAGRAM_THEME } from './diagram.theme';
 
@@ -55,8 +55,14 @@ const LABEL_BASELINE = { top: '0%', middle: '-50%', bottom: '-100%', baseline: '
         >
       }
     </div>
-    @for (port of entry().ports; track port.id) {
-      <span class="tx-diagram-port" aria-hidden="true" [attr.data-port-id]="port.id" [style.left.px]="port.local.x - box.x" [style.top.px]="port.local.y - box.y"></span>
+    @if (portsTemplate(); as ports) {
+      <div class="tx-diagram-node-ports" [attr.data-active]="portsActive() || null">
+        <ng-container [ngTemplateOutlet]="ports" [ngTemplateOutletContext]="portsContext()" [ngTemplateOutletInjector]="injector" />
+      </div>
+    } @else {
+      @for (port of entry().ports; track port.id) {
+        <span class="tx-diagram-port" aria-hidden="true" [attr.data-port-id]="port.id" [style.left.px]="port.local.x - box.x" [style.top.px]="port.local.y - box.y"></span>
+      }
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -69,6 +75,7 @@ const LABEL_BASELINE = { top: '0%', middle: '-50%', bottom: '-100%', baseline: '
     '[attr.data-shape]': 'entry().shape',
     '[attr.data-selected]': 'selected()',
     '[attr.data-hovered]': 'hovered() || null',
+    '[attr.data-ports-active]': 'portsActive() || null',
     '[attr.data-focused]': 'focused() || null',
     '[attr.data-container]': '!!entry().node.container || null',
     '[attr.data-frame]': 'entry().node.frame || null',
@@ -95,6 +102,10 @@ export class TxDiagramNodeView {
   readonly unavailable = input(false);
   readonly unavailableText = input('');
   readonly selectedText = input('{name}');
+  readonly portsTemplate = input<TemplateRef<TxDiagramNodePortsContext> | null>(null);
+  readonly portsActive = input(false);
+
+  readonly portsContext = computed<TxDiagramNodePortsContext>(() => ({ $implicit: this.entry().node, geometry: this.entry(), active: this.portsActive() }));
 
   readonly plain = computed(() => this.entry().node.type === 'text' || !!this.template() || !!this.component());
 

@@ -60,7 +60,9 @@ describe('diagram editing UI', () => {
     expect(all('.tx-diagram-handle')).toHaveLength(0);
     host.diagram().session()?.select(['ab']);
     fixture.detectChanges();
-    expect(all('.tx-diagram-frame')).toHaveLength(0);
+    expect(all('.tx-diagram-frame-outline')).toHaveLength(0);
+    expect(all('.tx-diagram-connector-handle').map((handle) => handle.dataset['handle'])).toEqual(['source', 'target']);
+    expect(all('.tx-diagram-connector-handle')[0].getAttribute('aria-label')).toBe('Move the source end');
     host.editing.set({ readOnly: true });
     host.diagram().session()?.select(['a']);
     fixture.detectChanges();

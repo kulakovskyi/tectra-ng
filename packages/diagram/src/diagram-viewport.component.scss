@@ -175,8 +175,102 @@
     transition: opacity var(--tx-diagram-motion-duration) var(--tx-diagram-motion-easing);
   }
 
-  .tx-diagram-node:is([data-hovered], [data-selected='true'], [data-focused]) .tx-diagram-port {
+  .tx-diagram-node:is([data-hovered], [data-selected='true'], [data-focused], [data-ports-active]) .tx-diagram-port {
     opacity: 1;
+  }
+
+  &[data-tool='connect'] {
+    cursor: crosshair;
+  }
+
+  .tx-diagram-connector[data-replaced] {
+    opacity: 0.35;
+  }
+
+  .tx-diagram-connector--preview {
+    --tx-diagram-connector-color: var(--tx-diagram-selection-color);
+
+    .tx-diagram-connector-path {
+      stroke-dasharray: 6 4;
+    }
+
+    &[data-valid='false'] {
+      --tx-diagram-connector-color: var(--tx-diagram-connector-invalid-color);
+    }
+  }
+
+  .tx-diagram-tangents line {
+    stroke: var(--tx-diagram-selection-color);
+    stroke-width: 1px;
+    stroke-dasharray: 3 3;
+  }
+
+  .tx-diagram-connector-handle {
+    cursor: move;
+
+    &:is([data-handle='source'], [data-handle='target'], [data-handle='control1'], [data-handle='control2'])::after {
+      border-radius: 50%;
+    }
+
+    &[data-handle='insert']::after {
+      inset: calc((var(--tx-diagram-handle-hit) - var(--tx-diagram-handle-insert-size)) / 2);
+      border-radius: 50%;
+      background: var(--tx-diagram-selection-color);
+      border-color: var(--tx-diagram-handle-fill);
+      opacity: 0.55;
+      transition: opacity var(--tx-diagram-motion-duration) var(--tx-diagram-motion-easing);
+    }
+
+    &[data-handle='insert']:is(:hover, :focus-visible)::after {
+      opacity: 1;
+    }
+
+    &[data-handle='insert'] {
+      cursor: copy;
+    }
+
+    &[data-axis='x'] {
+      cursor: ew-resize;
+    }
+
+    &[data-axis='y'] {
+      cursor: ns-resize;
+    }
+
+    &[data-handle='segment'][data-axis='x']::after {
+      inset: calc((var(--tx-diagram-handle-hit) - var(--tx-diagram-handle-segment-length)) / 2) calc((var(--tx-diagram-handle-hit) - var(--tx-diagram-handle-size)) / 2);
+      border-radius: var(--tx-diagram-handle-size);
+    }
+
+    &[data-handle='segment'][data-axis='y']::after {
+      inset: calc((var(--tx-diagram-handle-hit) - var(--tx-diagram-handle-size)) / 2) calc((var(--tx-diagram-handle-hit) - var(--tx-diagram-handle-segment-length)) / 2);
+      border-radius: var(--tx-diagram-handle-size);
+    }
+  }
+
+  .tx-diagram-port-button {
+    width: var(--tx-diagram-handle-hit);
+    height: var(--tx-diagram-handle-hit);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: crosshair;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: calc((var(--tx-diagram-handle-hit) - var(--tx-diagram-port-size)) / 2);
+      background: var(--tx-diagram-port-fill);
+      border: var(--tx-diagram-port-stroke-width) solid var(--tx-diagram-selection-color);
+      border-radius: 50%;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--tx-focus-ring-color);
+      outline-offset: 1px;
+      border-radius: 50%;
+    }
   }
 
   .tx-diagram-connector-path {
@@ -444,7 +538,26 @@
   overflow: visible;
 }
 
-.tx-diagram-handle {
+.tx-diagram-tangents {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.tx-diagram-node-ports {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
+}
+
+.tx-diagram-handle,
+.tx-diagram-port-button {
   position: absolute;
   transform: translate(-50%, -50%);
   pointer-events: auto;

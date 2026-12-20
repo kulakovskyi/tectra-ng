@@ -7,6 +7,7 @@ import {
   ViewEncapsulation,
   afterNextRender,
   booleanAttribute,
+  forwardRef,
   computed,
   inject,
   input,
@@ -17,6 +18,7 @@ import { formatMessage, injectTranslations } from '@tectra-ng/core/i18n';
 import { optionalBoolean } from '@tectra-ng/core/utils';
 import {
   type DiagramBounds,
+  type DiagramConnectionHandle,
   type DiagramGuide,
   type DiagramNode,
   type DiagramPoint,
@@ -31,6 +33,7 @@ import { type TectraDeepPartial, type TectraDiagramTokens, toStyleObject } from 
 import { TxDiagramConnectorView } from './diagram-connector.component';
 import { TxDiagramInput, type TxDiagramHandle } from './diagram-input';
 import { TxDiagramNodeView } from './diagram-node.component';
+import { TX_DIAGRAM_PORT_HOST, type TxDiagramPortHost } from './diagram-ports.directive';
 import { TxDiagram } from './diagram.component';
 import { DIAGRAM_THEME } from './diagram.theme';
 import type { TxDiagramEdgeLayer, TxDiagramPart } from './diagram.types';
@@ -61,6 +64,7 @@ interface Painted<T> {
   styleUrl: './diagram-viewport.component.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: TX_DIAGRAM_PORT_HOST, useExisting: forwardRef(() => TxDiagramViewport) }],
   host: {
     class: 'tx-diagram-viewport',
     role: 'region',
@@ -72,6 +76,7 @@ interface Painted<T> {
     '[attr.aria-label]': 'label() || texts().diagramLabel',
     '[attr.aria-description]': 'texts().diagramInstructions',
     '[attr.data-tool]': 'state()?.tool',
+    '[attr.data-connecting]': 'connectionPreview() ? true : null',
     '(pointerdown)': 'input.pointerDown($event)',
     '(pointermove)': 'input.pointerMove($event)',
     '(pointerup)': 'input.pointerUp($event)',
@@ -83,7 +88,7 @@ interface Painted<T> {
     '(keyup)': 'input.keyup($event)',
   },
 })
-export class TxDiagramViewport {
+export class TxDiagramViewport implements TxDiagramPortHost {
   private readonly diagramTheme = injectTokens(DIAGRAM_THEME);
   private readonly root = inject(TxDiagram);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -93,6 +98,7 @@ export class TxDiagramViewport {
   readonly autoFit = input<boolean, unknown>(false, { transform: booleanAttribute });
   readonly grid = input<boolean, unknown>(true, { transform: booleanAttribute });
   readonly edgeLayer = input<TxDiagramEdgeLayer>('below');
+  readonly portHitRadius = input(22);
   readonly dt = input<TectraDeepPartial<TectraDiagramTokens> | undefined>(undefined);
   readonly pt = input<TxPassThrough<TxDiagramPart, TxDiagramViewport> | undefined>(undefined);
   readonly ptOptions = input<TxPassThroughOptions | undefined>(undefined);
@@ -180,6 +186,62 @@ export class TxDiagramViewport {
     setGuides: (guides) => this.guides.set(guides),
     setDraft: (rect) => this.draft.set(rect),
     editText: (id) => this.openEditor(id),
+    connections: () => this.root.connections(),
+    connectionType: () => this.root.connectionType(),
+    portRadius: () => this.portHitRadius(),
+  });
+
+  readonly connectionPreview = computed(() => this.root.connection()?.preview ?? null);
+
+  /** Handles of the one selected connector in canvas pixels. */
+  readonly connectorHandles = computed(() => {
+    const scene = this.scene();
+    const state = this.state();
+    const connections = this.root.connections();
+    const editor = this.root.editor();
+    this.root.editingOptions();
+    if (!scene || !state || !connections || !editor || editor.editing.readOnly || this.editing() || state.drawing || state.selectedIds.length !== 1) {
+      return null;
+    }
+    const id = state.selectedIds[0];
+    if (!scene.connectors.has(id) || editor.blocked(id, 'move')) {
+      return null;
+    }
+    const { x, y, zoom } = state.viewport;
+    const toScreen = (point: DiagramPoint) => ({ x: point.x * zoom + x, y: point.y * zoom + y });
+    const t = this.texts();
+    const label = (handle: DiagramConnectionHandle) => {
+      switch (handle.kind) {
+        case 'source':
+          return t.diagramHandleSource;
+        case 'target':
+          return t.diagramHandleTarget;
+        case 'waypoint':
+          return formatMessage(t.diagramHandleBend, { index: handle.index + 1 });
+        case 'insert':
+          return t.diagramHandleInsert;
+        case 'segment':
+          return formatMessage(t.diagramHandleSegment, { index: handle.index });
+        default:
+          return handle.kind === 'control1' ? t.diagramHandleControl1 : t.diagramHandleControl2;
+      }
+    };
+    const handles = connections.handles(id).map((handle) => ({ handle, point: toScreen(handle.point), anchor: handle.anchor ? toScreen(handle.anchor) : null, label: label(handle) }));
+    return { id, handles };
+  });
+
+  /** Port buttons of the focused node while connecting from the keyboard, in canvas pixels. */
+  readonly portButtons = computed(() => {
+    const scene = this.scene();
+    const state = this.state();
+    const focused = state?.focusedId;
+    const node = focused ? scene?.nodes.get(focused) : undefined;
+    const active = state?.tool === 'connect' || !!this.root.connection()?.preview;
+    if (!state || !node || node.hidden || !active || this.root.editor()?.editing.readOnly || this.portsTemplateFor(node)) {
+      return [];
+    }
+    const { x, y, zoom } = state.viewport;
+    return node.ports.map((port) => ({ nodeId: node.id, portId: port.id, point: { x: port.world.x * zoom + x, y: port.world.y * zoom + y }, label: this.portLabel(node.id, port.id) }));
   });
 
   /** Frame and handles of the selection in canvas pixels. */
@@ -331,6 +393,36 @@ export class TxDiagramViewport {
       },
       { injector: this.injector },
     );
+  }
+
+  portDown(event: PointerEvent, nodeId: string, portId: string): void {
+    this.input.portDown(event, nodeId, portId);
+  }
+
+  portKey(event: KeyboardEvent, nodeId: string, portId: string): void {
+    this.input.portKey(event, nodeId, portId);
+  }
+
+  portButtonKey(event: KeyboardEvent, nodeId: string, portId: string): void {
+    if (event.key === 'Enter' || event.key === ' ') {
+      this.input.portKey(event, nodeId, portId);
+    }
+  }
+
+  measurePort(nodeId: string, portId: string, point: DiagramPoint | null): void {
+    this.root.sceneCache()?.setPortMeasurement(portId, nodeId, point);
+  }
+
+  portLabel(nodeId: string, portId: string): string {
+    const node = this.scene()?.nodes.get(nodeId);
+    const port = node?.node.ports.find((candidate) => candidate.id === portId);
+    const title = port?.data?.['title'];
+    return formatMessage(this.texts().diagramConnectPort, { name: typeof title === 'string' && title ? title : portId, node: node ? diagramNodeName(node.node) : nodeId });
+  }
+
+  portsTemplateFor(node: DiagramSceneNode) {
+    const templates = this.root.portTemplates();
+    return templates.get(node.node.type) ?? templates.get('') ?? null;
   }
 
   nodeName(node: DiagramSceneNode): string {

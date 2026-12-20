@@ -1,0 +1,1 @@
+`connectionOptions` holds the runtime rules: free ends, self loops, cycles, allowed node type pairs, node capacities and what a full port does (`reject`, `detach`, `delete`). Ports add a direction, a type tag and a capacity. With `requireApproval` every edit waits for `resolve(id, accepted)`; any other change makes the request stale.

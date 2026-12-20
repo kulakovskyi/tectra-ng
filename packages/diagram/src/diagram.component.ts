@@ -14,6 +14,10 @@ import {
 } from '@angular/core';
 import {
   type DiagramCommit,
+  type DiagramConnectionOptions,
+  type DiagramConnectionSnapshot,
+  DiagramConnections,
+  type DiagramConnectorType,
   type DiagramDrawingSpec,
   type DiagramEditResult,
   type DiagramPoint,
@@ -32,6 +36,7 @@ import {
   inspectDiagramRecovery,
 } from '@tectra-ng/diagram/model';
 import { TxDiagramNodeComponent } from './diagram-node-component.directive';
+import { TxDiagramNodePorts } from './diagram-ports.directive';
 import { drawingBoundsAt } from './diagram-drawing';
 import { TxDiagramNodeTemplate } from './diagram-node-template.directive';
 import type { TxDiagramText } from './diagram.types';
@@ -66,11 +71,14 @@ export class TxDiagram {
   readonly contentAvailability = input<DiagramContentAvailability | null>(null);
   readonly editingOptions = input<DiagramEditingOptions>({});
   readonly aidOptions = modelSignal<DiagramAidOptions>({ snap: true });
+  readonly connectionOptions = input<DiagramConnectionOptions>({});
+  readonly connectionType = modelSignal<DiagramConnectorType>('polyline');
   readonly text = input<Partial<TxDiagramText>>({});
   readonly commit = output<DiagramCommit>();
 
   private readonly templates = contentChildren(TxDiagramNodeTemplate, { descendants: true });
   private readonly components = contentChildren(TxDiagramNodeComponent, { descendants: true });
+  private readonly portControls = contentChildren(TxDiagramNodePorts, { descendants: true });
 
   private readonly owned = linkedSignal<DiagramModelInput | DiagramModel | undefined, OwnedStore>({
     source: () => (this.store() ? undefined : this.value()),
@@ -135,6 +143,21 @@ export class TxDiagram {
     return editor;
   });
 
+  /** Connection editing of the shown page: rules, gestures, handles and the approval lane. */
+  readonly connections = computed<DiagramConnections | null>(() => {
+    const cache = this.sceneCache();
+    const editor = this.editor();
+    if (!cache || !editor) {
+      return null;
+    }
+    const connections = new DiagramConnections(cache, editor);
+    connections.configure(untracked(this.connectionOptions));
+    return connections;
+  });
+
+  /** State of connection editing: stage, preview, request waiting for the host. */
+  readonly connection = linkedSignal<DiagramConnectionSnapshot | null>(() => this.connections()?.getSnapshot() ?? null);
+
   /** The scene of the shown page. */
   readonly scene = linkedSignal(() => this.sceneCache()?.scene ?? null);
 
@@ -157,6 +180,9 @@ export class TxDiagram {
 
   /** Node templates by type; `''` is the template for every other type. */
   readonly nodeTemplates = computed(() => new Map(this.templates().map((template) => [template.type() ?? '', template.template])));
+
+  /** Templates of custom port controls by node type; `''` serves every other type. */
+  readonly portTemplates = computed(() => new Map(this.portControls().map((entry) => [entry.type() ?? '', entry.template])));
 
   /** Node components by type; `''` is the component for every other type. */
   readonly nodeComponents = computed(() => new Map(this.components().map((entry) => [entry.nodeType() ?? '', entry.component()])));
@@ -206,6 +232,28 @@ export class TxDiagram {
     effect(() => {
       const options = this.editingOptions();
       untracked(this.editor)?.configure(options);
+    });
+    effect((onCleanup) => {
+      const connections = this.connections();
+      if (!connections) {
+        return;
+      }
+      const stop = connections.subscribe((snapshot) => this.connection.set(snapshot));
+      onCleanup(() => {
+        stop();
+        connections.dispose();
+      });
+    });
+    effect(() => {
+      const options = this.connectionOptions();
+      untracked(this.connections)?.configure(options);
+    });
+    effect(() => {
+      this.connectionType();
+      const connections = untracked(this.connections);
+      if (connections?.active?.kind === 'create') {
+        connections.cancel();
+      }
     });
   }
 

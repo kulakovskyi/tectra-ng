@@ -1,0 +1,1 @@
+`txDiagramNodePorts` replaces the port dots of a node type with your own controls; `txDiagramPort="portId"` on a button makes its centre the port anchor, starts and ends connections on press or Enter / Space, and names it for screen readers. `active` in the template context is on while the Connect tool is on or the node is selected.

@@ -1,12 +1,13 @@
-import { type DiagramAidOptions, DiagramEditor, type DiagramGuide, DiagramSceneCache, DiagramSession, createDiagramStore } from '@tectra-ng/diagram/model';
+import { type DiagramAidOptions, DiagramConnections, DiagramEditor, type DiagramGuide, type DiagramNodeInput, DiagramSceneCache, DiagramSession, createDiagramStore } from '@tectra-ng/diagram/model';
 import { TxDiagramInput } from './diagram-input';
 
-function setup() {
+function setup(extra: DiagramNodeInput[] = []) {
   const created = createDiagramStore({
     nodes: [
       { id: 'a', type: 'rectangle', bounds: { x: 0, y: 0, width: 100, height: 100 } },
       { id: 'b', type: 'rectangle', bounds: { x: 300, y: 0, width: 100, height: 100 } },
       { id: 'c', type: 'rectangle', bounds: { x: 0, y: 300, width: 100, height: 100 } },
+      ...extra,
     ],
     connectors: [{ id: 'ab', type: 'straight', source: { kind: 'node', nodeId: 'a' }, target: { kind: 'node', nodeId: 'b' } }],
   });
@@ -16,6 +17,7 @@ function setup() {
   const cache = new DiagramSceneCache(created.value, 'page');
   const session = new DiagramSession(cache);
   const editor = new DiagramEditor(created.value, () => cache.scene);
+  const connections = new DiagramConnections(cache, editor);
   session.resize(800, 600);
   const element = document.createElement('div');
   Object.defineProperty(element, 'clientHeight', { value: 600 });
@@ -34,8 +36,11 @@ function setup() {
     setGuides: (list) => guides.push(list),
     setDraft: (rect) => drafts.push(rect),
     editText: (id) => texts.push(id),
+    connections: () => connections,
+    connectionType: () => 'orthogonal',
+    portRadius: () => 22,
   });
-  return { session, input, element, marquees, guides, drafts, texts, editor, cache, store: created.value, setAids: (next: DiagramAidOptions) => (aids = next) };
+  return { session, input, element, marquees, guides, drafts, texts, editor, cache, connections, store: created.value, setAids: (next: DiagramAidOptions) => (aids = next) };
 }
 
 type Fake = Partial<PointerEvent> & { preventDefault?: () => void };
@@ -222,7 +227,19 @@ describe('TxDiagramInput', () => {
     input.pointerUp(pointer(50, 50));
     expect(session.state.selectedIds).toEqual([]);
     input.pointerMove(pointer(50, 50, { target: button }));
-    const idle = new TxDiagramInput({ session: () => null, editor: () => null, aids: () => ({}), element, setMarquee: () => undefined, setGuides: () => undefined, setDraft: () => undefined, editText: () => undefined });
+    const idle = new TxDiagramInput({
+      session: () => null,
+      editor: () => null,
+      aids: () => ({}),
+      element,
+      setMarquee: () => undefined,
+      setGuides: () => undefined,
+      setDraft: () => undefined,
+      editText: () => undefined,
+      connections: () => null,
+      connectionType: () => 'polyline',
+      portRadius: () => 22,
+    });
     idle.pointerDown(pointer(1, 1));
     idle.pointerMove(pointer(1, 1));
     idle.pointerUp(pointer(1, 1));
@@ -362,5 +379,160 @@ describe('TxDiagramInput', () => {
     const size = store.historySize;
     input.keydown(key('z', { ctrlKey: true }));
     expect(store.historySize).toBe(size);
+  });
+
+  describe('connections', () => {
+    const ported = (): DiagramNodeInput[] => [
+      { id: 'p', type: 'rectangle', bounds: { x: 500, y: 300, width: 100, height: 100 }, ports: [{ id: 'p-out', position: { x: 1, y: 0.5 }, mode: 'dynamic' }] },
+      { id: 'q', type: 'rectangle', bounds: { x: 700, y: 300, width: 80, height: 100 }, ports: [{ id: 'q-in', position: { x: 0, y: 0.5 }, mode: 'dynamic' }] },
+    ];
+    const key = (name: string, extra: Partial<KeyboardEvent> = {}) => new KeyboardEvent('keydown', { key: name, cancelable: true, ...extra });
+    const down = (x: number, y: number, extra: Partial<PointerEvent> = {}) =>
+      ({ pointerId: 1, button: 0, clientX: x, clientY: y, pointerType: 'mouse', shiftKey: false, metaKey: false, ctrlKey: false, altKey: false, target: null, preventDefault: () => undefined, stopPropagation: () => undefined, ...extra }) as PointerEvent;
+
+    it('drags a new connector out of a visible port', () => {
+      const { session, input, store } = setup(ported());
+      input.pointerMove(down(550, 350));
+      expect(session.state.hoveredId).toBe('p');
+      input.pointerDown(down(598, 350));
+      input.pointerMove(down(650, 350));
+      input.pointerMove(down(702, 350));
+      input.pointerUp(down(702, 350));
+      const created = store.getSnapshot().connectors.find((connector) => connector.id === 'p-q');
+      expect(created).toMatchObject({ type: 'orthogonal', source: { kind: 'node', nodeId: 'p', portId: 'p-out' }, target: { kind: 'node', nodeId: 'q', portId: 'q-in' } });
+      expect(session.state.selectedIds).toEqual(['p-q']);
+    });
+
+    it('ignores ports of nodes that are not hovered or selected', () => {
+      const { input, store, session } = setup(ported());
+      session.hover(null);
+      input.pointerDown(down(598, 350));
+      input.pointerUp(down(598, 350));
+      expect(store.getSnapshot().connectors).toHaveLength(1);
+      expect(session.state.selectedIds).toEqual(['p']);
+    });
+
+    it('connects with the Connect tool by click and click, and cancels', () => {
+      const { session, input, store, connections, editor } = setup(ported());
+      expect(input.keydown(key('c')) ?? true).toBe(true);
+      expect(session.state.tool).toBe('connect');
+      input.pointerDown(down(2000, 2000));
+      input.pointerUp(down(2000, 2000));
+      expect(connections.active).toBeNull();
+      input.pointerDown(down(50, 50));
+      input.pointerUp(down(50, 50));
+      expect(connections.active?.kind).toBe('create');
+      input.pointerMove(down(350, 50));
+      expect(connections.getSnapshot().preview?.valid).toBe(true);
+      input.pointerDown(down(350, 50));
+      expect(store.getRecord('connectors', 'a-b')).toBeDefined();
+      input.pointerDown(down(50, 50));
+      input.pointerUp(down(50, 50));
+      const escape = key('Escape');
+      input.keydown(escape);
+      expect(connections.getSnapshot().status).toBe('cancelled');
+      input.keydown(key('Escape'));
+      expect(session.state.tool).toBe('select');
+      editor.configure({ readOnly: true });
+      input.keydown(key('c'));
+      expect(session.state.tool).toBe('select');
+      input.keydown(key('c', { metaKey: true }));
+      session.setTool('connect');
+      input.pointerDown(down(50, 50));
+      expect(connections.active).toBeNull();
+    });
+
+    it('drags with the Connect tool and drops on nothing', () => {
+      const { session, input, connections } = setup();
+      session.setTool('connect');
+      input.pointerDown(down(50, 50));
+      input.pointerMove(down(200, 200));
+      input.pointerUp(down(200, 200));
+      expect(connections.getSnapshot().status).toBe('rejected');
+      connections.configure({ allowSelfLoops: false });
+      session.setTool('connect');
+      input.pointerDown(down(50, 50));
+      input.pointerMove(down(60, 60));
+      input.cancel();
+      expect(connections.getSnapshot().status).toBe('cancelled');
+    });
+
+    it('connects from the keyboard', () => {
+      const { session, input, store, connections } = setup();
+      session.focus('a');
+      input.keydown(key('c'));
+      input.keydown(key('Enter'));
+      expect(connections.active?.kind).toBe('create');
+      input.keydown(key('ArrowRight'));
+      expect(session.state.focusedId).toBe('b');
+      expect(connections.getSnapshot().preview?.valid).toBe(true);
+      input.keydown(key('Enter'));
+      expect(store.getRecord('connectors', 'a-b')).toBeDefined();
+      session.setTool('select');
+      session.focus('c');
+      connections.begin({ kind: 'reconnect', id: 'ab', end: 'target' });
+      input.keydown(key('Enter'));
+      expect(store.getRecord('connectors', 'ab')?.target).toEqual({ kind: 'node', nodeId: 'c' });
+    });
+
+    it('starts and ends at port controls', () => {
+      const { input, store, connections } = setup(ported());
+      input.portDown(down(598, 350, { button: 2 }), 'p', 'p-out');
+      input.portDown(down(598, 350), 'p', 'p-out');
+      input.pointerUp(down(598, 350));
+      expect(connections.active?.kind).toBe('create');
+      input.portDown(down(702, 350), 'q', 'q-in');
+      expect(store.getRecord('connectors', 'p-q')).toBeDefined();
+      input.portKey(key('Enter'), 'q', 'q-in');
+      expect(connections.active).toMatchObject({ kind: 'create', source: { nodeId: 'q', portId: 'q-in' } });
+      input.portKey(key('Enter'), 'p', 'p-out');
+      expect(connections.getSnapshot().status).toBe('committed');
+      connections.configure({ allowSelfLoops: true });
+      connections.begin({ kind: 'reconnect', id: 'ab', end: 'source' });
+      input.portDown(down(598, 350), 'p', 'p-out');
+      expect(store.getRecord('connectors', 'ab')?.source).toEqual({ kind: 'node', nodeId: 'p', portId: 'p-out' });
+    });
+
+    it('edits a selected connector with its handles', () => {
+      const { input, store, connections, setAids } = setup(ported());
+      connections.execute({ kind: 'create', connector: { ...connections.create({ kind: 'node', nodeId: 'a' }, { kind: 'node', nodeId: 'c' }, 'polyline', 'ac'), waypoints: [{ x: 150, y: 200 }] } });
+      const handle = (id: string) => connections.handles('ac').find((item) => item.id === id) as NonNullable<ReturnType<DiagramConnections['handles']>[number]>;
+      input.connectorHandleDown(down(150, 200, { button: 1 }), 'ac', handle('waypoint:0'));
+      input.connectorHandleDown(down(150, 200), 'ac', handle('waypoint:0'));
+      input.pointerMove(down(180, 220));
+      input.pointerUp(down(180, 220));
+      expect(store.getRecord('connectors', 'ac')?.waypoints).toEqual([{ x: 180, y: 220 }]);
+      input.connectorHandleDown(down(100, 100), 'ac', handle('insert:0'));
+      input.pointerUp(down(100, 100));
+      expect(store.getRecord('connectors', 'ac')?.waypoints).toHaveLength(1);
+      input.connectorHandleKey(key('ArrowRight', { shiftKey: true }), 'ac', handle('waypoint:0'));
+      expect(store.getRecord('connectors', 'ac')?.waypoints).toEqual([{ x: 190, y: 220 }]);
+      input.connectorHandleKey(key('Enter'), 'ac', handle('insert:0'));
+      expect(store.getRecord('connectors', 'ac')?.waypoints).toHaveLength(2);
+      input.connectorHandleKey(key('Delete'), 'ac', handle('waypoint:0'));
+      expect(store.getRecord('connectors', 'ac')?.waypoints).toHaveLength(1);
+      input.connectorHandleKey(key('Enter'), 'ac', handle('target'));
+      expect(connections.active).toEqual({ kind: 'reconnect', id: 'ac', end: 'target' });
+      input.connectorHandleKey(key('Escape'), 'ac', handle('target'));
+      expect(connections.active).toBeNull();
+      input.connectorHandleKey(key('ArrowLeft'), 'ac', handle('target'));
+      input.connectorHandleKey(key('Enter'), 'ac', handle('waypoint:0'));
+      input.connectorHandleKey(key('x'), 'ac', handle('waypoint:0'));
+      input.connectorHandleDown(down(50, 100), 'ac', handle('source'));
+      input.pointerMove(down(350, 50));
+      input.pointerUp(down(350, 50));
+      expect(store.getRecord('connectors', 'ac')?.source).toEqual({ kind: 'node', nodeId: 'b' });
+      connections.execute({ kind: 'path', id: 'ac', type: 'orthogonal', waypoints: [] });
+      const segment = connections.handles('ac').find((item) => item.kind === 'segment');
+      if (segment) {
+        setAids({ snap: true });
+        input.connectorHandleKey(key('ArrowUp'), 'ac', segment);
+        input.connectorHandleKey(key('ArrowDown'), 'ac', { ...segment, axis: 'x' });
+        input.connectorHandleDown(down(segment.point.x, segment.point.y), 'ac', segment);
+        input.pointerMove(down(segment.point.x + 30, segment.point.y + 30));
+        input.pointerUp(down(segment.point.x + 30, segment.point.y + 30));
+      }
+      expect(store.getRecord('connectors', 'ac')?.type).toBe('orthogonal');
+    });
   });
 });

@@ -24,7 +24,7 @@ export interface TxDiagramNodeContext {
 /** Texts a diagram renders for assistive technology; `text` on `tx-diagram` overrides them per diagram. */
 export type TxDiagramText = Pick<
   TxTranslations,
-    | 'diagramLabel'
+  | 'diagramLabel'
   | 'diagramInstructions'
   | 'diagramStatus'
   | 'diagramSelected'
@@ -38,4 +38,22 @@ export type TxDiagramText = Pick<
   | 'diagramResizeSw'
   | 'diagramRotate'
   | 'diagramEditText'
+  | 'diagramConnectPort'
+  | 'diagramHandleSource'
+  | 'diagramHandleTarget'
+  | 'diagramHandleBend'
+  | 'diagramHandleInsert'
+  | 'diagramHandleSegment'
+  | 'diagramHandleControl1'
+  | 'diagramHandleControl2'
 >;
+
+/** Context of a template of custom port controls. */
+export interface TxDiagramNodePortsContext {
+  /** The saved node. */
+  readonly $implicit: DiagramNode;
+  /** The node as drawn; `ports` lists the ports with their resolved positions. */
+  readonly geometry: DiagramSceneNode;
+  /** Whether connections can start or end here now (the Connect tool is on or the node is selected). */
+  readonly active: boolean;
+}

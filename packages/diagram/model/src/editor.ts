@@ -42,6 +42,8 @@ export interface DiagramEditConstraints {
   readonly content?: boolean;
   /** `false` blocks new connections from or to the node. */
   readonly connect?: boolean;
+  /** `false` blocks adding, changing and removing ports of the node. */
+  readonly ports?: boolean;
   /** Smallest width, 1 by default. */
   readonly minWidth?: number;
   /** Smallest height, 1 by default. */
@@ -185,7 +187,7 @@ export class DiagramEditor {
   }
 
   /** Why a record cannot be edited in a way, or `null` when it can. */
-  blocked(id: string, permission: Permission | 'labels' | 'content' | 'connect'): DiagramDiagnostic | null {
+  blocked(id: string, permission: Permission | 'labels' | 'content' | 'connect' | 'ports'): DiagramDiagnostic | null {
     if (this.options.readOnly) {
       return diagnostic('invalid-command', '', 'The diagram is read-only.');
     }

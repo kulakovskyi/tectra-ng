@@ -17,3 +17,4 @@ export * from './src/connector-graphics';
 export * from './src/session';
 export * from './src/editor';
 export * from './src/aids';
+export * from './src/connections';

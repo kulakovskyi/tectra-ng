@@ -61,6 +61,7 @@ export const diagramTokens = {
     selectedColor: tokenRef('primary-base'),
     surface: tokenRef('surface-card'),
     muted: lightDark(tokenRef('surface-200'), tokenRef('surface-700')),
+    invalidColor: tokenRef('danger-base'),
   },
   label: {
     color: tokenRef('text-primary'),
@@ -83,6 +84,8 @@ export const diagramTokens = {
     size: '8px',
     fill: tokenRef('surface-card'),
     radius: '2px',
+    insertSize: '10px',
+    segmentLength: '16px',
   },
   guide: {
     color: tokenRef('primary-base'),

@@ -518,6 +518,12 @@ export function updateDiagramScene(
   return finish(build, connectorsOf(build, previous, keep));
 }
 
+/** Resolves a connector record that may not be saved (a preview) against a scene. */
+export function routeDiagramConnector(scene: DiagramScene, connector: DiagramConnector): DiagramSceneConnector {
+  const layerIndex = Math.max(0, scene.layerIds.indexOf(connector.layerId));
+  return routeConnector(connector, scene.nodes, layerIndex, false, scene.connectors.get(connector.id)?.order ?? scene.connectors.size);
+}
+
 /** The world box of the given nodes and connectors, or of everything visible — what fitting the view frames. */
 export function diagramSceneExtent(scene: DiagramScene, ids?: readonly string[]): DiagramBounds | null {
   if (!ids) {

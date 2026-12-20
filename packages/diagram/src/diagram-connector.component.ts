@@ -51,9 +51,11 @@ import { DIAGRAM_THEME } from './diagram.theme';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'tx-diagram-connector',
-    role: 'group',
-    '[attr.aria-label]': 'ariaLabel()',
-    '[attr.data-connector-id]': 'entry().id',
+    '[attr.role]': 'preview() ? null : "group"',
+    '[attr.aria-hidden]': 'preview() || null',
+    '[attr.aria-label]': 'preview() ? null : ariaLabel()',
+    '[attr.data-connector-id]': 'preview() ? null : entry().id',
+    '[attr.data-replaced]': 'replaced() || null',
     '[attr.data-connector-type]': 'entry().connector.type',
     '[attr.data-selected]': 'selected()',
     '[attr.data-hovered]': 'hovered() || null',
@@ -70,6 +72,8 @@ export class TxDiagramConnectorView {
   readonly focused = input(false);
   readonly zIndex = input(0);
   readonly ariaLabel = input('');
+  readonly preview = input(false);
+  readonly replaced = input(false);
 
   readonly d = computed(() => diagramPathData(this.entry().path));
   readonly dash = computed(() => this.entry().connector.strokeDash?.join(' ') ?? null);

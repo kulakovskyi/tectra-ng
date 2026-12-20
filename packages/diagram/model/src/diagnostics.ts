@@ -11,6 +11,7 @@ export type DiagramDiagnosticCode =
   | 'invalid-reference'
   | 'ownership-cycle'
   | 'invalid-command'
+  | 'connection-rule'
   | 'stale-revision'
   | 'busy'
   | 'disposed'
