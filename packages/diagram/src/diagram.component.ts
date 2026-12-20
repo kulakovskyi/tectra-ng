@@ -8,12 +8,19 @@ import {
   inject,
   input,
   linkedSignal,
+  model as modelSignal,
   output,
   untracked,
 } from '@angular/core';
 import {
   type DiagramCommit,
+  type DiagramDrawingSpec,
+  type DiagramEditResult,
+  type DiagramPoint,
+  type DiagramAidOptions,
   type DiagramContentAvailability,
+  DiagramEditor,
+  type DiagramEditingOptions,
   type DiagramModel,
   type DiagramModelInput,
   type DiagramNavigationOptions,
@@ -25,6 +32,7 @@ import {
   inspectDiagramRecovery,
 } from '@tectra-ng/diagram/model';
 import { TxDiagramNodeComponent } from './diagram-node-component.directive';
+import { drawingBoundsAt } from './diagram-drawing';
 import { TxDiagramNodeTemplate } from './diagram-node-template.directive';
 import type { TxDiagramText } from './diagram.types';
 import { injectTokens } from '@tectra-ng/core/config';
@@ -56,6 +64,8 @@ export class TxDiagram {
   readonly pageId = input<string | undefined>(undefined);
   readonly navigationOptions = input<DiagramNavigationOptions>({});
   readonly contentAvailability = input<DiagramContentAvailability | null>(null);
+  readonly editingOptions = input<DiagramEditingOptions>({});
+  readonly aidOptions = modelSignal<DiagramAidOptions>({ snap: true });
   readonly text = input<Partial<TxDiagramText>>({});
   readonly commit = output<DiagramCommit>();
 
@@ -112,6 +122,17 @@ export class TxDiagram {
   readonly session = computed<DiagramSession | null>(() => {
     const cache = this.sceneCache();
     return cache ? new DiagramSession(cache, untracked(this.navigationOptions)) : null;
+  });
+
+  /** Policy-aware editing of the shown page. */
+  readonly editor = computed<DiagramEditor | null>(() => {
+    const cache = this.sceneCache();
+    if (!cache) {
+      return null;
+    }
+    const editor = new DiagramEditor(cache.store, () => cache.scene);
+    editor.configure(untracked(this.editingOptions));
+    return editor;
   });
 
   /** The scene of the shown page. */
@@ -182,5 +203,25 @@ export class TxDiagram {
       const options = this.navigationOptions();
       untracked(this.session)?.configureNavigation(options);
     });
+    effect(() => {
+      const options = this.editingOptions();
+      untracked(this.editor)?.configure(options);
+    });
+  }
+
+  insert(spec: DiagramDrawingSpec, at?: DiagramPoint): DiagramEditResult | null {
+    const session = this.session();
+    const editor = this.editor();
+    if (!session || !editor) {
+      return null;
+    }
+    const size = session.state.size;
+    const centre = at ?? session.screenToWorld({ x: size.width / 2, y: size.height / 2 });
+    const result = editor.draw(spec, drawingBoundsAt(spec.type, centre));
+    if (result.createdIds.length) {
+      session.select(result.createdIds);
+      session.focus(result.createdIds[0]);
+    }
+    return result;
   }
 }

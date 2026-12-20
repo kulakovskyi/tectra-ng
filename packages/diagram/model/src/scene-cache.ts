@@ -80,6 +80,7 @@ export class DiagramSceneCache {
   private readonly listeners = new Set<(scene: DiagramScene) => void>();
   private readonly measurements = new Map<string, { width: number; height: number }>();
   private readonly portMeasurements = new Map<string, DiagramPoint>();
+  private readonly previews = new Map<string, { bounds: DiagramBounds; rotation: number }>();
   private readonly stop: () => void;
   private closed = false;
 
@@ -178,6 +179,21 @@ export class DiagramSceneCache {
     this.refresh(new Set([nodeId]));
   }
 
+  /** Shows nodes at transient bounds and rotations during a gesture; nothing is written to the store. */
+  setPreviews(previews: ReadonlyMap<string, { bounds: DiagramBounds; rotation: number }>): void {
+    const changed = new Set([...this.previews.keys(), ...previews.keys()]);
+    this.previews.clear();
+    previews.forEach((value, id) => this.previews.set(id, value));
+    if (changed.size > 0) {
+      this.refresh(changed);
+    }
+  }
+
+  /** Drops every preview (the gesture ended or was cancelled). */
+  clearPreviews(): void {
+    this.setPreviews(new Map());
+  }
+
   /** Called with every new scene. Returns a function that unsubscribes. */
   subscribe(listener: (scene: DiagramScene) => void): () => void {
     this.listeners.add(listener);
@@ -194,7 +210,7 @@ export class DiagramSceneCache {
   }
 
   private options(): DiagramSceneOptions {
-    return { measurements: this.measurements, portMeasurements: this.portMeasurements };
+    return { measurements: this.measurements, portMeasurements: this.portMeasurements, previews: this.previews };
   }
 
   private hitsNode(id: string, point: DiagramPoint, tolerance: number): boolean {

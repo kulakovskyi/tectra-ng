@@ -122,4 +122,71 @@ test.describe('diagram canvas', () => {
     const far = await root.locator('[data-node-id="far"]').boundingBox();
     expect(far && far.x > box.x && far.x + far.width < box.x + box.width).toBe(true);
   });
+
+  test('moves, resizes, draws, edits text and undoes', async ({ page }) => {
+    const root = example(page, 'editing');
+    const canvas = root.locator('tx-diagram-viewport');
+    await canvas.scrollIntoViewIfNeeded();
+    const plan = root.locator('[data-node-id="plan"]');
+    const start = await plan.boundingBox();
+    if (!start) {
+      throw new Error('plan');
+    }
+    await page.mouse.move(start.x + 40, start.y + 30);
+    await page.mouse.down();
+    await page.mouse.move(start.x + 80, start.y + 90, { steps: 6 });
+    await page.mouse.up();
+    const moved = await plan.boundingBox();
+    expect(Math.abs((moved?.y ?? 0) - start.y)).toBeGreaterThan(30);
+    await expect(root.locator('.tx-diagram-handle')).toHaveCount(5);
+    const handle = root.locator('.tx-diagram-handle[data-handle="se"]');
+    const corner = await handle.boundingBox();
+    const before = await plan.boundingBox();
+    if (!corner || !before) {
+      throw new Error('handle');
+    }
+    await page.mouse.move(corner.x + corner.width / 2, corner.y + corner.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(corner.x + 60, corner.y + 30, { steps: 6 });
+    await page.mouse.up();
+    const resized = await plan.boundingBox();
+    expect((resized?.width ?? 0) - before.width).toBeGreaterThan(30);
+    await root.getByRole('button', { name: 'Undo', exact: true }).click();
+    await expect.poll(async () => Math.round((await plan.boundingBox())?.width ?? 0)).toBe(Math.round(before.width));
+    await root.getByText('Rectangle', { exact: true }).click();
+    const area = await canvas.boundingBox();
+    if (!area) {
+      throw new Error('canvas');
+    }
+    const count = await root.locator('tx-diagram-node').count();
+    await page.mouse.move(area.x + area.width - 220, area.y + area.height - 120);
+    await page.mouse.down();
+    await page.mouse.move(area.x + area.width - 80, area.y + area.height - 40, { steps: 5 });
+    await page.mouse.up();
+    await expect(root.locator('tx-diagram-node')).toHaveCount(count + 1);
+    const editor = root.locator('.tx-diagram-text-editor');
+    await expect(editor).toBeFocused();
+    await page.keyboard.type('Ship it');
+    await page.keyboard.press('Enter');
+    await expect(root.locator('tx-diagram-node').last()).toContainText('Ship it');
+    await page.keyboard.press('Escape');
+    await root.locator('[data-node-id="check"]').dblclick();
+    await expect(editor).toHaveValue('Worth it?');
+    await page.keyboard.press('Escape');
+    await expect(editor).toHaveCount(0);
+  });
+
+  test('read-only shows no handles', async ({ page }) => {
+    const root = example(page, 'permissions');
+    const canvas = root.locator('tx-diagram-viewport');
+    await canvas.scrollIntoViewIfNeeded();
+    const fixed = await root.locator('[data-node-id="fixed"]').boundingBox();
+    if (!fixed) {
+      throw new Error('fixed');
+    }
+    await page.mouse.click(fixed.x + 20, fixed.y + 20);
+    await expect(root.locator('.tx-diagram-handle')).toHaveCount(4);
+    await root.getByText('Read only', { exact: true }).click();
+    await expect(root.locator('.tx-diagram-handle')).toHaveCount(0);
+  });
 });

@@ -1,4 +1,5 @@
 import type { DiagramBounds, DiagramPoint } from './model.types';
+import type { DiagramDrawingSpec } from './editor';
 import type { DiagramCommit } from './store';
 import type { DiagramSceneCache } from './scene-cache';
 import { type DiagramSceneNode, diagramSceneExtent } from './scene';
@@ -45,6 +46,8 @@ export interface DiagramSessionState {
   readonly hoveredId: string | null;
   /** Pointer tool. */
   readonly tool: DiagramTool;
+  /** Active drawing tool: dragging on the canvas creates this node; `null` when none. */
+  readonly drawing: DiagramDrawingSpec | null;
 }
 
 /** Where `navigate` moves the keyboard focus. */
@@ -67,6 +70,7 @@ export class DiagramSession {
     focusedId: null,
     hoveredId: null,
     tool: 'select',
+    drawing: null,
   };
   private navigation: Required<Pick<DiagramNavigationOptions, 'minZoom' | 'maxZoom'>> & DiagramNavigationOptions = DEFAULT_NAVIGATION;
   private readonly listeners = new Set<(state: DiagramSessionState) => void>();
@@ -269,10 +273,17 @@ export class DiagramSession {
     }
   }
 
-  /** Switches the pointer tool. */
+  /** Switches the pointer tool; it ends a drawing tool. */
   setTool(tool: DiagramTool): void {
-    if (tool !== this.current.tool) {
-      this.update({ tool });
+    if (tool !== this.current.tool || this.current.drawing) {
+      this.update({ tool, drawing: null });
+    }
+  }
+
+  /** Starts a drawing tool that stays active for repeated creation, or ends it with `null`. */
+  setDrawingTool(spec: DiagramDrawingSpec | null): void {
+    if (spec !== this.current.drawing) {
+      this.update({ drawing: spec, tool: 'select' });
     }
   }
 

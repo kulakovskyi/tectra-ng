@@ -15,3 +15,5 @@ export * from './src/scene';
 export * from './src/scene-cache';
 export * from './src/connector-graphics';
 export * from './src/session';
+export * from './src/editor';
+export * from './src/aids';

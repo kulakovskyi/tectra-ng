@@ -118,6 +118,8 @@ export interface DiagramSceneOptions {
   readonly measurements?: ReadonlyMap<string, { readonly width: number; readonly height: number }>;
   /** Measured node-local port positions by port id. */
   readonly portMeasurements?: ReadonlyMap<string, DiagramPoint>;
+  /** Transient bounds and rotation of nodes during a gesture, by node id. */
+  readonly previews?: ReadonlyMap<string, { readonly bounds: DiagramBounds; readonly rotation: number }>;
 }
 
 const BEZIER_HANDLE_MAX = 160;
@@ -141,7 +143,8 @@ function prepare(model: DiagramModel, pageId: string, options: DiagramSceneOptio
     if (node.pageId !== pageId) {
       continue;
     }
-    records.set(node.id, node);
+    const preview = options.previews?.get(node.id);
+    records.set(node.id, preview ? { ...node, bounds: preview.bounds, rotation: preview.rotation } : node);
     if (node.parentId) {
       children.set(node.parentId, [...(children.get(node.parentId) ?? []), node.id]);
     }

@@ -30,7 +30,9 @@ Its own package — `tectra-ng` does not include it yet.
 | pageId | Page to show; the first page by default |
 | navigationOptions | Camera limits: `minZoom` (0.1), `maxZoom` (4), `fitMaxZoom`, `scrollBounds` |
 | contentAvailability | Node types, symbols and extensions the application renders; other nodes show a placeholder and keep their data |
-| text | Overrides of the texts read by screen readers: `diagramLabel`, `diagramInstructions`, `diagramStatus`, `diagramSelected`, `diagramConnection`, `diagramFreePoint`, `diagramPort`, `diagramUnavailable` |
+| editingOptions | Edit policy: `readOnly` (selection and navigation stay), `constraints` per record (`locked` with everything inside, `move`, `resize`, `rotate`, `delete`, `duplicate`, `labels`, `minWidth` … `maxHeight`, `aspectRatio`, `containment: 'inside'`); locked layers block their content |
+| aidOptions | Two-way snapping options: `snap` (on), `grid` (on), `gridSize` (20), `geometry` and `ports` targets, `tolerance` (6 screen px), `maxCandidates` (128, at most 512) |
+| text | Overrides of the texts read by screen readers: `diagramLabel`, `diagramInstructions`, `diagramStatus`, `diagramSelected`, `diagramConnection`, `diagramFreePoint`, `diagramPort`, `diagramUnavailable`, `diagramResizeNw` … `diagramResizeSw`, `diagramRotate`, `diagramEditText` |
 
 ## Outputs — tx-diagram
 | Name | Description |
@@ -45,7 +47,9 @@ Its own package — `tectra-ng` does not include it yet.
 | activePageId() | The page shown |
 | scene() | The resolved page: node boxes and transforms, ports, connector paths, visibility |
 | session() | The interaction session: `panBy`, `zoomAt`, `zoomBy`, `fit(ids?, padding)`, `reveal(id)`, `frame(id)`, `select(ids, mode)`, `selectAll()`, `focus(id)`, `navigate(direction)`, `setTool(tool)`, `screenToWorld`, `worldToScreen` |
-| interaction() | Camera, size, selection, focus, hover and tool as a signal |
+| interaction() | Camera, size, selection, focus, hover, tool and drawing tool as a signal |
+| editor() | Policy-aware edits of the shown page: `edit(command, ids)`, `plan`, `availability(command, ids)`, `draw(spec, bounds)`, `editLabel(id, text)`; every call is one undo step |
+| insert(spec, at?) | Creates a node of `spec.type` at the centre of the visible area (or at a world point), selects and focuses it |
 
 ## Inputs — tx-diagram-viewport
 | Name | Description |
@@ -97,8 +101,15 @@ Its own package — `tectra-ng` does not include it yet.
 | Page Up / Page Down | Scrolls the canvas up / down |
 | Escape | Cancels the gesture in progress, or leaves the focus |
 | Space + drag | Pans while Space is held (with nothing focused) |
+| Alt + arrow keys | Moves the selection by 1 unit (Shift: 10) |
+| Delete / Backspace | Deletes the selection |
+| Ctrl / ⌘ + D | Duplicates the selection |
+| Ctrl / ⌘ + Z, Ctrl / ⌘ + Shift + Z, Ctrl + Y | Undo / redo |
+| Alt + R | Turns the selection by 15° (Shift: back) |
+| F2 / Enter on a focused item | Edits its text in place (Enter saves, Shift + Enter adds a line, Escape cancels) |
+| Enter / Space on a handle | Resizes by 10% from that corner, or turns by 15° |
 
-Pointer: click selects, Shift / Ctrl / ⌘ + click toggles, dragging on empty canvas draws a selection rectangle (touch pans instead), the middle button or the Pan tool pans, the wheel pans and Ctrl / ⌘ + wheel or a pinch zooms at the pointer.
+Pointer: click selects, Shift / Ctrl / ⌘ + click toggles, dragging on empty canvas draws a selection rectangle (touch pans instead), the middle button or the Pan tool pans, the wheel pans and Ctrl / ⌘ + wheel or a pinch zooms at the pointer. Dragging a selected item moves the selection (snapping to the grid and to other items, with guides), a corner handle resizes it (Shift keeps the ratio), the round handle turns it (Shift steps by 15°), a double-click edits its text; with a drawing tool, dragging draws a node and a click places one of the default size.
 
 ## Constants
 | Name | Description |

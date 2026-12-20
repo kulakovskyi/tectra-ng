@@ -1,4 +1,4 @@
-import { DiagramSceneCache, DiagramSession, createDiagramStore } from '@tectra-ng/diagram/model';
+import { type DiagramAidOptions, DiagramEditor, type DiagramGuide, DiagramSceneCache, DiagramSession, createDiagramStore } from '@tectra-ng/diagram/model';
 import { TxDiagramInput } from './diagram-input';
 
 function setup() {
@@ -13,19 +13,34 @@ function setup() {
   if (!created.ok) {
     throw new Error('fixture');
   }
-  const session = new DiagramSession(new DiagramSceneCache(created.value, 'page'));
+  const cache = new DiagramSceneCache(created.value, 'page');
+  const session = new DiagramSession(cache);
+  const editor = new DiagramEditor(created.value, () => cache.scene);
   session.resize(800, 600);
   const element = document.createElement('div');
   Object.defineProperty(element, 'clientHeight', { value: 600 });
   element.getBoundingClientRect = () => ({ left: 0, top: 0, right: 800, bottom: 600, width: 800, height: 600, x: 0, y: 0, toJSON: () => ({}) });
   const marquees: unknown[] = [];
-  const input = new TxDiagramInput({ session: () => session, element, setMarquee: (rect) => marquees.push(rect) });
-  return { session, input, element, marquees, store: created.value };
+  const guides: (readonly DiagramGuide[])[] = [];
+  const drafts: unknown[] = [];
+  const texts: string[] = [];
+  let aids: DiagramAidOptions = { snap: false };
+  const input = new TxDiagramInput({
+    session: () => session,
+    editor: () => editor,
+    aids: () => aids,
+    element,
+    setMarquee: (rect) => marquees.push(rect),
+    setGuides: (list) => guides.push(list),
+    setDraft: (rect) => drafts.push(rect),
+    editText: (id) => texts.push(id),
+  });
+  return { session, input, element, marquees, guides, drafts, texts, editor, cache, store: created.value, setAids: (next: DiagramAidOptions) => (aids = next) };
 }
 
 type Fake = Partial<PointerEvent> & { preventDefault?: () => void };
 const pointer = (x: number, y: number, extra: Fake = {}) =>
-  ({ clientX: x, clientY: y, pointerId: 1, button: 0, pointerType: 'mouse', shiftKey: false, metaKey: false, ctrlKey: false, target: null, preventDefault: () => undefined, ...extra }) as PointerEvent;
+  ({ clientX: x, clientY: y, pointerId: 1, button: 0, pointerType: 'mouse', shiftKey: false, metaKey: false, ctrlKey: false, target: null, preventDefault: () => undefined, stopPropagation: () => undefined, ...extra }) as PointerEvent;
 const key = (name: string, extra: Partial<KeyboardEvent> = {}) => {
   const event = { key: name, shiftKey: false, metaKey: false, ctrlKey: false, altKey: false, target: null, defaultPrevented: false, ...extra } as KeyboardEvent & { defaultPrevented: boolean };
   (event as { preventDefault: () => void }).preventDefault = () => ((event as { defaultPrevented: boolean }).defaultPrevented = true);
@@ -157,7 +172,7 @@ describe('TxDiagramInput', () => {
     };
     expect(press('Enter')).toBe(true);
     expect(session.state.focusedId).toBe('a');
-    expect(press('Enter')).toBe(false);
+    expect(press('Enter')).toBe(true);
     press('ArrowRight');
     expect(session.state.focusedId).toBe('b');
     press(' ');
@@ -168,7 +183,7 @@ describe('TxDiagramInput', () => {
     press('ArrowDown');
     expect(session.state.focusedId).toBe('c');
     press('ArrowUp');
-    expect(press('ArrowUp', { altKey: true })).toBe(false);
+    expect(press('ArrowUp', { altKey: true })).toBe(true);
     press('a', { metaKey: true });
     expect(session.state.selectedIds).toEqual(['a', 'b', 'c', 'ab']);
     expect(press('a')).toBe(false);
@@ -207,11 +222,145 @@ describe('TxDiagramInput', () => {
     input.pointerUp(pointer(50, 50));
     expect(session.state.selectedIds).toEqual([]);
     input.pointerMove(pointer(50, 50, { target: button }));
-    const idle = new TxDiagramInput({ session: () => null, element, setMarquee: () => undefined });
+    const idle = new TxDiagramInput({ session: () => null, editor: () => null, aids: () => ({}), element, setMarquee: () => undefined, setGuides: () => undefined, setDraft: () => undefined, editText: () => undefined });
     idle.pointerDown(pointer(1, 1));
     idle.pointerMove(pointer(1, 1));
     idle.pointerUp(pointer(1, 1));
     idle.wheel({ deltaY: 1 } as WheelEvent);
     idle.keydown(key('Enter'));
+  });
+
+  it('moves the selection by dragging with snapping, previews and one commit', () => {
+    const { session, input, store, guides, cache, setAids } = setup();
+    setAids({ snap: true });
+    input.pointerDown(pointer(50, 50));
+    input.pointerMove(pointer(52, 50));
+    input.pointerMove(pointer(153, 50));
+    expect(cache.scene.nodes.get('a')?.worldBounds.x).toBe(100);
+    expect(store.getRecord('nodes', 'a')?.bounds.x).toBe(0);
+    expect(guides.at(-1)?.length).toBeGreaterThanOrEqual(0);
+    input.pointerUp(pointer(153, 50));
+    expect(store.getRecord('nodes', 'a')?.bounds.x).toBe(100);
+    expect(store.historySize).toBe(1);
+    expect(session.state.selectedIds).toEqual(['a']);
+    input.pointerDown(pointer(350, 50, { shiftKey: true }));
+    input.pointerMove(pointer(360, 60));
+    expect(session.state.selectedIds).toEqual(['a', 'b']);
+    input.cancel();
+    expect(cache.scene.nodes.get('b')?.worldBounds.x).toBe(300);
+    input.pointerDown(pointer(250, 50));
+    input.pointerMove(pointer(290, 50));
+    input.pointerUp(pointer(290, 50));
+    expect(store.historySize).toBe(1);
+    expect(session.state.selectedIds).toEqual(['ab']);
+  });
+
+  it('resizes and rotates with handles and their keys', () => {
+    const { session, input, store, cache } = setup();
+    session.select(['a']);
+    input.handleDown(pointer(100, 100), 'se');
+    input.pointerMove(pointer(200, 150));
+    expect(cache.scene.nodes.get('a')?.localBounds.width).toBe(200);
+    input.pointerUp(pointer(200, 150));
+    expect(store.getRecord('nodes', 'a')?.bounds).toEqual({ x: 0, y: 0, width: 200, height: 150 });
+    input.handleDown(pointer(0, 0), 'nw');
+    input.pointerMove(pointer(-50, 0, { shiftKey: true }));
+    input.pointerUp(pointer(-50, 0));
+    expect(store.getRecord('nodes', 'a')?.bounds.width).toBeCloseTo(250);
+    for (const corner of ['ne', 'sw'] as const) {
+      input.handleDown(pointer(0, 0), corner);
+      input.pointerMove(pointer(10, 10));
+      input.pointerUp(pointer(10, 10));
+    }
+    const before = store.historySize;
+    input.handleDown(pointer(260, 160), 'rotate');
+    input.pointerMove(pointer(120, 300, { shiftKey: true }));
+    input.pointerUp(pointer(120, 300));
+    expect(store.historySize).toBe(before + 1);
+    expect((store.getRecord('nodes', 'a')?.rotation ?? 0) % 15).toBe(0);
+    const key = (name: string) => ({ key: name, preventDefault: () => undefined, stopPropagation: () => undefined }) as unknown as KeyboardEvent;
+    input.handleKey(key('Enter'), 'se');
+    input.handleKey(key(' '), 'rotate');
+    input.handleKey(key('x'), 'rotate');
+    expect(store.historySize).toBe(before + 3);
+    session.select(['a', 'b']);
+    input.handleDown(pointer(0, 0), 'se');
+    input.pointerMove(pointer(5, 5));
+    input.pointerUp(pointer(5, 5));
+    input.handleDown(pointer(0, 0, { button: 2 }), 'rotate');
+    session.select([]);
+    input.handleDown(pointer(0, 0), 'rotate');
+    input.pointerMove(pointer(5, 5));
+  });
+
+  it('draws with a drawing tool and opens the text editor', () => {
+    const { session, input, store, drafts, texts } = setup();
+    session.setDrawingTool({ type: 'note' });
+    input.pointerDown(pointer(500, 400));
+    input.pointerMove(pointer(501, 401));
+    input.pointerMove(pointer(600, 480));
+    expect(drafts.at(-1)).toEqual({ x: 500, y: 400, width: 100, height: 80 });
+    input.pointerUp(pointer(600, 480));
+    const id = session.state.selectedIds[0];
+    expect(store.getRecord('nodes', id)?.bounds).toEqual({ x: 500, y: 400, width: 100, height: 80 });
+    expect(texts).toEqual([id]);
+    input.pointerDown(pointer(700, 100));
+    input.pointerUp(pointer(700, 100));
+    expect(store.getRecord('nodes', session.state.selectedIds[0])?.bounds).toEqual({ x: 610, y: 10, width: 180, height: 180 });
+    session.setDrawingTool({ type: 'card' });
+    input.pointerDown(pointer(100, 500));
+    input.pointerUp(pointer(100, 500));
+    expect(texts).toHaveLength(2);
+    input.keydown(key('Escape'));
+    expect(session.state.drawing).toBeNull();
+  });
+
+  it('edits text on double click and from the keyboard', () => {
+    const { session, input, texts, editor } = setup();
+    input.doubleClick(pointer(50, 50) as unknown as MouseEvent);
+    expect(texts).toEqual(['a']);
+    input.doubleClick(pointer(600, 500) as unknown as MouseEvent);
+    session.focus('b');
+    input.keydown(key('F2'));
+    expect(texts).toEqual(['a', 'b']);
+    session.focus(null);
+    input.keydown(key('F2'));
+    editor.configure({ readOnly: true });
+    session.focus('b');
+    input.keydown(key('Enter'));
+    input.doubleClick(pointer(50, 50) as unknown as MouseEvent);
+    expect(texts).toEqual(['a', 'b']);
+  });
+
+  it('runs editing keys: move, delete, duplicate, undo, redo, rotate', () => {
+    const { session, input, store, editor } = setup();
+    session.select(['a']);
+    input.keydown(key('ArrowRight', { altKey: true }));
+    input.keydown(key('ArrowDown', { altKey: true, shiftKey: true }));
+    expect(store.getRecord('nodes', 'a')?.bounds).toMatchObject({ x: 1, y: 10 });
+    input.keydown(key('d', { metaKey: true }));
+    expect(session.state.selectedIds).toEqual(['a-copy']);
+    expect(input.keydown(key('d')) ?? undefined).toBeUndefined();
+    input.keydown(key('Delete'));
+    expect(store.getRecord('nodes', 'a-copy')).toBeUndefined();
+    input.keydown(key('z', { ctrlKey: true }));
+    expect(store.getRecord('nodes', 'a-copy')).toBeDefined();
+    input.keydown(key('z', { ctrlKey: true, shiftKey: true }));
+    expect(store.getRecord('nodes', 'a-copy')).toBeUndefined();
+    input.keydown(key('z', { ctrlKey: true }));
+    input.keydown(key('y', { ctrlKey: true }));
+    input.keydown(key('Z'));
+    input.keydown(key('y'));
+    session.select(['b']);
+    input.keydown(key('r', { altKey: true }));
+    expect(store.getRecord('nodes', 'b')?.rotation).toBe(15);
+    input.keydown(key('r'));
+    session.select([]);
+    input.keydown(key('Backspace'));
+    input.keydown(key('d', { ctrlKey: true }));
+    editor.configure({ readOnly: true });
+    const size = store.historySize;
+    input.keydown(key('z', { ctrlKey: true }));
+    expect(store.historySize).toBe(size);
   });
 });

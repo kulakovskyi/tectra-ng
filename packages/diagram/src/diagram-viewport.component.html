@@ -9,6 +9,23 @@
   </svg>
 }
 <div class="tx-diagram-world" [class]="passThrough().world?.class" [style]="passThrough().world?.style" [style.transform]="worldTransform()">
+  @if (guides().length > 0 || draft()) {
+    <svg class="tx-diagram-aids" aria-hidden="true">
+      @for (guide of guides(); track $index) {
+        <line
+          class="tx-diagram-guide"
+          [attr.data-kind]="guide.kind"
+          [attr.x1]="guide.axis === 'x' ? guide.position : guide.from"
+          [attr.x2]="guide.axis === 'x' ? guide.position : guide.to"
+          [attr.y1]="guide.axis === 'x' ? guide.from : guide.position"
+          [attr.y2]="guide.axis === 'x' ? guide.to : guide.position"
+        />
+      }
+      @if (draft(); as rect) {
+        <rect class="tx-diagram-draft" [attr.x]="rect.x" [attr.y]="rect.y" [attr.width]="rect.width" [attr.height]="rect.height" />
+      }
+    </svg>
+  }
   @for (item of connectors(); track item.entry.id) {
     <tx-diagram-connector
       [class]="passThrough().connector?.class"
@@ -40,8 +57,63 @@
     />
   }
 </div>
+@if (frame(); as frame) {
+  <div class="tx-diagram-frame">
+    @if (frame.outline) {
+      <svg class="tx-diagram-frame-outline" aria-hidden="true"><polygon [attr.points]="frame.outline" /></svg>
+    }
+    @for (handle of frame.handles; track handle.id) {
+      <button
+        type="button"
+        class="tx-diagram-handle"
+        [attr.data-handle]="handle.id"
+        [attr.aria-label]="handle.label"
+        [style.left.px]="handle.point.x"
+        [style.top.px]="handle.point.y"
+        (pointerdown)="input.handleDown($event, handle.id)"
+        (keydown)="input.handleKey($event, handle.id)"
+      ></button>
+    }
+  </div>
+}
+@if (editing(); as edit) {
+  <textarea
+    #field
+    class="tx-diagram-text-editor"
+    rows="1"
+    [attr.aria-label]="texts().diagramEditText"
+    [attr.data-multiline]="edit.multiline || null"
+    [style.left.px]="edit.box.x"
+    [style.top.px]="edit.box.y"
+    [style.width.px]="edit.box.width"
+    [style.height.px]="edit.box.height"
+    [value]="edit.text"
+    (keydown)="editorKeydown($event, field.value)"
+    (blur)="closeEditor(true, field.value)"
+    (pointerdown)="$event.stopPropagation()"
+  ></textarea>
+}
 @if (marquee(); as rect) {
   <div class="tx-diagram-marquee" aria-hidden="true" [style.left.px]="rect.x" [style.top.px]="rect.y" [style.width.px]="rect.width" [style.height.px]="rect.height"></div>
 }
 <ng-content />
+@if (rulers(); as ruler) {
+  <svg class="tx-diagram-ruler" data-axis="x" aria-hidden="true">
+    @for (tick of ruler.x; track tick.at) {
+      <line [attr.x1]="tick.at" [attr.x2]="tick.at" [attr.y1]="tick.major ? 0 : '60%'" y2="100%" />
+      @if (tick.label) {
+        <text [attr.x]="tick.at + 3" y="10">{{ tick.label }}</text>
+      }
+    }
+  </svg>
+  <svg class="tx-diagram-ruler" data-axis="y" aria-hidden="true">
+    @for (tick of ruler.y; track tick.at) {
+      <line [attr.y1]="tick.at" [attr.y2]="tick.at" [attr.x1]="tick.major ? 0 : '60%'" x2="100%" />
+      @if (tick.label) {
+        <text [attr.transform]="'translate(10 ' + (tick.at + 3) + ') rotate(-90)'" text-anchor="end">{{ tick.label }}</text>
+      }
+    }
+  </svg>
+  <div class="tx-diagram-ruler-corner" aria-hidden="true"></div>
+}
 <div class="tx-diagram-status" aria-live="polite" [class]="passThrough().status?.class" [style]="passThrough().status?.style">{{ status() }}</div>

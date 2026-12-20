@@ -1,0 +1,1 @@
+`editingOptions` sets the policy: `readOnly` keeps selection and navigation but blocks edits; `constraints` per record lock it (with everything inside), or block single edits and limit the size. Locked layers block their content too.

@@ -1,0 +1,1 @@
+Drag to move (with snapping and guides), pull a corner to resize (Shift keeps the ratio), turn with the round handle (Shift steps by 15°), double-click or F2 to edit text. A drawing tool creates a node by dragging or by a click; Alt + arrows nudge, Delete removes, Ctrl / ⌘ + D duplicates, Ctrl / ⌘ + Z undoes. Each gesture is one undo step.

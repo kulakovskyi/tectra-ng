@@ -24,5 +24,18 @@ export interface TxDiagramNodeContext {
 /** Texts a diagram renders for assistive technology; `text` on `tx-diagram` overrides them per diagram. */
 export type TxDiagramText = Pick<
   TxTranslations,
-  'diagramLabel' | 'diagramInstructions' | 'diagramStatus' | 'diagramSelected' | 'diagramConnection' | 'diagramFreePoint' | 'diagramPort' | 'diagramUnavailable'
+    | 'diagramLabel'
+  | 'diagramInstructions'
+  | 'diagramStatus'
+  | 'diagramSelected'
+  | 'diagramConnection'
+  | 'diagramFreePoint'
+  | 'diagramPort'
+  | 'diagramUnavailable'
+  | 'diagramResizeNw'
+  | 'diagramResizeNe'
+  | 'diagramResizeSe'
+  | 'diagramResizeSw'
+  | 'diagramRotate'
+  | 'diagramEditText'
 >;

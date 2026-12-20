@@ -78,6 +78,23 @@ export const diagramTokens = {
     width: '2px',
     offset: '3px',
   },
+  handle: {
+    hit: '24px',
+    size: '8px',
+    fill: tokenRef('surface-card'),
+    radius: '2px',
+  },
+  guide: {
+    color: tokenRef('primary-base'),
+  },
+  ruler: {
+    size: '20px',
+    background: tokenRef('surface-card'),
+    border: tokenRef('surface-border'),
+    tick: tokenRef('text-muted'),
+    color: tokenRef('text-muted'),
+    fontSize: '10px',
+  },
   marquee: {
     fill: fade(tokenRef('primary-base'), '90%'),
     stroke: tokenRef('primary-base'),

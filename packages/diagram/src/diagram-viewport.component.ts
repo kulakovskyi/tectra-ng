@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  Injector,
   ViewEncapsulation,
   afterNextRender,
   booleanAttribute,
@@ -14,10 +15,21 @@ import {
 import { injectPassThrough, injectTokens, injectUnstyled, type TxPassThrough, type TxPassThroughOptions } from '@tectra-ng/core/config';
 import { formatMessage, injectTranslations } from '@tectra-ng/core/i18n';
 import { optionalBoolean } from '@tectra-ng/core/utils';
-import type { DiagramNode, DiagramScene, DiagramSceneConnector, DiagramSceneNode } from '@tectra-ng/diagram/model';
+import {
+  type DiagramBounds,
+  type DiagramGuide,
+  type DiagramNode,
+  type DiagramPoint,
+  type DiagramScene,
+  type DiagramSceneConnector,
+  type DiagramSceneNode,
+  diagramLabelPlacement,
+  transformDiagramPoint,
+  unionDiagramBounds,
+} from '@tectra-ng/diagram/model';
 import { type TectraDeepPartial, type TectraDiagramTokens, toStyleObject } from '@tectra-ng/themes';
 import { TxDiagramConnectorView } from './diagram-connector.component';
-import { TxDiagramInput } from './diagram-input';
+import { TxDiagramInput, type TxDiagramHandle } from './diagram-input';
 import { TxDiagramNodeView } from './diagram-node.component';
 import { TxDiagram } from './diagram.component';
 import { DIAGRAM_THEME } from './diagram.theme';
@@ -67,6 +79,7 @@ interface Painted<T> {
     '(lostpointercapture)': 'input.pointerUp($event)',
     '(pointerleave)': 'input.leave()',
     '(keydown)': 'input.keydown($event)',
+    '(dblclick)': 'input.doubleClick($event)',
     '(keyup)': 'input.keyup($event)',
   },
 })
@@ -99,6 +112,15 @@ export class TxDiagramViewport {
   });
   readonly gridSize = computed(() => GRID_SIZE * this.viewport().zoom);
   readonly gridId = `tx-diagram-grid-${Math.random().toString(36).slice(2, 10)}`;
+  readonly rulers = computed(() => {
+    if (!this.root.aidOptions().rulers) {
+      return null;
+    }
+    const { x, y, zoom } = this.viewport();
+    const size = this.state()?.size ?? { width: 0, height: 0 };
+    const step = rulerStep(zoom);
+    return { x: rulerTicks(x, zoom, size.width, step), y: rulerTicks(y, zoom, size.height, step) };
+  });
 
   readonly selected = computed(() => new Set(this.state()?.selectedIds ?? []));
 
@@ -144,10 +166,80 @@ export class TxDiagramViewport {
 
   readonly marquee = signal<{ x: number; y: number; width: number; height: number } | null>(null);
 
+  readonly guides = signal<readonly DiagramGuide[]>([]);
+  readonly draft = signal<DiagramBounds | null>(null);
+  readonly editing = signal<{ id: string; labelId: string | null; text: string; box: DiagramBounds; multiline: boolean } | null>(null);
+  private readonly injector = inject(Injector);
+
   readonly input = new TxDiagramInput({
     session: () => this.root.session(),
+    editor: () => this.root.editor(),
+    aids: () => this.root.aidOptions(),
     element: this.host.nativeElement,
     setMarquee: (rect) => this.marquee.set(rect),
+    setGuides: (guides) => this.guides.set(guides),
+    setDraft: (rect) => this.draft.set(rect),
+    editText: (id) => this.openEditor(id),
+  });
+
+  /** Frame and handles of the selection in canvas pixels. */
+  readonly frame = computed(() => {
+    const scene = this.scene();
+    const state = this.state();
+    const editor = this.root.editor();
+    this.root.editingOptions();
+    if (!scene || !state || !editor || editor.editing.readOnly || this.editing() || state.drawing) {
+      return null;
+    }
+    const roots = editor.roots(state.selectedIds).filter((id) => scene.nodes.get(id)?.hidden === null);
+    if (roots.length === 0) {
+      return null;
+    }
+    const toScreen = (point: DiagramPoint) => {
+      const { x, y, zoom } = state.viewport;
+      return { x: point.x * zoom + x, y: point.y * zoom + y };
+    };
+    let corners: DiagramPoint[];
+    if (roots.length === 1) {
+      const node = scene.nodes.get(roots[0]) as DiagramSceneNode;
+      const box = node.localBounds;
+      corners = [
+        { x: box.x, y: box.y },
+        { x: box.x + box.width, y: box.y },
+        { x: box.x + box.width, y: box.y + box.height },
+        { x: box.x, y: box.y + box.height },
+      ].map((point) => toScreen(transformDiagramPoint(node.transform, point)));
+    } else {
+      const box = unionDiagramBounds(roots.map((id) => (scene.nodes.get(id) as DiagramSceneNode).worldBounds)) as DiagramBounds;
+      corners = [
+        { x: box.x, y: box.y },
+        { x: box.x + box.width, y: box.y },
+        { x: box.x + box.width, y: box.y + box.height },
+        { x: box.x, y: box.y + box.height },
+      ].map(toScreen);
+    }
+    const centre = { x: corners.reduce((sum, point) => sum + point.x, 0) / 4, y: corners.reduce((sum, point) => sum + point.y, 0) / 4 };
+    const se = corners[2];
+    const out = Math.hypot(se.x - centre.x, se.y - centre.y) || 1;
+    const rotate = { x: se.x + ((se.x - centre.x) / out) * 20, y: se.y + ((se.y - centre.y) / out) * 20 };
+    const single = roots.length === 1;
+    const id = roots[0];
+    const canResize = single && editor.blocked(id, 'resize') === null;
+    const canRotate = roots.every((root) => editor.blocked(root, 'rotate') === null);
+    const handles: { id: TxDiagramHandle; point: DiagramPoint; label: string }[] = [];
+    if (canResize) {
+      const t = this.texts();
+      handles.push(
+        { id: 'nw', point: corners[0], label: t.diagramResizeNw },
+        { id: 'ne', point: corners[1], label: t.diagramResizeNe },
+        { id: 'se', point: corners[2], label: t.diagramResizeSe },
+        { id: 'sw', point: corners[3], label: t.diagramResizeSw },
+      );
+    }
+    if (canRotate) {
+      handles.push({ id: 'rotate', point: rotate, label: this.texts().diagramRotate });
+    }
+    return { outline: single ? null : corners.map((point) => `${point.x},${point.y}`).join(' '), handles };
   });
 
   readonly status = computed(() => {
@@ -185,6 +277,60 @@ export class TxDiagramViewport {
         destroyRef.onDestroy(() => observer.disconnect());
       }
     });
+  }
+
+  closeEditor(commit: boolean, value?: string): void {
+    const editing = this.editing();
+    this.editing.set(null);
+    if (editing && commit && value !== undefined && value !== editing.text) {
+      this.root.editor()?.editLabel(editing.id, editing.labelId, value);
+    }
+    this.host.nativeElement.focus();
+  }
+
+  editorKeydown(event: KeyboardEvent, value: string): void {
+    event.stopPropagation();
+    if (event.isComposing) {
+      return;
+    }
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      this.closeEditor(false);
+    } else if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      this.closeEditor(true, value);
+    }
+  }
+
+  private openEditor(id: string): void {
+    const scene = this.scene();
+    const state = this.state();
+    if (!scene || !state) {
+      return;
+    }
+    const { x, y, zoom } = state.viewport;
+    const node = scene.nodes.get(id);
+    if (node) {
+      const label = node.node.labels[0];
+      const box = node.worldBounds;
+      this.editing.set({ id, labelId: label?.id ?? null, text: label?.text ?? '', multiline: true, box: { x: box.x * zoom + x, y: box.y * zoom + y, width: box.width * zoom, height: box.height * zoom } });
+    } else {
+      const connector = scene.connectors.get(id);
+      if (!connector) {
+        return;
+      }
+      const label = connector.connector.labels[0];
+      const point = label ? diagramLabelPlacement(connector.path, label).point : diagramLabelPlacement(connector.path, { id: '', text: '', position: { x: 0, y: 0 } }).point;
+      this.editing.set({ id, labelId: label?.id ?? null, text: label?.text ?? '', multiline: false, box: { x: point.x * zoom + x - 80, y: point.y * zoom + y - 16, width: 160, height: 32 } });
+    }
+    afterNextRender(
+      () => {
+        const field = this.host.nativeElement.querySelector<HTMLTextAreaElement>('.tx-diagram-text-editor');
+        field?.focus();
+        field?.select();
+      },
+      { injector: this.injector },
+    );
   }
 
   nodeName(node: DiagramSceneNode): string {
@@ -241,4 +387,29 @@ export class TxDiagramViewport {
     }
     return source.find((id) => target.has(id)) ?? null;
   }
+}
+
+const RULER_STEPS = [1, 2, 5];
+
+function rulerStep(zoom: number): number {
+  for (let power = 0; ; power += 1) {
+    for (const base of RULER_STEPS) {
+      const step = base * 10 ** power;
+      if (step * zoom >= 64) {
+        return step;
+      }
+    }
+  }
+}
+
+function rulerTicks(offset: number, zoom: number, length: number, step: number): { readonly at: number; readonly label: string; readonly major: boolean }[] {
+  const minor = step / 5;
+  const first = Math.ceil(-offset / zoom / minor) * minor;
+  const ticks = [];
+  for (let world = first; world * zoom + offset <= length; world += minor) {
+    const value = Math.round(world / minor) * minor;
+    const major = Math.abs(Math.round(value / step) * step - value) < minor / 2;
+    ticks.push({ at: Math.round(value * zoom + offset) + 0.5, label: major ? String(Math.round(value)) : '', major });
+  }
+  return ticks;
 }

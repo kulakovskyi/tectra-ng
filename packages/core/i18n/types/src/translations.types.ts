@@ -954,6 +954,18 @@ export interface TxTranslations {
   diagramPort: string;
   /** Text of a diagram node whose type or symbol cannot be rendered. */
   diagramUnavailable: string;
+  /** Accessible name of the top-left resize handle. */
+  diagramResizeNw: string;
+  /** Accessible name of the top-right resize handle. */
+  diagramResizeNe: string;
+  /** Accessible name of the bottom-right resize handle. */
+  diagramResizeSe: string;
+  /** Accessible name of the bottom-left resize handle. */
+  diagramResizeSw: string;
+  /** Accessible name of the rotation handle. */
+  diagramRotate: string;
+  /** Accessible name of the inline text editor of a diagram item. */
+  diagramEditText: string;
   /** Label of the success class of the HTTP status tag (2xx). */
   httpStatusOk: string;
   /** Label of the redirect class of the HTTP status tag (3xx). */

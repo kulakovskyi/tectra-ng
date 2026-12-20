@@ -26,6 +26,35 @@
     box-shadow: var(--tx-diagram-focus-ring);
   }
 
+  .tx-diagram-ruler,
+  .tx-diagram-ruler-corner {
+    background: var(--tx-diagram-ruler-background);
+  }
+
+  .tx-diagram-ruler[data-axis='x'] {
+    border-bottom: 1px solid var(--tx-diagram-ruler-border);
+  }
+
+  .tx-diagram-ruler[data-axis='y'] {
+    border-right: 1px solid var(--tx-diagram-ruler-border);
+  }
+
+  .tx-diagram-ruler-corner {
+    border-right: 1px solid var(--tx-diagram-ruler-border);
+    border-bottom: 1px solid var(--tx-diagram-ruler-border);
+  }
+
+  .tx-diagram-ruler line {
+    stroke: var(--tx-diagram-ruler-tick);
+    stroke-width: 1;
+  }
+
+  .tx-diagram-ruler text {
+    fill: var(--tx-diagram-ruler-color);
+    font-size: var(--tx-diagram-ruler-font-size);
+    font-variant-numeric: tabular-nums;
+  }
+
   .tx-diagram-grid path {
     fill: none;
     stroke: var(--tx-diagram-grid-color);
@@ -192,6 +221,81 @@
     --tx-diagram-connector-color: var(--tx-diagram-connector-selected-color);
   }
 
+  .tx-diagram-guide {
+    stroke: var(--tx-diagram-guide-color);
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+
+    &[data-kind='port'] {
+      stroke-dasharray: 3 3;
+    }
+  }
+
+  .tx-diagram-draft {
+    fill: var(--tx-diagram-marquee-fill);
+    stroke: var(--tx-diagram-marquee-stroke);
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .tx-diagram-frame-outline polygon {
+    fill: none;
+    stroke: var(--tx-diagram-selection-color);
+    stroke-width: 1px;
+    stroke-dasharray: 4 3;
+  }
+
+  .tx-diagram-handle {
+    width: var(--tx-diagram-handle-hit);
+    height: var(--tx-diagram-handle-hit);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: nwse-resize;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: calc((var(--tx-diagram-handle-hit) - var(--tx-diagram-handle-size)) / 2);
+      background: var(--tx-diagram-handle-fill);
+      border: 1px solid var(--tx-diagram-selection-color);
+      border-radius: var(--tx-diagram-handle-radius);
+    }
+
+    &[data-handle='ne'],
+    &[data-handle='sw'] {
+      cursor: nesw-resize;
+    }
+
+    &[data-handle='rotate'] {
+      cursor: grab;
+
+      &::after {
+        border-radius: 50%;
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--tx-focus-ring-color);
+      outline-offset: 1px;
+      border-radius: var(--tx-diagram-handle-radius);
+    }
+  }
+
+  .tx-diagram-text-editor {
+    padding: var(--tx-diagram-node-padding);
+    border: var(--tx-diagram-selection-width) solid var(--tx-diagram-selection-color);
+    border-radius: var(--tx-diagram-node-radius);
+    background: var(--tx-diagram-node-fill);
+    color: var(--tx-diagram-node-color);
+    font: inherit;
+    font-size: var(--tx-diagram-label-node-font-size);
+    text-align: center;
+    resize: none;
+    outline: none;
+  }
+
   .tx-diagram-marquee {
     background: var(--tx-diagram-marquee-fill);
     border: 1px solid var(--tx-diagram-marquee-stroke);
@@ -313,6 +417,73 @@
 .tx-diagram-marquee {
   position: absolute;
   pointer-events: none;
+}
+
+.tx-diagram-aids {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 2147483000;
+}
+
+.tx-diagram-frame {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tx-diagram-frame-outline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.tx-diagram-handle {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.tx-diagram-text-editor {
+  position: absolute;
+  box-sizing: border-box;
+  z-index: 1;
+}
+
+.tx-diagram-ruler,
+.tx-diagram-ruler-corner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.tx-diagram-ruler {
+  box-sizing: border-box;
+  overflow: hidden;
+
+  &[data-axis='x'] {
+    width: 100%;
+    height: var(--tx-diagram-ruler-size);
+  }
+
+  &[data-axis='y'] {
+    width: var(--tx-diagram-ruler-size);
+    height: 100%;
+  }
+}
+
+.tx-diagram-ruler-corner {
+  box-sizing: border-box;
+  width: var(--tx-diagram-ruler-size);
+  height: var(--tx-diagram-ruler-size);
 }
 
 .tx-diagram-status {

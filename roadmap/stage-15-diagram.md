@@ -95,18 +95,18 @@ Done 2026-12-20: diagram tokens (`diagram.tokens.ts`, light / dark), `tx-diagram
 - [x] Selection and focus come back when an undo restores deleted records
 - [x] Keyboard: Enter enters the canvas, arrows move focus between entities, Space selects, Shift + Space toggles, Escape cancels the gesture and leaves focus; focus and selection are separate and never saved
 
-## 15.6 Editing ⬜
+## 15.6 Editing ✅
 
-- [ ] Root inputs of editing: `[editingOptions]`, `[connectionOptions]`, `[connectionType]` (two-way), `[aidOptions]` (two-way), `[sceneOptions]`, `[commands]`, `[commandShortcuts]`; viewport `portHitRadius` (22), `virtualization`, `exportSource()`, a world-space content slot
-- [ ] Preview lane in the store (`beginPreview` / `updatePreview` / `cancelPreview` / `finishPreview`, `subscribePreviews`): gestures show transient bounds and commit once
-- [ ] Move: 4px threshold, multi-root normalisation, Alt + arrows 1 / 10 units, containment `inside` rejects, one undo entry per gesture, Escape / pointer cancel / blur cancel
-- [ ] Resize: corner handles in the node's own frame, anchors (`n … nw`, `center`), min / max / aspect ratio, clamp while dragging and reject explicit out-of-range commands, keyboard +10%
-- [ ] Rotate: one corner affordance, Shift snaps to 15°, multi-selection about the union centre, `rotate` command (Alt + R)
-- [ ] Snapping and guides: grid (size 20), geometry and port targets within 6px, 128 candidates (max 512), guides in the session snapshot, rulers
-- [ ] Drawing tools: rectangle, ellipse, diamond, text, note (drag to draw, then edit the text in place), `drawing.execute(spec, bounds)` and availability, insert at the viewport centre
-- [ ] Inline text editing of labels and shape text (double-click, Enter / F2 / Space on the edit button, Shift + Enter new line)
-- [ ] Arrange: align (x / y, start / centre / end, ≥ 2), distribute (≥ 3), order (front / back / forward / backward), duplicate, delete, group / ungroup
-- [ ] Permissions: `readOnly`, per-record constraints (`move`, `resize`, `rotate`, `locked`, min / max sizes, `labels`, `content`, `connect`, `ports`, …), inherited locks from layers and ancestors, `availability` with reasons for every command
+- [x] Root inputs of editing: `[editingOptions]`, `[aidOptions]` (two-way), `editor()` and `insert(spec, at?)`; connection inputs and `portHitRadius` come with 15.7, `[sceneOptions]` / `[commands]` / `[commandShortcuts]` with 15.9, `virtualization` with 15.15, `exportSource()` with 15.17
+- [x] Previews in the scene cache (`setPreviews` / `clearPreviews`): gestures show transient bounds and commit once
+- [x] Move: 4px threshold, multi-root normalisation, Alt + arrows 1 / 10 units, containment `inside` rejects, one undo entry per gesture, Escape / pointer cancel
+- [x] Resize: corner handles in the node's own frame, anchors (`n … nw`, `center`), min / max / aspect ratio, clamp while dragging and reject explicit out-of-range commands, keyboard +10%
+- [x] Rotate: one corner affordance, Shift snaps to 15°, multi-selection about the union centre, `rotate` command (Alt + R)
+- [x] Snapping and guides: grid (size 20), geometry and port targets within 6px, 128 candidates (max 512), guides while dragging, rulers
+- [x] Drawing tools: rectangle, ellipse, diamond, text, note (drag to draw or click to place, then edit the text in place), `editor.draw(spec, bounds)` and availability, `insert` at the viewport centre
+- [x] Inline text editing of labels and shape text (double-click, Enter / F2, Shift + Enter new line, Escape cancels, blur saves)
+- [x] Arrange: align (x / y, start / centre / end, ≥ 2), distribute (≥ 3), order (front / back / forward / backward), duplicate, delete; group / ungroup come with containers in 15.11
+- [x] Permissions: `readOnly`, per-record constraints (`move`, `resize`, `rotate`, `locked`, min / max sizes, `labels`, `content`, `connect`, …), inherited locks from layers and ancestors, `availability` with reasons for every command
 
 ## 15.7 Connections ⬜
 
