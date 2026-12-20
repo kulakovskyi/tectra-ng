@@ -46,4 +46,80 @@ test.describe('diagram canvas', () => {
     await root.getByText('Above', { exact: true }).click();
     await expect.poll(async () => (await z('[data-connector-id="through"]')) > (await z('[data-node-id="cover"]'))).toBe(true);
   });
+
+  test('selects by click, modifier click, rectangle and keyboard', async ({ page }) => {
+    const root = example(page, 'selection');
+    const canvas = root.locator('tx-diagram-viewport');
+    await canvas.scrollIntoViewIfNeeded();
+    const center = async (id: string) => {
+      const box = await root.locator(`[data-node-id="${id}"]`).boundingBox();
+      if (!box) {
+        throw new Error(id);
+      }
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    };
+    const inbox = await center('inbox');
+    await page.mouse.click(inbox.x, inbox.y);
+    await expect(root.getByText('Selected: inbox · focus: inbox')).toBeVisible();
+    await expect(root.locator('[data-node-id="inbox"]')).toHaveAttribute('data-selected', 'true');
+    const fix = await center('fix');
+    await page.keyboard.down('Shift');
+    await page.mouse.click(fix.x, fix.y);
+    await page.keyboard.up('Shift');
+    await expect(root.getByText('Selected: inbox, fix · focus: fix')).toBeVisible();
+    const area = await canvas.boundingBox();
+    if (!area) {
+      throw new Error('canvas');
+    }
+    await page.mouse.move(area.x + 6, area.y + 6);
+    await page.mouse.down();
+    await page.mouse.move(inbox.x + 80, inbox.y + 80, { steps: 4 });
+    await expect(root.locator('.tx-diagram-marquee')).toBeVisible();
+    await page.mouse.up();
+    await expect(root.locator('.tx-diagram-marquee')).toHaveCount(0);
+    await expect(root.getByText(/Selected: inbox, to-triage/)).toBeVisible();
+    await canvas.focus();
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Space');
+    await expect(root.getByText('Selected: triage · focus: triage')).toBeVisible();
+    await expect(canvas.locator('.tx-diagram-status')).toHaveText('Triage. 1 item selected');
+    await page.keyboard.press('ControlOrMeta+a');
+    await expect(root.getByText('Selected: inbox, triage, fix, close, to-triage, to-fix, to-close · focus: triage')).toBeVisible();
+    const empty = { x: area.x + area.width - 10, y: area.y + area.height - 10 };
+    await page.mouse.click(empty.x, empty.y);
+    await expect(root.getByText(/Selected: nothing/)).toBeVisible();
+  });
+
+  test('zooms with the wheel and buttons and pans with the pan tool', async ({ page }) => {
+    const root = example(page, 'navigation');
+    const canvas = root.locator('tx-diagram-viewport');
+    await canvas.scrollIntoViewIfNeeded();
+    const box = await canvas.boundingBox();
+    if (!box) {
+      throw new Error('canvas');
+    }
+    const zoomTag = root.locator('tx-tag');
+    const before = await zoomTag.textContent();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.keyboard.down('Control');
+    await page.mouse.wheel(0, -200);
+    await page.keyboard.up('Control');
+    await expect.poll(() => zoomTag.textContent()).not.toBe(before);
+    await root.getByRole('button', { name: 'Fit', exact: true }).click();
+    await expect(zoomTag).toHaveText(before ?? '');
+    const home = root.locator('[data-node-id="home"]');
+    const start = await home.boundingBox();
+    await root.getByRole('button', { name: 'Pan tool', exact: true }).click();
+    await page.mouse.move(box.x + 40, box.y + 40);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 120, box.y + 70, { steps: 5 });
+    await page.mouse.up();
+    const moved = await home.boundingBox();
+    expect(Math.round((moved?.x ?? 0) - (start?.x ?? 0))).toBe(80);
+    await root.getByRole('button', { name: 'Show the far node', exact: true }).click();
+    const far = await root.locator('[data-node-id="far"]').boundingBox();
+    expect(far && far.x > box.x && far.x + far.width < box.x + box.width).toBe(true);
+  });
 });

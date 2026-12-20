@@ -1,6 +1,4 @@
 import { ChangeDetectionStrategy, Component, Directive, input } from '@angular/core';
-import { provideTxIconDefaults } from '@tectra-ng/icons';
-import { DIAGRAM_ICON_DEFAULTS } from './diagram.icons';
 import { injectTokens } from '@tectra-ng/core/config';
 import { DIAGRAM_THEME } from './diagram.theme';
 
@@ -53,7 +51,6 @@ export class TxDiagramNodeFooter {}
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'tx-diagram-node-card', '[attr.data-align]': 'align()' },
-  viewProviders: [provideTxIconDefaults(DIAGRAM_ICON_DEFAULTS)],
 })
 export class TxDiagramNodeContent {
   private readonly diagramTheme = injectTokens(DIAGRAM_THEME);

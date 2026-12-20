@@ -119,4 +119,65 @@ describe('DiagramSession', () => {
     store.transact({ id: 't2', origin: { kind: 'user' }, commands: [{ kind: 'update', collection: 'nodes', id: 'a', changes: { rotation: 3 } }] });
     expect(session.state.selectedIds).toEqual([]);
   });
+
+  it('navigates the focus in order, by direction and along connectors', () => {
+    const { session } = setup();
+    expect(session.navigate('left')).toBe('a');
+    expect(session.navigate('right')).toBe('b');
+    expect(session.navigate('right')).toBe('group');
+    expect(session.navigate('right')).toBe('group');
+    expect(session.navigate('left')).toBe('b');
+    expect(session.navigate('down')).toBe('b');
+    expect(session.navigate('up')).toBe('a');
+    session.focus(null);
+    expect(session.navigate('previous')).toBe('ab');
+    expect(session.navigate('next')).toBe('a');
+    expect(session.navigate('previous')).toBe('ab');
+    expect(session.navigate('source')).toBe('a');
+    session.focus('ab');
+    expect(session.navigate('target')).toBe('b');
+    expect(session.navigate('target')).toBe('b');
+    session.selectAll();
+    expect(session.state.selectedIds).toEqual(['a', 'b', 'group', 'ab']);
+  });
+
+  it('finds nothing to navigate on an empty page and from an unknown focus', () => {
+    const created = createDiagramStore({ nodes: [] });
+    if (!created.ok) {
+      throw new Error('fixture');
+    }
+    const empty = new DiagramSession(new DiagramSceneCache(created.value, 'page'));
+    expect(empty.navigate('next')).toBeNull();
+    const { session, store } = setup();
+    session.focus('a');
+    store.transact({ id: 'gone', origin: { kind: 'user' }, commands: [{ kind: 'remove', collection: 'connectors', id: 'ab' }] });
+    expect(session.navigate('left')).toBe('a');
+  });
+
+  it('brings back the selection and focus when an undo restores deleted records', () => {
+    const { session, store } = setup();
+    session.select(['a', 'b']);
+    session.focus('b');
+    store.transact({ id: 'del', origin: { kind: 'user' }, commands: [{ kind: 'remove', collection: 'connectors', id: 'ab' }, { kind: 'remove', collection: 'nodes', id: 'b' }] });
+    expect(session.state.selectedIds).toEqual(['a']);
+    store.transact({ id: 'other', origin: { kind: 'user' }, commands: [{ kind: 'update', collection: 'nodes', id: 'a', changes: { rotation: 5 } }] });
+    store.undo('u1');
+    expect(session.state.selectedIds).toEqual(['a']);
+    store.undo('u2');
+    expect(session.state.selectedIds).toEqual(['a', 'b']);
+    expect(session.state.focusedId).toBe('b');
+    store.redo('r1');
+    session.select(['a']);
+    store.transact({ id: 'del-a', origin: { kind: 'user' }, commands: [{ kind: 'remove', collection: 'nodes', id: 'a' }] });
+  });
+
+  it('forgets deletions after an import', () => {
+    const { session, store } = setup();
+    session.select(['b']);
+    store.transact({ id: 'del', origin: { kind: 'user' }, commands: [{ kind: 'remove', collection: 'connectors', id: 'ab' }, { kind: 'remove', collection: 'nodes', id: 'b' }] });
+    store.transact({ id: 'import', origin: { kind: 'import' }, commands: [{ kind: 'update', collection: 'nodes', id: 'a', changes: { rotation: 1 } }] });
+    store.undo('u-import');
+    store.undo('u-del');
+    expect(session.state.selectedIds).toEqual([]);
+  });
 });

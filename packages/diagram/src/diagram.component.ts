@@ -29,8 +29,6 @@ import { TxDiagramNodeTemplate } from './diagram-node-template.directive';
 import type { TxDiagramText } from './diagram.types';
 import { injectTokens } from '@tectra-ng/core/config';
 import { DIAGRAM_THEME } from './diagram.theme';
-import { provideTxIconDefaults } from '@tectra-ng/icons';
-import { DIAGRAM_ICON_DEFAULTS } from './diagram.icons';
 
 interface OwnedStore {
   readonly source: DiagramModelInput | DiagramModel | undefined;
@@ -47,7 +45,6 @@ interface OwnedStore {
   template: '<ng-content />',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'tx-diagram' },
-  viewProviders: [provideTxIconDefaults(DIAGRAM_ICON_DEFAULTS)],
 })
 export class TxDiagram {
   private readonly diagramTheme = injectTokens(DIAGRAM_THEME);

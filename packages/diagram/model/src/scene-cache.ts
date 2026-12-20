@@ -1,7 +1,7 @@
 import type { DiagramPatch } from './commands';
 import { containsDiagramPoint, inflateDiagramBounds, invertDiagramMatrix, transformDiagramPoint } from './geometry';
 import type { DiagramBounds, DiagramModel, DiagramPoint } from './model.types';
-import { distanceToDiagramPath } from './path';
+import { distanceToDiagramPath, flattenDiagramPath } from './path';
 import { type DiagramScene, type DiagramSceneConnector, type DiagramSceneOptions, createDiagramScene, updateDiagramScene } from './scene';
 import { containsDiagramShape } from './shapes';
 import { DiagramSpatialIndex } from './spatial-index';
@@ -33,6 +33,22 @@ function inPolygon(polygon: readonly DiagramPoint[], point: DiagramPoint): boole
     }
   }
   return inside;
+}
+
+function edges(bounds: DiagramBounds): [DiagramPoint, DiagramPoint][] {
+  const a = { x: bounds.x, y: bounds.y };
+  const b = { x: bounds.x + bounds.width, y: bounds.y };
+  const c = { x: bounds.x + bounds.width, y: bounds.y + bounds.height };
+  const d = { x: bounds.x, y: bounds.y + bounds.height };
+  return [[a, b], [b, c], [c, d], [d, a]];
+}
+
+function side(a: DiagramPoint, b: DiagramPoint, c: DiagramPoint): number {
+  return Math.sign((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x));
+}
+
+function segmentsCross(a: DiagramPoint, b: DiagramPoint, c: DiagramPoint, d: DiagramPoint): boolean {
+  return side(a, b, c) * side(a, b, d) <= 0 && side(c, d, a) * side(c, d, b) <= 0;
 }
 
 function structural(patches: readonly DiagramPatch[], model: DiagramModel, before: DiagramModel): boolean {
@@ -68,7 +84,8 @@ export class DiagramSceneCache {
   private closed = false;
 
   constructor(
-    private readonly store: DiagramStore,
+    /** The store the scene follows. */
+    readonly store: DiagramStore,
     /** Page the scene shows. */
     readonly pageId: string,
   ) {
@@ -98,6 +115,24 @@ export class DiagramSceneCache {
       .sort((left, right) => (left?.order ?? 0) - (right?.order ?? 0))
       .map((connector) => connector?.id as string);
     return { nodes, connectors };
+  }
+
+  /**
+   * Visible records a selection rectangle touches: nodes whose box overlaps it and connectors whose path crosses it,
+   * in paint order.
+   */
+  area(bounds: DiagramBounds): DiagramQueryResult {
+    const found = this.query(bounds);
+    const inside = (point: DiagramPoint) => containsDiagramPoint(bounds, point);
+    const crosses = (from: DiagramPoint, to: DiagramPoint) =>
+      inside(from) ||
+      inside(to) ||
+      edges(bounds).some(([a, b]) => segmentsCross(from, to, a, b));
+    const connectors = found.connectors.filter((id) => {
+      const points = flattenDiagramPath((this.current.connectors.get(id) as DiagramSceneConnector).path);
+      return points.some((point, index) => index > 0 && crosses(points[index - 1], point));
+    });
+    return { nodes: found.nodes, connectors };
   }
 
   /**

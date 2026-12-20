@@ -98,4 +98,14 @@ describe('DiagramSceneCache', () => {
     expect(cache.pick({ x: 57 + 50, y: 25 })).toEqual({ kind: 'node', id: 'n100' });
     cache.dispose();
   });
+
+  it('selects by area: node boxes and crossing connector paths', () => {
+    const cache = new DiagramSceneCache(store(), 'page');
+    expect(cache.area({ x: 180, y: 0, width: 40, height: 60 })).toEqual({ nodes: ['frame'], connectors: ['ab'] });
+    expect(cache.area({ x: 120, y: 20, width: 20, height: 20 })).toEqual({ nodes: ['frame'], connectors: ['ab'] });
+    expect(cache.area({ x: 120, y: 30, width: 20, height: 20 })).toEqual({ nodes: ['frame'], connectors: [] });
+    expect(cache.area({ x: 180, y: 0, width: 40, height: 20 })).toEqual({ nodes: ['frame'], connectors: [] });
+    expect(cache.area({ x: 40, y: 10, width: 10, height: 10 }).nodes).toEqual(['a', 'frame']);
+    cache.dispose();
+  });
 });

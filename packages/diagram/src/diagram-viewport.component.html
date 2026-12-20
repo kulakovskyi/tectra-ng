@@ -40,5 +40,8 @@
     />
   }
 </div>
+@if (marquee(); as rect) {
+  <div class="tx-diagram-marquee" aria-hidden="true" [style.left.px]="rect.x" [style.top.px]="rect.y" [style.width.px]="rect.width" [style.height.px]="rect.height"></div>
+}
 <ng-content />
 <div class="tx-diagram-status" aria-live="polite" [class]="passThrough().status?.class" [style]="passThrough().status?.style">{{ status() }}</div>

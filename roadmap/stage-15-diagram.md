@@ -83,21 +83,21 @@ Done 2026-12-20: diagram tokens (`diagram.tokens.ts`, light / dark), `tx-diagram
 - [x] Data attributes on every part (`data-node-id`, `data-node-type`, `data-shape`, `data-connector-id`, `data-port-id`, `data-label-id`, `data-selected`, `data-hovered`, `data-focused`, …) and a polite live status
 - [x] Server rendering: the docs page prerenders the canvas with the same markup; no layout shift after hydration (the camera moves by transform only)
 
-## 15.4 Navigation ⬜
+## 15.4 Navigation ✅
 
-- [ ] Root inputs of editing: `[editingOptions]`, `[connectionOptions]`, `[connectionType]` (two-way), `[aidOptions]` (two-way), `[sceneOptions]`, `[commands]`, `[commandShortcuts]`; viewport `portHitRadius` (22), `virtualization`, `exportSource()`, a world-space content slot
-- [ ] Pan (wheel / trackpad, Pan tool, middle button, touch drag on empty canvas), zoom (Ctrl / ⌘ + wheel at the pointer, pinch, `+` / `−` by ×1.2), range 0.1–4, `fitMaxZoom`, `scrollBounds`
-- [ ] Screen ↔ world through the full inverse of the rendered transform (no DPR): `screenToWorld`, `worldToScreen`
-- [ ] `panBy`, `zoomAt(zoom, anchor?)`, `fit(ids?, padding = 32)`, `reveal(id)`, `frame(id, { minZoom: 0.9, padding: 16 })`, Home / End / PageUp / PageDown; navigation works read-only and never writes history
+- [x] Pan (wheel / trackpad, Pan tool, middle button, touch drag on empty canvas), zoom (Ctrl / ⌘ + wheel at the pointer, pinch, `+` / `−` by ×1.2), range 0.1–4, `fitMaxZoom`, `scrollBounds`
+- [x] Screen ↔ world through the full inverse of the rendered transform (no DPR): `screenToWorld`, `worldToScreen`
+- [x] `panBy`, `zoomAt(zoom, anchor?)`, `fit(ids?, padding = 32)`, `reveal(id)`, `frame(id, { minZoom: 0.9, padding: 16 })`, Home / End / PageUp / PageDown; navigation works read-only and never writes history
 
-## 15.5 Selection and focus ⬜
+## 15.5 Selection and focus ✅
 
-- [ ] Click, Shift / ⌘ / Ctrl toggle, empty click clears, marquee (rectangle intersection of nodes and connectors, mouse only; touch pans), Ctrl / ⌘ + A; `select(ids, mode)`, `focus`, `navigate`
-- [ ] Selection and focus come back when an undo restores deleted records
-- [ ] Keyboard: Enter enters the canvas, arrows move focus between entities, Space selects, Shift + Space toggles, Escape cancels the gesture and leaves focus; focus and selection are separate and never saved
+- [x] Click, Shift / ⌘ / Ctrl toggle, empty click clears, marquee (rectangle intersection of nodes and connectors, mouse only; touch pans), Ctrl / ⌘ + A; `select(ids, mode)`, `focus`, `navigate`
+- [x] Selection and focus come back when an undo restores deleted records
+- [x] Keyboard: Enter enters the canvas, arrows move focus between entities, Space selects, Shift + Space toggles, Escape cancels the gesture and leaves focus; focus and selection are separate and never saved
 
 ## 15.6 Editing ⬜
 
+- [ ] Root inputs of editing: `[editingOptions]`, `[connectionOptions]`, `[connectionType]` (two-way), `[aidOptions]` (two-way), `[sceneOptions]`, `[commands]`, `[commandShortcuts]`; viewport `portHitRadius` (22), `virtualization`, `exportSource()`, a world-space content slot
 - [ ] Preview lane in the store (`beginPreview` / `updatePreview` / `cancelPreview` / `finishPreview`, `subscribePreviews`): gestures show transient bounds and commit once
 - [ ] Move: 4px threshold, multi-root normalisation, Alt + arrows 1 / 10 units, containment `inside` rejects, one undo entry per gesture, Escape / pointer cancel / blur cancel
 - [ ] Resize: corner handles in the node's own frame, anchors (`n … nw`, `center`), min / max / aspect ratio, clamp while dragging and reject explicit out-of-range commands, keyboard +10%

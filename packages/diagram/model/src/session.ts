@@ -1,6 +1,7 @@
 import type { DiagramBounds, DiagramPoint } from './model.types';
+import type { DiagramCommit } from './store';
 import type { DiagramSceneCache } from './scene-cache';
-import { diagramSceneExtent } from './scene';
+import { type DiagramSceneNode, diagramSceneExtent } from './scene';
 
 /** Camera of a canvas: CSS pixel translation and a unitless zoom. */
 export interface DiagramViewport {
@@ -46,6 +47,9 @@ export interface DiagramSessionState {
   readonly tool: DiagramTool;
 }
 
+/** Where `navigate` moves the keyboard focus. */
+export type DiagramNavigateDirection = 'next' | 'previous' | 'left' | 'right' | 'up' | 'down' | 'source' | 'target';
+
 /** Zoom factor of one zoom-in or zoom-out step. */
 export const DIAGRAM_ZOOM_STEP = 1.2;
 
@@ -67,6 +71,8 @@ export class DiagramSession {
   private navigation: Required<Pick<DiagramNavigationOptions, 'minZoom' | 'maxZoom'>> & DiagramNavigationOptions = DEFAULT_NAVIGATION;
   private readonly listeners = new Set<(state: DiagramSessionState) => void>();
   private readonly stop: () => void;
+  private readonly stopCommits: () => void;
+  private removals: { readonly ids: ReadonlySet<string>; readonly selected: readonly string[]; readonly focused: string | null }[] = [];
 
   constructor(
     /** Scene of the page the session shows. */
@@ -75,6 +81,7 @@ export class DiagramSession {
   ) {
     this.configureNavigation(navigation);
     this.stop = scene.subscribe(() => this.reconcile());
+    this.stopCommits = scene.store.subscribeCommits((commit) => this.afterCommit(commit));
   }
 
   /** The current state. */
@@ -204,6 +211,49 @@ export class DiagramSession {
     }
   }
 
+  /** Selects every visible node and connector of the page. */
+  selectAll(): void {
+    const scene = this.scene.scene;
+    const nodes = [...scene.nodes.values()].filter((node) => node.hidden === null).sort((left, right) => left.order - right.order);
+    const connectors = [...scene.connectors.values()].filter((connector) => connector.hidden === null).sort((left, right) => left.order - right.order);
+    this.select([...nodes.map((node) => node.id), ...connectors.map((connector) => connector.id)]);
+  }
+
+  /**
+   * Moves the keyboard focus: `next` / `previous` in paint order (nodes, then connectors), or to the nearest visible
+   * node in a direction (`left`, `right`, `up`, `down`); `source` / `target` jump along a focused connector. Returns the
+   * new focus. Nothing is selected and the camera does not move.
+   */
+  navigate(direction: DiagramNavigateDirection): string | null {
+    const scene = this.scene.scene;
+    const nodes = [...scene.nodes.values()].filter((node) => node.hidden === null).sort((left, right) => left.order - right.order);
+    const connectors = [...scene.connectors.values()].filter((connector) => connector.hidden === null).sort((left, right) => left.order - right.order);
+    const order = [...nodes.map((node) => node.id), ...connectors.map((connector) => connector.id)];
+    const current = this.current.focusedId;
+    let next: string | null = null;
+    if (order.length === 0) {
+      return null;
+    }
+    if (direction === 'next' || direction === 'previous' || !current) {
+      const index = current ? order.indexOf(current) : -1;
+      const step = direction === 'previous' ? -1 : 1;
+      next = order[(index + step + order.length) % order.length] ?? order[0];
+      if (!current) {
+        next = direction === 'previous' ? order[order.length - 1] : order[0];
+      }
+    } else if (direction === 'source' || direction === 'target') {
+      const connector = scene.connectors.get(current);
+      const end = connector ? connector[direction].nodeId : undefined;
+      next = end ?? null;
+    } else {
+      next = this.nearest(current, direction, nodes);
+    }
+    if (next) {
+      this.focus(next);
+    }
+    return this.current.focusedId;
+  }
+
   /** Moves the keyboard focus to a record, or clears it with `null`. */
   focus(id: string | null): void {
     const next = id && this.isSelectable(id) ? id : null;
@@ -229,7 +279,36 @@ export class DiagramSession {
   /** Stops following the scene. */
   dispose(): void {
     this.stop();
+    this.stopCommits();
     this.listeners.clear();
+  }
+
+  private nearest(fromId: string, direction: 'left' | 'right' | 'up' | 'down', nodes: readonly DiagramSceneNode[]): string | null {
+    const from = diagramSceneExtent(this.scene.scene, [fromId]);
+    if (!from) {
+      return null;
+    }
+    const centre = (box: DiagramBounds) => ({ x: box.x + box.width / 2, y: box.y + box.height / 2 });
+    const origin = centre(from);
+    const axis = direction === 'left' || direction === 'right' ? 'x' : 'y';
+    const sign = direction === 'right' || direction === 'down' ? 1 : -1;
+    let best: { id: string; score: number } | null = null;
+    for (const node of nodes) {
+      if (node.id === fromId) {
+        continue;
+      }
+      const point = centre(node.worldBounds);
+      const along = (axis === 'x' ? point.x - origin.x : point.y - origin.y) * sign;
+      const across = Math.abs(axis === 'x' ? point.y - origin.y : point.x - origin.x);
+      if (along <= 0) {
+        continue;
+      }
+      const score = along + across * 2;
+      if (!best || score < best.score) {
+        best = { id: node.id, score };
+      }
+    }
+    return best?.id ?? null;
   }
 
   private clampZoom(zoom: number): number {
@@ -288,9 +367,34 @@ export class DiagramSession {
     return !!connector && connector.hidden === null;
   }
 
+  private afterCommit(commit: DiagramCommit): void {
+    if (commit.origin.kind === 'import' || commit.origin.kind === 'remote') {
+      this.removals = [];
+      return;
+    }
+    if (commit.origin.kind !== 'undo') {
+      return;
+    }
+    const added = new Set(commit.patches.filter((patch) => patch.kind === 'record' && patch.before === null).map((patch) => (patch.kind === 'record' ? patch.id : '')));
+    for (let index = this.removals.length - 1; index >= 0; index -= 1) {
+      const removal = this.removals[index];
+      if ([...removal.ids].every((id) => added.has(id))) {
+        this.removals.splice(index, 1);
+        this.select(removal.selected);
+        this.focus(removal.focused);
+        return;
+      }
+    }
+  }
+
   private reconcile(): void {
     const selectedIds = this.current.selectedIds.filter((id) => this.isSelectable(id));
     const focusedId = this.current.focusedId && this.isSelectable(this.current.focusedId) ? this.current.focusedId : null;
+    const dropped = new Set([...this.current.selectedIds.filter((id) => !selectedIds.includes(id)), ...(this.current.focusedId && !focusedId ? [this.current.focusedId] : [])]);
+    const gone = [...dropped].filter((id) => !this.scene.scene.nodes.has(id) && !this.scene.scene.connectors.has(id));
+    if (gone.length > 0) {
+      this.removals = [...this.removals.slice(-49), { ids: new Set(gone), selected: this.current.selectedIds, focused: this.current.focusedId }];
+    }
     const hoveredId = this.current.hoveredId && this.isSelectable(this.current.hoveredId) ? this.current.hoveredId : null;
     if (selectedIds.length !== this.current.selectedIds.length || focusedId !== this.current.focusedId || hoveredId !== this.current.hoveredId) {
       this.update({ selectedIds, focusedId, hoveredId });

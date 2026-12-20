@@ -5,6 +5,13 @@
   contain: layout paint;
   outline: none;
   touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+
+  :is(input, textarea, [contenteditable='true']) {
+    user-select: text;
+    -webkit-user-select: text;
+  }
 }
 
 .tx-diagram-viewport[data-styled] {
@@ -46,6 +53,19 @@
       outline: var(--tx-diagram-selection-width) dashed var(--tx-diagram-selection-color);
       outline-offset: var(--tx-diagram-selection-offset);
     }
+
+    &[data-shape='diamond']:not([data-templated]) {
+      outline: none;
+    }
+  }
+
+  .tx-diagram-node[data-shape='diamond']:not([data-templated]):is([data-selected='true'], [data-focused]) .tx-diagram-node-shape polygon {
+    stroke: var(--tx-diagram-selection-color);
+    stroke-width: var(--tx-diagram-selection-width);
+  }
+
+  .tx-diagram-node[data-shape='diamond'][data-focused]:not([data-selected='true']) .tx-diagram-node-shape polygon {
+    stroke-dasharray: 4 3;
   }
 
   .tx-diagram-node-shape {
@@ -172,6 +192,16 @@
     --tx-diagram-connector-color: var(--tx-diagram-connector-selected-color);
   }
 
+  .tx-diagram-marquee {
+    background: var(--tx-diagram-marquee-fill);
+    border: 1px solid var(--tx-diagram-marquee-stroke);
+    border-radius: var(--tx-diagram-marquee-radius);
+  }
+
+  &[data-tool='pan'] {
+    cursor: grab;
+  }
+
   .tx-diagram-connector-label {
     padding: var(--tx-diagram-label-padding-y) var(--tx-diagram-label-padding-x);
     background: var(--tx-diagram-label-background);
@@ -277,6 +307,11 @@
 .tx-diagram-connector-label {
   position: absolute;
   white-space: pre;
+  pointer-events: none;
+}
+
+.tx-diagram-marquee {
+  position: absolute;
   pointer-events: none;
 }
 

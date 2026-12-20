@@ -1,0 +1,217 @@
+import { DiagramSceneCache, DiagramSession, createDiagramStore } from '@tectra-ng/diagram/model';
+import { TxDiagramInput } from './diagram-input';
+
+function setup() {
+  const created = createDiagramStore({
+    nodes: [
+      { id: 'a', type: 'rectangle', bounds: { x: 0, y: 0, width: 100, height: 100 } },
+      { id: 'b', type: 'rectangle', bounds: { x: 300, y: 0, width: 100, height: 100 } },
+      { id: 'c', type: 'rectangle', bounds: { x: 0, y: 300, width: 100, height: 100 } },
+    ],
+    connectors: [{ id: 'ab', type: 'straight', source: { kind: 'node', nodeId: 'a' }, target: { kind: 'node', nodeId: 'b' } }],
+  });
+  if (!created.ok) {
+    throw new Error('fixture');
+  }
+  const session = new DiagramSession(new DiagramSceneCache(created.value, 'page'));
+  session.resize(800, 600);
+  const element = document.createElement('div');
+  Object.defineProperty(element, 'clientHeight', { value: 600 });
+  element.getBoundingClientRect = () => ({ left: 0, top: 0, right: 800, bottom: 600, width: 800, height: 600, x: 0, y: 0, toJSON: () => ({}) });
+  const marquees: unknown[] = [];
+  const input = new TxDiagramInput({ session: () => session, element, setMarquee: (rect) => marquees.push(rect) });
+  return { session, input, element, marquees, store: created.value };
+}
+
+type Fake = Partial<PointerEvent> & { preventDefault?: () => void };
+const pointer = (x: number, y: number, extra: Fake = {}) =>
+  ({ clientX: x, clientY: y, pointerId: 1, button: 0, pointerType: 'mouse', shiftKey: false, metaKey: false, ctrlKey: false, target: null, preventDefault: () => undefined, ...extra }) as PointerEvent;
+const key = (name: string, extra: Partial<KeyboardEvent> = {}) => {
+  const event = { key: name, shiftKey: false, metaKey: false, ctrlKey: false, altKey: false, target: null, defaultPrevented: false, ...extra } as KeyboardEvent & { defaultPrevented: boolean };
+  (event as { preventDefault: () => void }).preventDefault = () => ((event as { defaultPrevented: boolean }).defaultPrevented = true);
+  return event;
+};
+
+describe('TxDiagramInput', () => {
+  it('selects by click, toggles with modifiers and clears on empty canvas', () => {
+    const { session, input } = setup();
+    input.pointerDown(pointer(50, 50));
+    input.pointerUp(pointer(50, 50));
+    expect(session.state.selectedIds).toEqual(['a']);
+    expect(session.state.focusedId).toBe('a');
+    input.pointerDown(pointer(350, 50, { shiftKey: true }));
+    input.pointerUp(pointer(350, 50));
+    expect(session.state.selectedIds).toEqual(['a', 'b']);
+    input.pointerDown(pointer(200, 50, { metaKey: true }));
+    input.pointerUp(pointer(200, 50));
+    expect(session.state.selectedIds).toEqual(['a', 'b', 'ab']);
+    input.pointerDown(pointer(50, 50, { ctrlKey: true }));
+    input.pointerMove(pointer(70, 70));
+    input.pointerUp(pointer(70, 70));
+    expect(session.state.selectedIds).toEqual(['a', 'b', 'ab']);
+    input.pointerDown(pointer(600, 500));
+    input.pointerUp(pointer(600, 500));
+    expect(session.state.selectedIds).toEqual([]);
+    input.pointerDown(pointer(600, 500, { button: 2 }));
+    input.pointerUp(pointer(600, 500));
+  });
+
+  it('selects with a rectangle, extends it with a modifier and restores on cancel', () => {
+    const { session, input, marquees } = setup();
+    input.pointerDown(pointer(-20, -20));
+    input.pointerMove(pointer(-19, -19));
+    expect(marquees).toEqual([]);
+    input.pointerMove(pointer(150, 150));
+    expect(session.state.selectedIds).toEqual(['a', 'ab']);
+    input.pointerUp(pointer(150, 150));
+    expect(marquees[marquees.length - 1]).toBeNull();
+    input.pointerDown(pointer(-10, 250, { shiftKey: true }));
+    input.pointerMove(pointer(150, 450));
+    expect(session.state.selectedIds).toEqual(['a', 'ab', 'c']);
+    input.cancel();
+    expect(session.state.selectedIds).toEqual(['a', 'ab']);
+    input.pointerDown(pointer(600, 500, { shiftKey: true }));
+    input.pointerUp(pointer(600, 500));
+    expect(session.state.selectedIds).toEqual(['a', 'ab']);
+  });
+
+  it('pans with the middle button, the pan tool, Space and touch, and pinches to zoom', () => {
+    const { session, input } = setup();
+    input.pointerDown(pointer(10, 10, { button: 1 }));
+    input.pointerMove(pointer(30, 40));
+    input.pointerUp(pointer(30, 40));
+    expect(session.state.viewport).toMatchObject({ x: 20, y: 30 });
+    session.setTool('pan');
+    input.pointerDown(pointer(0, 0));
+    input.pointerMove(pointer(10, 0));
+    input.pointerUp(pointer(10, 0));
+    expect(session.state.viewport.x).toBe(30);
+    session.setTool('select');
+    input.keydown(key(' '));
+    input.pointerDown(pointer(0, 0));
+    input.pointerMove(pointer(0, 10));
+    input.pointerUp(pointer(0, 10));
+    input.keyup(key(' '));
+    input.keyup(key('a'));
+    expect(session.state.viewport.y).toBe(40);
+    input.pointerDown(pointer(700, 500, { pointerType: 'touch' }));
+    input.pointerMove(pointer(701, 500, { pointerType: 'touch' }));
+    input.pointerMove(pointer(720, 500, { pointerType: 'touch' }));
+    input.pointerUp(pointer(720, 500, { pointerType: 'touch' }));
+    expect(session.state.viewport.x).toBe(49);
+    input.pointerDown(pointer(80, 90, { pointerType: 'touch' }));
+    input.pointerUp(pointer(80, 90, { pointerType: 'touch' }));
+    expect(session.state.selectedIds).toEqual(['a']);
+    input.pointerDown(pointer(700, 500, { pointerType: 'touch' }));
+    input.pointerUp(pointer(700, 500, { pointerType: 'touch' }));
+    expect(session.state.selectedIds).toEqual([]);
+    input.pointerDown(pointer(100, 100, { pointerId: 1, pointerType: 'touch' }));
+    input.pointerDown(pointer(200, 100, { pointerId: 2, pointerType: 'touch' }));
+    input.pointerDown(pointer(300, 100, { pointerId: 3, pointerType: 'touch' }));
+    input.pointerMove(pointer(300, 100, { pointerId: 2, pointerType: 'touch' }));
+    expect(session.state.viewport.zoom).toBe(2);
+    input.pointerUp(pointer(300, 100, { pointerId: 3 }));
+    input.pointerUp(pointer(300, 100, { pointerId: 2 }));
+    input.pointerUp(pointer(100, 100, { pointerId: 1 }));
+    input.pointerMove(pointer(10, 10, { pointerId: 9 }));
+  });
+
+  it('hovers with the mouse and leaves', () => {
+    const { session, input } = setup();
+    input.pointerMove(pointer(50, 50));
+    expect(session.state.hoveredId).toBe('a');
+    input.pointerMove(pointer(50, 50, { pointerType: 'touch' }));
+    input.leave();
+    expect(session.state.hoveredId).toBeNull();
+    input.pointerDown(pointer(50, 50));
+    input.leave();
+    input.pointerUp(pointer(50, 50));
+  });
+
+  it('pans and zooms with the wheel', () => {
+    const { session, input } = setup();
+    const wheel = (extra: Partial<WheelEvent>) => input.wheel({ deltaX: 0, deltaY: 0, deltaMode: 0, ctrlKey: false, metaKey: false, shiftKey: false, clientX: 400, clientY: 300, target: null, preventDefault: () => undefined, ...extra } as WheelEvent);
+    wheel({ deltaX: 10, deltaY: 20 });
+    expect(session.state.viewport).toMatchObject({ x: -10, y: -20 });
+    wheel({ deltaY: 2, deltaMode: 1 });
+    expect(session.state.viewport.y).toBe(-52);
+    wheel({ deltaY: 1, deltaMode: 2 });
+    expect(session.state.viewport.y).toBe(-652);
+    wheel({ deltaY: 30, shiftKey: true });
+    expect(session.state.viewport.x).toBe(-40);
+    wheel({ deltaY: -300, ctrlKey: true });
+    expect(session.state.viewport.zoom).toBeCloseTo(Math.E);
+    const area = document.createElement('textarea');
+    const host = document.createElement('div');
+    host.appendChild(area);
+    wheel({ deltaY: 50, target: area });
+    expect(session.state.viewport.zoom).toBeCloseTo(Math.E);
+  });
+
+  it('navigates, selects, zooms and fits from the keyboard', () => {
+    const { session, input } = setup();
+    const press = (name: string, extra: Partial<KeyboardEvent> = {}) => {
+      const event = key(name, extra);
+      input.keydown(event);
+      return event.defaultPrevented;
+    };
+    expect(press('Enter')).toBe(true);
+    expect(session.state.focusedId).toBe('a');
+    expect(press('Enter')).toBe(false);
+    press('ArrowRight');
+    expect(session.state.focusedId).toBe('b');
+    press(' ');
+    expect(session.state.selectedIds).toEqual(['b']);
+    press('ArrowLeft');
+    press(' ', { shiftKey: true });
+    expect(session.state.selectedIds).toEqual(['b', 'a']);
+    press('ArrowDown');
+    expect(session.state.focusedId).toBe('c');
+    press('ArrowUp');
+    expect(press('ArrowUp', { altKey: true })).toBe(false);
+    press('a', { metaKey: true });
+    expect(session.state.selectedIds).toEqual(['a', 'b', 'c', 'ab']);
+    expect(press('a')).toBe(false);
+    press('+');
+    expect(session.state.viewport.zoom).toBeCloseTo(1.2);
+    press('-');
+    press('=');
+    press('_');
+    expect(session.state.viewport.zoom).toBeCloseTo(1);
+    press('Home');
+    press('End');
+    session.select([]);
+    press('End');
+    const before = session.state.viewport.y;
+    press('PageDown');
+    expect(session.state.viewport.y).toBe(before - 480);
+    press('PageUp');
+    press('Escape');
+    expect(session.state.focusedId).toBeNull();
+    expect(press('x')).toBe(false);
+    session.zoomAt(4);
+    session.panBy(-5000, 0);
+    press('Enter');
+    expect(session.state.focusedId).toBe('a');
+    const field = document.createElement('input');
+    const wrapper = document.createElement('div');
+    wrapper.appendChild(field);
+    expect(press('ArrowRight', { target: field })).toBe(false);
+  });
+
+  it('ignores pointers on interactive content and works without a session', () => {
+    const { input, session, element } = setup();
+    const button = document.createElement('button');
+    element.appendChild(button);
+    input.pointerDown(pointer(50, 50, { target: button }));
+    input.pointerUp(pointer(50, 50));
+    expect(session.state.selectedIds).toEqual([]);
+    input.pointerMove(pointer(50, 50, { target: button }));
+    const idle = new TxDiagramInput({ session: () => null, element, setMarquee: () => undefined });
+    idle.pointerDown(pointer(1, 1));
+    idle.pointerMove(pointer(1, 1));
+    idle.pointerUp(pointer(1, 1));
+    idle.wheel({ deltaY: 1 } as WheelEvent);
+    idle.keydown(key('Enter'));
+  });
+});

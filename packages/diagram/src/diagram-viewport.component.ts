@@ -9,6 +9,7 @@ import {
   computed,
   inject,
   input,
+  signal,
 } from '@angular/core';
 import { injectPassThrough, injectTokens, injectUnstyled, type TxPassThrough, type TxPassThroughOptions } from '@tectra-ng/core/config';
 import { formatMessage, injectTranslations } from '@tectra-ng/core/i18n';
@@ -16,12 +17,11 @@ import { optionalBoolean } from '@tectra-ng/core/utils';
 import type { DiagramNode, DiagramScene, DiagramSceneConnector, DiagramSceneNode } from '@tectra-ng/diagram/model';
 import { type TectraDeepPartial, type TectraDiagramTokens, toStyleObject } from '@tectra-ng/themes';
 import { TxDiagramConnectorView } from './diagram-connector.component';
+import { TxDiagramInput } from './diagram-input';
 import { TxDiagramNodeView } from './diagram-node.component';
 import { TxDiagram } from './diagram.component';
 import { DIAGRAM_THEME } from './diagram.theme';
 import type { TxDiagramEdgeLayer, TxDiagramPart } from './diagram.types';
-import { provideTxIconDefaults } from '@tectra-ng/icons';
-import { DIAGRAM_ICON_DEFAULTS } from './diagram.icons';
 
 const GRID_SIZE = 20;
 
@@ -59,8 +59,16 @@ interface Painted<T> {
     '[attr.data-edge-layer]': 'edgeLayer()',
     '[attr.aria-label]': 'label() || texts().diagramLabel',
     '[attr.aria-description]': 'texts().diagramInstructions',
+    '[attr.data-tool]': 'state()?.tool',
+    '(pointerdown)': 'input.pointerDown($event)',
+    '(pointermove)': 'input.pointerMove($event)',
+    '(pointerup)': 'input.pointerUp($event)',
+    '(pointercancel)': 'input.cancel()',
+    '(lostpointercapture)': 'input.pointerUp($event)',
+    '(pointerleave)': 'input.leave()',
+    '(keydown)': 'input.keydown($event)',
+    '(keyup)': 'input.keyup($event)',
   },
-  viewProviders: [provideTxIconDefaults(DIAGRAM_ICON_DEFAULTS)],
 })
 export class TxDiagramViewport {
   private readonly diagramTheme = injectTokens(DIAGRAM_THEME);
@@ -134,7 +142,23 @@ export class TxDiagramViewport {
   readonly nodes = computed(() => this.painted().nodes);
   readonly connectors = computed(() => this.painted().connectors);
 
-  readonly status = computed(() => formatMessage(this.texts().diagramStatus, { count: this.selected().size }));
+  readonly marquee = signal<{ x: number; y: number; width: number; height: number } | null>(null);
+
+  readonly input = new TxDiagramInput({
+    session: () => this.root.session(),
+    element: this.host.nativeElement,
+    setMarquee: (rect) => this.marquee.set(rect),
+  });
+
+  readonly status = computed(() => {
+    const focused = this.state()?.focusedId;
+    const scene = this.scene();
+    const node = focused ? scene?.nodes.get(focused) : undefined;
+    const connector = focused && !node ? scene?.connectors.get(focused) : undefined;
+    const name = node ? diagramNodeName(node.node) : connector ? this.connectorName(connector) : '';
+    const count = formatMessage(this.texts().diagramStatus, { count: this.selected().size });
+    return name ? `${name}. ${count}` : count;
+  });
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -152,6 +176,9 @@ export class TxDiagramViewport {
         }
       };
       measure();
+      const wheel = (event: WheelEvent) => this.input.wheel(event);
+      element.addEventListener('wheel', wheel, { passive: false });
+      destroyRef.onDestroy(() => element.removeEventListener('wheel', wheel));
       if (typeof ResizeObserver !== 'undefined') {
         const observer = new ResizeObserver(measure);
         observer.observe(element);

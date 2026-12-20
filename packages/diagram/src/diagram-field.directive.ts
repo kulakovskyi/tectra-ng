@@ -1,8 +1,6 @@
 import { Directive, ElementRef, inject, input, signal } from '@angular/core';
 import { TX_DIAGRAM_NODE } from './diagram-node-context';
 import { TxDiagram } from './diagram.component';
-import { provideTxIconDefaults } from '@tectra-ng/icons';
-import { DIAGRAM_ICON_DEFAULTS } from './diagram.icons';
 import { injectTokens } from '@tectra-ng/core/config';
 import { DIAGRAM_THEME } from './diagram.theme';
 
@@ -24,7 +22,6 @@ let edits = 0;
     '(keydown)': 'onKeydown($any($event))',
     '(pointerdown)': '$event.stopPropagation()',
   },
-  providers: [provideTxIconDefaults(DIAGRAM_ICON_DEFAULTS)],
 })
 export class TxDiagramField {
   private readonly diagramTheme = injectTokens(DIAGRAM_THEME);

@@ -140,7 +140,7 @@ describe('tx-diagram', () => {
     expect(query('[data-connector-id="ab"]')?.getAttribute('aria-label')).toBe('Connection from Alpha to Beta step, selected');
     expect(query('[data-node-id="b"]')?.getAttribute('data-hovered')).toBe('true');
     expect(query('[data-node-id="a"]')?.getAttribute('data-focused')).toBe('true');
-    expect(query('.tx-diagram-status')?.textContent).toBe('1 item selected');
+    expect(query('.tx-diagram-status')?.textContent).toBe('Alpha. 1 item selected');
     host.diagram().session()?.select(['b']);
     fixture.detectChanges();
     expect(query('[data-node-id="b"]')?.getAttribute('aria-label')).toBe('Beta step, selected');

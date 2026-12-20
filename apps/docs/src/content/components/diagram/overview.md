@@ -4,7 +4,7 @@ tokens: diagram
 source: packages/diagram
 package: @tectra-ng/diagram
 import: TxDiagram
-examples: basic, node-templates, node-fields, shapes-and-labels, connectors, layers-and-containers, edge-layer, design-tokens
+examples: basic, navigation, selection, node-templates, node-fields, shapes-and-labels, connectors, layers-and-containers, edge-layer, design-tokens
 ---
 # Diagram
 

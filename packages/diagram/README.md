@@ -44,7 +44,7 @@ Its own package — `tectra-ng` does not include it yet.
 | model() | The current model |
 | activePageId() | The page shown |
 | scene() | The resolved page: node boxes and transforms, ports, connector paths, visibility |
-| session() | The interaction session: `panBy`, `zoomAt`, `zoomBy`, `fit`, `reveal`, `frame`, `select`, `focus`, `screenToWorld`, `worldToScreen` |
+| session() | The interaction session: `panBy`, `zoomAt`, `zoomBy`, `fit(ids?, padding)`, `reveal(id)`, `frame(id)`, `select(ids, mode)`, `selectAll()`, `focus(id)`, `navigate(direction)`, `setTool(tool)`, `screenToWorld`, `worldToScreen` |
 | interaction() | Camera, size, selection, focus, hover and tool as a signal |
 
 ## Inputs — tx-diagram-viewport
@@ -82,6 +82,23 @@ Its own package — `tectra-ng` does not include it yet.
 | txDiagramNode | `<ng-template txDiagramNode="type" let-node let-geometry="geometry" let-selected="selected" let-zoom="zoom">` — content of the nodes of a type; without a type, of every node that has no template of its own |
 | txDiagramNodeHeader | Header region of `tx-diagram-node-content` |
 | txDiagramNodeFooter | Footer region of `tx-diagram-node-content` |
+
+## Keyboard
+| Key | Action |
+|---|---|
+| Enter | Moves the focus into the diagram (the first item) |
+| Arrow keys | Move the focus to the nearest item in that direction |
+| Space | Selects the focused item |
+| Shift + Space | Adds the focused item to the selection or takes it out |
+| Ctrl / ⌘ + A | Selects everything on the page |
+| + / − | Zoom in / out at the centre |
+| Home | Fits the whole diagram |
+| End | Fits the selection |
+| Page Up / Page Down | Scrolls the canvas up / down |
+| Escape | Cancels the gesture in progress, or leaves the focus |
+| Space + drag | Pans while Space is held (with nothing focused) |
+
+Pointer: click selects, Shift / Ctrl / ⌘ + click toggles, dragging on empty canvas draws a selection rectangle (touch pans instead), the middle button or the Pan tool pans, the wheel pans and Ctrl / ⌘ + wheel or a pinch zooms at the pointer.
 
 ## Constants
 | Name | Description |

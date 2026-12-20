@@ -8,6 +8,8 @@ const PACKAGES = ['ui', 'blocks', 'charts', 'utils', 'editor', 'code-editor', 'd
 const NOT_ICONS = {
   'packages/charts/line': ['brush'],
   'packages/code-editor': ['redo'],
+  'packages/diagram': ['text', 'user'],
+  'packages/diagram/model': ['bold', 'circle', 'italic', 'layers', 'link', 'redo', 'slash', 'square', 'text', 'underline', 'undo', 'user'],
   'packages/editor': ['bug', 'cake', 'coffee', 'fire', 'redo', 'rocket'],
   'packages/ui/breadcrumb': ['command'],
   'packages/ui/file-upload': ['archive'],

@@ -1,0 +1,1 @@
+Scroll to pan, Ctrl / ⌘ + scroll or pinch to zoom at the pointer, drag with the middle button or the Pan tool. The session moves the camera from code: `zoomBy`, `fit`, `reveal`, `frame`; `navigationOptions` limits the zoom and keeps the camera over `scrollBounds`.

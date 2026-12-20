@@ -10,8 +10,6 @@ import {
 } from '@tectra-ng/diagram/model';
 import { injectTokens } from '@tectra-ng/core/config';
 import { DIAGRAM_THEME } from './diagram.theme';
-import { provideTxIconDefaults } from '@tectra-ng/icons';
-import { DIAGRAM_ICON_DEFAULTS } from './diagram.icons';
 
 /** One connector on the canvas; rendered by `tx-diagram-viewport`. */
 @Component({
@@ -62,7 +60,6 @@ import { DIAGRAM_ICON_DEFAULTS } from './diagram.icons';
     '[attr.data-focused]': 'focused() || null',
     '[style.z-index]': 'zIndex()',
   },
-  viewProviders: [provideTxIconDefaults(DIAGRAM_ICON_DEFAULTS)],
 })
 export class TxDiagramConnectorView {
   private readonly diagramTheme = injectTokens(DIAGRAM_THEME);

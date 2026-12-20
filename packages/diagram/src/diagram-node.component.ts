@@ -5,8 +5,6 @@ import { TX_DIAGRAM_NODE, type TxDiagramNodeState } from './diagram-node-context
 import type { TxDiagramNodeContext } from './diagram.types';
 import { injectTokens } from '@tectra-ng/core/config';
 import { DIAGRAM_THEME } from './diagram.theme';
-import { provideTxIconDefaults } from '@tectra-ng/icons';
-import { DIAGRAM_ICON_DEFAULTS } from './diagram.icons';
 
 const LABEL_ALIGN = { start: '0%', center: '-50%', end: '-100%' } as const;
 const LABEL_BASELINE = { top: '0%', middle: '-50%', bottom: '-100%', baseline: '-80%' } as const;
@@ -81,7 +79,6 @@ const LABEL_BASELINE = { top: '0%', middle: '-50%', bottom: '-100%', baseline: '
     '[style.z-index]': 'zIndex()',
     '[style.clip-path]': 'clipPath()',
   },
-  viewProviders: [provideTxIconDefaults(DIAGRAM_ICON_DEFAULTS)],
 })
 export class TxDiagramNodeView {
   private readonly diagramTheme = injectTokens(DIAGRAM_THEME);

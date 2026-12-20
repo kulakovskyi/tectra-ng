@@ -78,6 +78,11 @@ export const diagramTokens = {
     width: '2px',
     offset: '3px',
   },
+  marquee: {
+    fill: fade(tokenRef('primary-base'), '90%'),
+    stroke: tokenRef('primary-base'),
+    radius: tokenRef('radius-xs'),
+  },
   placeholder: {
     fill: lightDark(fade(tokenRef('surface-200'), '40%'), fade(tokenRef('surface-800'), '40%')),
     stroke: tokenRef('text-muted'),
