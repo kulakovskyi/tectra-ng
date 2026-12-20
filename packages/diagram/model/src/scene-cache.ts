@@ -2,7 +2,7 @@ import type { DiagramPatch } from './commands';
 import { containsDiagramPoint, inflateDiagramBounds, invertDiagramMatrix, transformDiagramPoint } from './geometry';
 import type { DiagramBounds, DiagramModel, DiagramPoint } from './model.types';
 import { distanceToDiagramPath, flattenDiagramPath } from './path';
-import { type DiagramScene, type DiagramSceneConnector, type DiagramSceneOptions, createDiagramScene, updateDiagramScene } from './scene';
+import { type DiagramScene, type DiagramSceneConnector, type DiagramSceneOptions, type DiagramSceneSettings, createDiagramScene, updateDiagramScene } from './scene';
 import { containsDiagramShape } from './shapes';
 import { DiagramSpatialIndex } from './spatial-index';
 import type { DiagramStore } from './store';
@@ -83,13 +83,17 @@ export class DiagramSceneCache {
   private readonly previews = new Map<string, { bounds: DiagramBounds; rotation: number }>();
   private readonly stop: () => void;
   private closed = false;
+  private settings: DiagramSceneSettings = {};
+  private settled = false;
 
   constructor(
     /** The store the scene follows. */
     readonly store: DiagramStore,
     /** Page the scene shows. */
     readonly pageId: string,
+    settings: DiagramSceneSettings = {},
   ) {
+    this.settings = settings;
     this.model = store.getSnapshot();
     this.current = createDiagramScene(this.model, pageId, this.options());
     this.reindex(null);
@@ -194,6 +198,36 @@ export class DiagramSceneCache {
     this.setPreviews(new Map());
   }
 
+  /** Replaces the routing options, application-owned routes and path type overrides; the scene is resolved again. */
+  setSceneSettings(settings: DiagramSceneSettings): void {
+    this.settings = settings;
+    this.settled = false;
+    if (!this.closed) {
+      this.current = createDiagramScene(this.model, this.pageId, this.options());
+      this.reindex(null);
+      this.emit();
+    }
+  }
+
+  /** The routing options, routes and path type overrides in use. */
+  get sceneSettings(): DiagramSceneSettings {
+    return this.settings;
+  }
+
+  /** Whether deferred routing has provisional paths waiting for `settleRouting`. */
+  get routingPending(): boolean {
+    return !this.closed && !this.settled && !!this.settings.routing?.deferred && [...this.current.connectors.values()].some((connector) => connector.routing?.status === 'provisional');
+  }
+
+  /** Runs deferred routing for the current state; later changes make paths provisional again. */
+  settleRouting(): void {
+    if (!this.routingPending || this.previews.size > 0) {
+      return;
+    }
+    this.settled = true;
+    this.refresh(new Set());
+  }
+
   /** Called with every new scene. Returns a function that unsubscribes. */
   subscribe(listener: (scene: DiagramScene) => void): () => void {
     this.listeners.add(listener);
@@ -210,7 +244,7 @@ export class DiagramSceneCache {
   }
 
   private options(): DiagramSceneOptions {
-    return { measurements: this.measurements, portMeasurements: this.portMeasurements, previews: this.previews };
+    return { ...this.settings, measurements: this.measurements, portMeasurements: this.portMeasurements, previews: this.previews, routingSettled: this.settled };
   }
 
   private hitsNode(id: string, point: DiagramPoint, tolerance: number): boolean {
@@ -236,6 +270,7 @@ export class DiagramSceneCache {
   private apply(model: DiagramModel, patches: readonly DiagramPatch[]): void {
     const before = this.model;
     this.model = model;
+    this.settled = false;
     if (structural(patches, model, before)) {
       this.current = createDiagramScene(model, this.pageId, this.options());
       this.reindex(null);

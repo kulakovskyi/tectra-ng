@@ -18,3 +18,4 @@ export * from './src/session';
 export * from './src/editor';
 export * from './src/aids';
 export * from './src/connections';
+export * from './src/routing';

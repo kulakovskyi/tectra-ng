@@ -32,6 +32,8 @@ if (store.ok) {
 | createDiagramScene(model, pageId, options?) | Resolves a page for drawing: node boxes and transforms (rotation about the centre, parents, containers sized by their children), visibility (hidden layers, collapsed containers), clipping, ports and connector paths. `options.measurements` / `portMeasurements` override sizes while drawing |
 | updateDiagramScene(scene, model, changedIds, options?) | Resolves only the changed nodes, their subtrees and ancestors and the connectors around them again |
 | diagramSceneExtent(scene, ids?) | The world box of the given records, or of everything visible |
+| routeDiagramConnector(scene, connector) | Resolves a connector record that is not saved (a preview) against a scene |
+| routeDiagramConnectors(requests, obstaclesIn, fixed, options, provisional) | The router behind the scene: bounded A* on a sparse grid around obstacles, rounded corridors for Bézier, separation of parallel runs, bridges and shared buses; a failed search keeps the unrouted path with `blocked` or `budget` |
 | diagramNodeShape(type) / containsDiagramShape(…) / dockDiagramShape(…) / diagramShapePolygon(…) | Outlines of nodes: rectangle, ellipse, diamond; hit test, docking point of a connector without a port, polygon |
 | diagramPortPosition(port, width, height) / diagramPortDirection(point, width, height) | Node-local port position (fixed or dynamic) and its outward side |
 | diagramPolylinePath(points) / diagramPathLength(path) / locateDiagramPath(path, fraction) / diagramPathEndTangent(path, end) / diagramPathBounds(path) / diagramPathData(path) / flattenDiagramPath(path) / evaluateDiagramSegment(segment, t) | Connector paths of lines and cubic spans: length, the point and tangent at a share of the length, end directions for markers, box, SVG data |
@@ -60,6 +62,8 @@ if (store.ok) {
 | query(bounds) | Visible node and connector ids whose boxes overlap an area, in paint order (an R-tree answers it) |
 | pick(point, tolerance?) | The topmost node body or connector at a world point; frames are picked on their border, clipped content only inside its container |
 | setMeasurement(nodeId, size) / setPortMeasurement(portId, nodeId, point) | Runtime sizes from the DOM, never saved |
+| setSceneSettings(settings) | Routing options, application-owned `routes` and `connectorKinds` overrides; the scene is resolved again |
+| settleRouting() | Runs deferred routing for the current state while `routingPending` is set |
 | subscribe(listener) | Called with every new scene |
 | new DiagramSpatialIndex() | A dynamic R-tree of ids: `set(id, bounds)`, `remove(id)`, `search(bounds)`, `clear()`, `size` |
 

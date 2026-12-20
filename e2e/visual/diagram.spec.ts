@@ -255,4 +255,32 @@ test.describe('diagram canvas', () => {
     await expect(rules.locator('.status')).toHaveText('committed');
     await expect(rules.locator('[data-connector-id="request-done"]')).toHaveCount(1);
   });
+
+  test('routes around nodes and follows a dragged obstacle', async ({ page }) => {
+    const root = example(page, 'routing');
+    await root.locator('tx-diagram-viewport').scrollIntoViewIfNeeded();
+    const status = root.locator('.status');
+    await expect(status).toHaveText('3 settled · 1 not routed');
+    const desk = await root.locator('[data-node-id="desk"]').boundingBox();
+    if (!desk) {
+      throw new Error('desk');
+    }
+    const before = await root.locator('[data-connector-id="request-approve"] .tx-diagram-connector-path').getAttribute('d');
+    await page.mouse.move(desk.x + 40, desk.y + 60);
+    await page.mouse.down();
+    await page.mouse.move(desk.x + 40, desk.y + 140, { steps: 6 });
+    await expect(status).toHaveText('3 provisional · 1 not routed');
+    await page.mouse.up();
+    await expect(status).toHaveText('3 settled · 1 not routed');
+    await expect(root.locator('[data-connector-id="request-approve"] .tx-diagram-connector-path')).not.toHaveAttribute('d', before ?? '');
+    await root.getByText('Route around nodes', { exact: true }).click();
+    await expect(status).toHaveText('4 not routed');
+
+    const team = example(page, 'org-bus');
+    await team.locator('tx-diagram-viewport').scrollIntoViewIfNeeded();
+    const drop = team.locator('[data-connector-id="lead-design"] .tx-diagram-connector-path');
+    const middle = await drop.getAttribute('d');
+    await team.getByText('Near the reports', { exact: true }).click();
+    await expect(drop).not.toHaveAttribute('d', middle ?? '');
+  });
 });

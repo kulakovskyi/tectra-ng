@@ -1,0 +1,1 @@
+Orthogonal and automatic Bézier connectors route around nodes: a bounded search on a sparse grid keeps `clearance` from nodes, pays for bends and crossings, spreads parallel runs and hops over vertical runs it crosses. Drag a node to see the routes follow; manual bends stay as anchors. `sceneOptions.routing` tunes it, `enabled: false` turns it off.

@@ -1,0 +1,1 @@
+`routing.bus` draws the links of a tree as shared buses: one stem from the parent, one bus across and one drop into each child. Pick the flow direction and where the bus sits in the gap; a tree that does not fit (two parents, a cycle, no room) falls back to ordinary routes with a `bus-constraint` issue.

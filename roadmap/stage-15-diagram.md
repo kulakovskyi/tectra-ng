@@ -117,12 +117,12 @@ Done 2026-12-20: diagram tokens (`diagram.tokens.ts`, light / dark), `tx-diagram
 - [x] Custom port controls (`txDiagramNodePorts`, `[txDiagramPort]`) that measure their anchor and start connections
 - [x] Connection API: `getSnapshot`, `availability`, `begin` / `update` / `finish` / `cancel`, `execute` (`create`, `reconnect`, `path`, `decorate`, `adorn`, `port`, `composite`), `handles`, `handleCommand`, `endpointAt`
 
-## 15.8 Routing ⬜
+## 15.8 Routing ✅
 
-- [ ] Orthogonal obstacle avoidance (bounded A* on a sparse grid: clearance 10, bend cost 20, crossing cost 12, search margin 100, 160 obstacles, 16,000 states), port sides, manual waypoints as anchors, endpoint containers routed inside
-- [ ] Automatic Bézier through a clear corridor; parallel separation 8; crossing bridges radius 5
-- [ ] Shared buses for trees (direction, alignment, `connectorIds`), fallback with `bus-constraint`
-- [ ] Deferred routing (provisional → settled) with cancellable tickets, statuses and diagnostics (`blocked`, `budget`, `bridge-clearance`, …); `routes` / `connectorKinds` overrides
+- [x] Orthogonal obstacle avoidance (bounded A* on a sparse grid: clearance 10, bend cost 20, crossing cost 12, search margin 100, 160 obstacles, 16,000 states), port sides, manual waypoints as anchors, endpoint containers routed inside
+- [x] Automatic Bézier through a clear corridor (rounded orthogonal corridor); parallel separation 8; crossing bridges radius 5
+- [x] Shared buses for trees (direction, alignment, `connectorIds`), fallback with `bus-constraint`
+- [x] Deferred routing (provisional → settled, `routingPending` / `settleRouting`, provisional while previews are shown), statuses and issues (`blocked`, `budget`, `bus-constraint`, `provisional`); `routes` / `connectorKinds` overrides; routes far from a change are reused
 
 ## 15.9 Commands and history UI ⬜
 

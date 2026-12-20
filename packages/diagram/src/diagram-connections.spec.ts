@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import type { DiagramConnectionOptions, DiagramConnectorType, DiagramModelInput } from '@tectra-ng/diagram/model';
+import type { DiagramConnectionOptions, DiagramConnectorType, DiagramModelInput, DiagramSceneSettings } from '@tectra-ng/diagram/model';
 import { TxDiagram } from './diagram.component';
 import { TxDiagramNodePorts, TxDiagramPort } from './diagram-ports.directive';
 import { TxDiagramViewport } from './diagram-viewport.component';
@@ -21,7 +21,7 @@ const MODEL: DiagramModelInput = {
 @Component({
   imports: [TxDiagram, TxDiagramViewport, TxDiagramNodePorts, TxDiagramPort],
   template: `
-    <tx-diagram [value]="model" [connectionOptions]="options()" [(connectionType)]="type">
+    <tx-diagram [value]="model" [connectionOptions]="options()" [sceneOptions]="settings()" [(connectionType)]="type">
       @if (custom()) {
         <ng-template txDiagramNodePorts="step" let-node let-active="active">
           <button type="button" class="custom-port" style="position: absolute; left: 0; top: 20px; width: 10px; height: 10px" txDiagramPort="b-in" [attr.data-active]="active"></button>
@@ -38,6 +38,7 @@ class Host {
   readonly model = MODEL;
   readonly options = signal<DiagramConnectionOptions>({});
   readonly custom = signal(false);
+  readonly settings = signal<DiagramSceneSettings>({});
   type: DiagramConnectorType = 'polyline';
 }
 
@@ -147,5 +148,18 @@ describe('diagram connection UI', () => {
     host.options.set({ allowSelfLoops: false });
     TestBed.tick();
     expect(host.diagram().connections()?.rules.allowSelfLoops).toBe(false);
+  });
+
+  it('applies scene options and settles deferred routes after rendering', async () => {
+    const { fixture, host } = render();
+    expect(host.diagram().scene()?.connectors.get('ortho')?.routing?.status).toBe('settled');
+    host.settings.set({ routing: { enabled: false } });
+    fixture.detectChanges();
+    expect(host.diagram().scene()?.connectors.get('ortho')?.routing).toBeNull();
+    host.settings.set({ routing: { deferred: true } });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(host.diagram().sceneCache()?.routingPending).toBe(false);
+    expect(host.diagram().scene()?.connectors.get('ortho')?.routing?.status).toBe('settled');
   });
 });

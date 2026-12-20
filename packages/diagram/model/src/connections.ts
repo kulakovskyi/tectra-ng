@@ -390,6 +390,9 @@ export class DiagramConnections {
       { id: 'source', kind: 'source', index: 0, point: entry.source.point },
       { id: 'target', kind: 'target', index: 0, point: entry.target.point },
     ];
+    if (entry.routing?.status === 'external') {
+      return handles;
+    }
     const frame = this.frame(connector.parentId);
     const bends = connector.waypoints.map((point) => transformDiagramPoint(frame, point));
     if (connector.type === 'polyline' || (connector.type === 'bezier' && bends.length > 0)) {
@@ -780,6 +783,9 @@ export class DiagramConnections {
         const blocked = this.editor.blocked(command.id, 'move');
         if (blocked) {
           return { diagnostics: [blocked] };
+        }
+        if (this.scene.connectors.get(command.id)?.routing?.status === 'external') {
+          return { diagnostics: [rule('The application owns the route of this connector.')] };
         }
         const next = this.applied(command);
         if (next.controls && (next.type !== 'bezier' || next.waypoints.length > 0)) {

@@ -3,6 +3,7 @@ import {
   type DiagramMatrix,
   boundsOfDiagramPoints,
   diagramDistance,
+  inflateDiagramBounds,
   invertDiagramMatrix,
   multiplyDiagramMatrix,
   nodeDiagramMatrix,
@@ -11,8 +12,10 @@ import {
   transformDiagramVector,
   unionDiagramBounds,
 } from './geometry';
-import type { DiagramBounds, DiagramConnector, DiagramEndpoint, DiagramModel, DiagramNode, DiagramPoint } from './model.types';
+import type { DiagramBounds, DiagramConnector, DiagramConnectorType, DiagramEndpoint, DiagramModel, DiagramNode, DiagramPoint } from './model.types';
 import { type DiagramPath, type DiagramPathSegment, diagramPathBounds, diagramPolylinePath } from './path';
+import { DiagramSpatialIndex } from './spatial-index';
+import { type DiagramConnectorRouting, type DiagramRoutingEnd, type DiagramRoutingOptions, type DiagramRoutingRequest, routeDiagramConnectors } from './routing';
 import { type DiagramShape, diagramNodeShape, diagramPortDirection, diagramPortPosition, diagramShapePolygon, dockDiagramShape } from './shapes';
 
 /** Why a record is not drawn. */
@@ -96,6 +99,8 @@ export interface DiagramSceneConnector {
   readonly worldBounds: DiagramBounds;
   /** Why it is not drawn, or `null`. */
   readonly hidden: DiagramHiddenReason | null;
+  /** How the path was routed; `null` for paths that are never routed (straight, polyline, explicit Bézier controls). */
+  readonly routing: DiagramConnectorRouting | null;
 }
 
 /** One page of a model, resolved for drawing, picking and export. */
@@ -112,6 +117,9 @@ export interface DiagramScene {
   readonly worldBounds: DiagramBounds | null;
 }
 
+/** Routing and path overrides of a scene that the application sets; never saved. */
+export type DiagramSceneSettings = Pick<DiagramSceneOptions, 'routing' | 'routes' | 'connectorKinds'>;
+
 /** Runtime sizes that override the model while drawing; they are never saved. */
 export interface DiagramSceneOptions {
   /** Measured body sizes by node id. */
@@ -120,6 +128,14 @@ export interface DiagramSceneOptions {
   readonly portMeasurements?: ReadonlyMap<string, DiagramPoint>;
   /** Transient bounds and rotation of nodes during a gesture, by node id. */
   readonly previews?: ReadonlyMap<string, { readonly bounds: DiagramBounds; readonly rotation: number }>;
+  /** Obstacle routing; on by default, routes are provisional while previews are shown. */
+  readonly routing?: DiagramRoutingOptions;
+  /** Paths owned by the application, in world units, by connector id; they replace routing and manual edits. */
+  readonly routes?: ReadonlyMap<string, DiagramPath>;
+  /** Path types that override the saved ones while drawing, by connector id. */
+  readonly connectorKinds?: ReadonlyMap<string, DiagramConnectorType>;
+  /** Set once deferred routing has run for the current state. */
+  readonly routingSettled?: boolean;
 }
 
 const BEZIER_HANDLE_MAX = 160;
@@ -345,17 +361,24 @@ function bezierPath(points: readonly DiagramPoint[], start: DiagramPoint, finish
   return { segments };
 }
 
-function routeConnector(connector: DiagramConnector, nodes: ReadonlyMap<string, DiagramSceneNode>, layerIndex: number, layerHidden: boolean, order: number): DiagramSceneConnector {
+function routeConnector(
+  connector: DiagramConnector,
+  nodes: ReadonlyMap<string, DiagramSceneNode>,
+  layerIndex: number,
+  layerHidden: boolean,
+  order: number,
+  kind: DiagramConnectorType = connector.type,
+): DiagramSceneConnector {
   const parent = connector.parentId ? nodes.get(connector.parentId) : undefined;
   const frame = parent?.transform ?? DIAGRAM_IDENTITY;
   const source = resolve(connector.source, nodes, frame);
   const target = resolve(connector.target, nodes, frame);
-  const waypoints = connector.type === 'straight' ? [] : connector.waypoints.map((point) => transformDiagramPoint(frame, point));
+  const waypoints = kind === 'straight' ? [] : connector.waypoints.map((point) => transformDiagramPoint(frame, point));
   const start = endPoint(source, waypoints[0] ?? target.anchor);
   const finish = endPoint(target, waypoints[waypoints.length - 1] ?? source.anchor);
   const points = [start, ...waypoints, finish];
   let path: DiagramPath;
-  switch (connector.type) {
+  switch (kind) {
     case 'orthogonal':
       path = diagramPolylinePath(orthogonalPoints(points, source.port?.direction ?? axisDirection(start, points[1])));
       break;
@@ -398,10 +421,146 @@ function routeConnector(connector: DiagramConnector, nodes: ReadonlyMap<string, 
     path,
     worldBounds: diagramPathBounds(path),
     hidden,
+    routing: null,
   };
 }
 
-function finish(build: Build, connectors: Map<string, DiagramSceneConnector>): DiagramScene {
+function routingEnd(build: Build, end: DiagramSceneEnd): DiagramRoutingEnd {
+  const owner = end.nodeId ? build.nodes.get(end.nodeId) : undefined;
+  if (!owner) {
+    return { point: end.point };
+  }
+  const port = end.portId ? owner.ports.find((candidate) => candidate.id === end.portId) : undefined;
+  return {
+    point: end.point,
+    nodeId: owner.id,
+    ...(port ? { portId: port.id, direction: port.direction } : {}),
+    bounds: owner.worldBounds,
+    centre: centre(owner),
+    transform: owner.transform,
+  };
+}
+
+function related(build: Build, nodeId: string | undefined, into: Set<string>): void {
+  if (!nodeId) {
+    return;
+  }
+  let current: string | undefined = nodeId;
+  while (current && !into.has(current)) {
+    into.add(current);
+    current = build.nodes.get(current)?.node.parentId;
+  }
+  const stack = [...(build.nodes.get(nodeId)?.childIds ?? [])];
+  while (stack.length > 0) {
+    const id = stack.pop() as string;
+    into.add(id);
+    stack.push(...(build.nodes.get(id)?.childIds ?? []));
+  }
+}
+
+const ROUTED_BASE = new WeakMap<DiagramSceneConnector, string>();
+
+function overlaps(a: DiagramBounds, b: DiagramBounds): boolean {
+  return a.x <= b.x + b.width && b.x <= a.x + a.width && a.y <= b.y + b.height && b.y <= a.y + a.height;
+}
+
+function applyRouting(build: Build, connectors: Map<string, DiagramSceneConnector>, previous?: DiagramScene, touched?: ReadonlySet<string>): void {
+  const options = build.options;
+  for (const [id, path] of options.routes ?? []) {
+    const entry = connectors.get(id);
+    if (entry) {
+      connectors.set(id, { ...entry, path, worldBounds: diagramPathBounds(path), routing: { status: 'external', issues: [] } });
+    }
+  }
+  const routing = options.routing ?? {};
+  if (routing.enabled === false && !routing.bus) {
+    return;
+  }
+  const provisional = (!!routing.deferred && !options.routingSettled) || (options.previews?.size ?? 0) > 0;
+  const margin = (routing.searchMargin ?? 100) + (routing.clearance ?? 10) * 2;
+  const dirty: DiagramBounds[] = [];
+  if (previous && touched) {
+    for (const id of touched) {
+      const before = previous.nodes.get(id)?.worldBounds;
+      const after = build.nodes.get(id)?.worldBounds;
+      if (before) {
+        dirty.push(before);
+      }
+      if (after) {
+        dirty.push(after);
+      }
+    }
+  }
+  const requests: DiagramRoutingRequest[] = [];
+  const fixed: DiagramPath[] = [];
+  const bases = new Map<string, string>();
+  for (const entry of connectors.values()) {
+    if (entry.hidden) {
+      continue;
+    }
+    const kind = options.connectorKinds?.get(entry.id) ?? entry.connector.type;
+    const eligible = entry.routing === null && (kind === 'orthogonal' || (kind === 'bezier' && !entry.connector.controls));
+    if (!eligible) {
+      fixed.push(entry.path);
+      continue;
+    }
+    const base = JSON.stringify(entry.path);
+    const before = previous && touched && !routing.bus ? previous.connectors.get(entry.id) : undefined;
+    if (
+      before &&
+      before.connector === entry.connector &&
+      ROUTED_BASE.get(before) === base &&
+      (before.routing?.status === 'provisional') === provisional &&
+      !dirty.some((box) => overlaps(box, inflateDiagramBounds(unionDiagramBounds([before.worldBounds, entry.worldBounds]) as DiagramBounds, margin)))
+    ) {
+      connectors.set(entry.id, before);
+      fixed.push(before.path);
+      continue;
+    }
+    bases.set(entry.id, base);
+    const frame = (entry.connector.parentId ? build.nodes.get(entry.connector.parentId)?.transform : undefined) ?? DIAGRAM_IDENTITY;
+    const ignore = new Set<string>();
+    related(build, entry.source.nodeId, ignore);
+    related(build, entry.target.nodeId, ignore);
+    requests.push({
+      id: entry.id,
+      type: kind,
+      base: entry.path,
+      waypoints: entry.connector.waypoints.map((point) => transformDiagramPoint(frame, point)),
+      explicitControls: false,
+      source: routingEnd(build, entry.source),
+      target: routingEnd(build, entry.target),
+      ignore,
+    });
+  }
+  if (requests.length === 0) {
+    return;
+  }
+  const index = new DiagramSpatialIndex();
+  if (!provisional) {
+    for (const node of build.nodes.values()) {
+      if (node.hidden === null && !node.node.frame) {
+        index.set(node.id, node.worldBounds);
+      }
+    }
+  }
+  const obstaclesIn = (bounds: DiagramBounds) => index.search(bounds).map((id) => ({ id, bounds: (build.nodes.get(id) as DiagramSceneNode).worldBounds }));
+  const results = routeDiagramConnectors(requests, obstaclesIn, fixed, routing, provisional);
+  for (const [id, result] of results) {
+    const entry = connectors.get(id) as DiagramSceneConnector;
+    const before = previous?.connectors.get(id);
+    if (before && before.connector === entry.connector && before.routing?.status === result.routing.status && JSON.stringify(before.path) === JSON.stringify(result.path)) {
+      connectors.set(id, before);
+    } else {
+      const routed = { ...entry, path: result.path, worldBounds: diagramPathBounds(result.path), routing: result.routing };
+      ROUTED_BASE.set(routed, bases.get(id) as string);
+      connectors.set(id, routed);
+    }
+  }
+}
+
+function finish(build: Build, connectors: Map<string, DiagramSceneConnector>, previous?: DiagramScene, touched?: ReadonlySet<string>): DiagramScene {
+  applyRouting(build, connectors, previous, touched);
   const visible = [...build.nodes.values()].filter((node) => node.hidden === null).map((node) => node.worldBounds);
   const lines = [...connectors.values()].filter((connector) => connector.hidden === null).map((connector) => connector.worldBounds);
   return {
@@ -422,7 +581,9 @@ function connectorsOf(build: Build, previous?: DiagramScene, keep?: (connector: 
     }
     const kept = previous && keep?.(connector) ? previous.connectors.get(connector.id) : undefined;
     const layerHidden = build.layerVisible.get(connector.layerId) === false;
-    connectors.set(connector.id, kept && kept.connector === connector ? kept : routeConnector(connector, build.nodes, build.layerIndex.get(connector.layerId) ?? 0, layerHidden, order));
+    const kind = build.options.connectorKinds?.get(connector.id);
+    const fresh = () => routeConnector(connector, build.nodes, build.layerIndex.get(connector.layerId) ?? 0, layerHidden, order, kind);
+    connectors.set(connector.id, kept && kept.connector === connector && kept.routing === null ? kept : fresh());
     order += 1;
   }
   return connectors;
@@ -515,7 +676,7 @@ export function updateDiagramScene(
     !touched.has(connector.parentId ?? '') &&
     !(connector.source.kind === 'node' && touched.has(connector.source.nodeId)) &&
     !(connector.target.kind === 'node' && touched.has(connector.target.nodeId));
-  return finish(build, connectorsOf(build, previous, keep));
+  return finish(build, connectorsOf(build, previous, keep), previous, new Set([...touched, ...changedIds]));
 }
 
 /** Resolves a connector record that may not be saved (a preview) against a scene. */

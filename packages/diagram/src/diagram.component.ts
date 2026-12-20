@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ErrorHandler,
+  afterRenderEffect,
   computed,
   contentChildren,
   effect,
@@ -29,6 +30,7 @@ import {
   type DiagramModelInput,
   type DiagramNavigationOptions,
   DiagramSceneCache,
+  type DiagramSceneSettings,
   DiagramSession,
   type DiagramSessionState,
   type DiagramStore,
@@ -72,6 +74,7 @@ export class TxDiagram {
   readonly editingOptions = input<DiagramEditingOptions>({});
   readonly aidOptions = modelSignal<DiagramAidOptions>({ snap: true });
   readonly connectionOptions = input<DiagramConnectionOptions>({});
+  readonly sceneOptions = input<DiagramSceneSettings>({});
   readonly connectionType = modelSignal<DiagramConnectorType>('polyline');
   readonly text = input<Partial<TxDiagramText>>({});
   readonly commit = output<DiagramCommit>();
@@ -123,7 +126,10 @@ export class TxDiagram {
   readonly sceneCache = computed<DiagramSceneCache | null>(() => {
     const store = this.activeStore();
     const pageId = this.activePageId();
-    return store && pageId ? new DiagramSceneCache(store, pageId) : null;
+    if (!store || !pageId) {
+      return null;
+    }
+    return new DiagramSceneCache(store, pageId, untracked(this.sceneOptions));
   });
 
   /** Interaction session of the shown page. */
@@ -243,6 +249,20 @@ export class TxDiagram {
         stop();
         connections.dispose();
       });
+    });
+    effect(() => {
+      const settings = this.sceneOptions();
+      const cache = untracked(this.sceneCache);
+      if (cache && cache.sceneSettings !== settings) {
+        cache.setSceneSettings(settings);
+      }
+    });
+    afterRenderEffect(() => {
+      this.scene();
+      const cache = untracked(this.sceneCache);
+      if (cache?.routingPending) {
+        cache.settleRouting();
+      }
     });
     effect(() => {
       const options = this.connectionOptions();
