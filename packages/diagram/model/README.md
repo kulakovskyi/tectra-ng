@@ -45,6 +45,7 @@ if (store.ok) {
 | createDiagramSymbolNode(definition, input) | A node of type `symbol` with the reference, the boundary and the ports `<id>-<key>`; `embed` saves the definition in the node |
 | diagramSymbolReference(node) / resolveDiagramSymbol(node, registry) | The symbol reference of a node, and the definition it shows (registered, else embedded) |
 | diagnostic(code, path, message) / success(value) / failure(diagnostics) | Builders of diagnostics and results for your own commands |
+| diagramDataIdentity(record) | The binding identity `{ namespace, kind, id }` of a bound record, or `null` |
 | routeDiagramConnector(scene, connector) | Resolves a connector record that is not saved (a preview) against a scene |
 | routeDiagramConnectors(requests, obstaclesIn, fixed, options, provisional) | The router behind the scene: bounded A* on a sparse grid around obstacles, rounded corridors for Bézier, separation of parallel runs, bridges and shared buses; a failed search keeps the unrouted path with `blocked` or `budget` |
 | diagramNodeShape(type) / containsDiagramShape(…) / dockDiagramShape(…) / diagramShapePolygon(…) | Outlines of nodes: rectangle, ellipse, diamond; hit test, docking point of a connector without a port, polygon |
@@ -83,6 +84,8 @@ if (store.ok) {
 | new DiagramStructure(cache, editor) | Structure commands: `execute(command)`, `availability(command)` |
 | new DiagramSwimlanes(store, editor) | Swimlane commands: `execute(command)`, `availability(command)`, `poolOf(id)` |
 | new DiagramSymbolRegistry() | Symbols for diagrams: `register(definition, replace?)` returns a lease (a stale lease never removes a replacement), `get(id)`, `snapshot()`, `subscribe(listener)`, `dispose()` |
+| new DiagramDataController(store, mapping) | Binds rows to nodes and connectors: `refresh({ nodes, edges })` (a complete snapshot of the namespace, one undo step or `noop`), `load(loader)` latest-wins, `retryLoad()`, `mutate(mutation, writer)` with idempotency keys, `recordId(businessId, kind)`, `cancel()`, `dispose()`, `state`, `subscribe(listener)` |
+| new DiagramPersistenceController(store, codec?) | `save(saver)` (marks the store saved after the exact bytes are confirmed), `retry()`, `load(loader)`, `import(text)` (one undoable import, migrations through the codec), `cancel()`, `dispose()`, `state`, `subscribe(listener)` |
 | new DiagramSpatialIndex() | A dynamic R-tree of ids: `set(id, bounds)`, `remove(id)`, `search(bounds)`, `clear()`, `size` |
 
 ## Constants
@@ -94,6 +97,7 @@ if (store.ok) {
 | DIAGRAM_CLIPBOARD_LIMITS | `{ textLength: 8000000, nodes: 1000, connectors: 4000 }` — ceilings of clipboard content |
 | DIAGRAM_COLLAPSED_LANE_SIZE | 32, the size of a collapsed lane |
 | DIAGRAM_SYMBOL_LIMITS | `{ graphics: 256, ports: 64, pathLength: 32768, pathCommands: 1024, dimension: 4096, coordinate: 65536, pngBytes: 1048576, svgLength: 131072, registrations: 512 }` |
+| DIAGRAM_DATA_LIMITS | `{ nodes: 1000, edges: 4000, depth: 32, mutationKeys: 1000 }` |
 | DIAGRAM_CLIPBOARD_FORMAT | `tectra.diagram.fragment`, the format tag of clipboard text |
 | DIAGRAM_BUILT_IN_NODE_TYPES | Node types the package draws itself |
 | DIAGRAM_RESERVED_EXTENSIONS | Extension keys the package owns (`txSymbol`, `txEmbeddedSymbol`, `txSymbolPort`, `txNotation`, `txData`) |

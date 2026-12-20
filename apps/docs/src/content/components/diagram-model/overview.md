@@ -3,7 +3,7 @@ category: Diagram
 source: packages/diagram/model
 package: @tectra-ng/diagram/model
 import: createDiagramStore
-examples: transactions, short-input, scene, controlled-store, save-and-load
+examples: transactions, short-input, scene, controlled-store, save-and-load, data-binding, persistence-controller
 ---
 # Diagram model and store
 

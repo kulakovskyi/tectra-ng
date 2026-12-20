@@ -154,10 +154,10 @@ Done 2026-12-20: diagram tokens (`diagram.tokens.ts`, light / dark), `tx-diagram
 - [x] Pages switcher, layers list (visibility, lock, order, add, remove with relocation), explorer tree, overview (map with click and keys), selection actions, context menu (`tx-context-menu`), tooltip, user handle
 - [x] Swimlane properties, persistence panel (save / open file / import JSON / status); layout settings and the output panel come with 15.16 and 15.17
 
-## 15.14 Data binding and persistence ⬜
+## 15.14 Data binding and persistence ✅
 
-- [ ] `DiagramDataController` (namespace, id, node / edge templates, hierarchy by containment or connectors, field ownership, full-snapshot refresh as one undo entry, loader with latest-wins, writer with idempotency keys; limits 1,000 nodes, 4,000 edges)
-- [ ] `DiagramPersistenceController` (save with exact-bytes acknowledgement, load, import, retry, cancel; migration codec)
+- [x] `DiagramDataController` (namespace, id, node / edge templates, hierarchy by containment or connectors, field ownership, full-snapshot refresh as one undo entry, loader with latest-wins, writer with idempotency keys; limits 1,000 nodes, 4,000 edges)
+- [x] `DiagramPersistenceController` (save with exact-bytes acknowledgement, load, import, retry, cancel; migration codec)
 
 ## 15.15 Virtualization and performance ⬜
 

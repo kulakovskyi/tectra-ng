@@ -1,0 +1,1 @@
+`DiagramDataController` binds rows of your service to nodes and connectors: every `refresh` is the complete snapshot of a namespace and one undo step; owned fields follow the rows, the rest (here the position) keeps local edits. Rename, add or remove a person, then drag a card and refresh again.

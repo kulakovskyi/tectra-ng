@@ -26,3 +26,5 @@ export * from './src/structure';
 export * from './src/swimlanes';
 export * from './src/search';
 export * from './src/symbols';
+export * from './src/data';
+export * from './src/persistence';

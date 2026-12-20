@@ -85,4 +85,33 @@ test.describe('diagram model', () => {
     await root.getByRole('button', { name: 'Load', exact: true }).click();
     await expect(root.getByText('Loaded 0 node(s).')).toBeVisible();
   });
+
+  test('binds rows and saves through a provider', async ({ page }) => {
+    const binding = example(page, 'data-binding');
+    await binding.locator('tx-diagram-viewport').scrollIntoViewIfNeeded();
+    await expect(binding.locator('.status')).toHaveText('3 rows · 3 nodes · last refresh committed');
+    await binding.getByRole('button', { name: 'Add a person' }).click();
+    await binding.getByRole('button', { name: 'Rename Ada' }).click();
+    await expect(binding.locator('tx-diagram-node').first()).toContainText('Ada Lovelace');
+    await expect(binding.locator('.status')).toHaveText('4 rows · 4 nodes · last refresh committed');
+
+    const files = example(page, 'persistence-controller');
+    await files.locator('tx-diagram-viewport').scrollIntoViewIfNeeded();
+    await files.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(files.locator('.status')).toContainText('saved · everything saved', { timeout: 5000 });
+    await files.getByText('Server fails', { exact: true }).click();
+    const note = await files.locator('[data-node-id="draft"]').boundingBox();
+    if (!note) {
+      throw new Error('note');
+    }
+    await page.mouse.move(note.x + 50, note.y + 40);
+    await page.mouse.down();
+    await page.mouse.move(note.x + 150, note.y + 60, { steps: 5 });
+    await page.mouse.up();
+    await files.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(files.locator('.status')).toContainText('The server is down', { timeout: 5000 });
+    await files.getByText('Server fails', { exact: true }).click();
+    await files.getByRole('button', { name: 'Retry' }).click();
+    await expect(files.locator('.status')).toContainText('everything saved', { timeout: 5000 });
+  });
 });
