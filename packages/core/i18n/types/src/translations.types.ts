@@ -938,6 +938,22 @@ export interface TxTranslations {
   orgChartCollapse: string;
   /** Accessible name of the org chart toolbar overflow menu. */
   orgChartMore: string;
+  /** Accessible name of a diagram canvas without a label. */
+  diagramLabel: string;
+  /** Keyboard instructions of a diagram canvas, read as its description. */
+  diagramInstructions: string;
+  /** Live status of a diagram canvas; takes `{count}` (selected items). */
+  diagramStatus: string;
+  /** Accessible name of a selected diagram item; takes `{name}`. */
+  diagramSelected: string;
+  /** Accessible name of a diagram connector; takes `{source}` and `{target}`. */
+  diagramConnection: string;
+  /** Name of a connector end that is not attached to a node. */
+  diagramFreePoint: string;
+  /** Accessible name of a port; takes `{name}` (the port) and `{node}`. */
+  diagramPort: string;
+  /** Text of a diagram node whose type or symbol cannot be rendered. */
+  diagramUnavailable: string;
   /** Label of the success class of the HTTP status tag (2xx). */
   httpStatusOk: string;
   /** Label of the redirect class of the HTTP status tag (3xx). */

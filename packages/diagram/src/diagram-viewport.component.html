@@ -1,0 +1,44 @@
+@if (grid()) {
+  <svg class="tx-diagram-grid" aria-hidden="true" [class]="passThrough().grid?.class" [style]="passThrough().grid?.style">
+    <defs>
+      <pattern patternUnits="userSpaceOnUse" [attr.id]="gridId" [attr.x]="viewport().x" [attr.y]="viewport().y" [attr.width]="gridSize()" [attr.height]="gridSize()">
+        <path [attr.d]="'M ' + gridSize() + ' 0 L 0 0 0 ' + gridSize()" />
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" [attr.fill]="'url(#' + gridId + ')'" />
+  </svg>
+}
+<div class="tx-diagram-world" [class]="passThrough().world?.class" [style]="passThrough().world?.style" [style.transform]="worldTransform()">
+  @for (item of connectors(); track item.entry.id) {
+    <tx-diagram-connector
+      [class]="passThrough().connector?.class"
+      [style]="passThrough().connector?.style"
+      [entry]="item.entry"
+      [zIndex]="item.z"
+      [selected]="selected().has(item.entry.id)"
+      [hovered]="state()?.hoveredId === item.entry.id"
+      [focused]="state()?.focusedId === item.entry.id"
+      [ariaLabel]="connectorName(item.entry)"
+    />
+  }
+  @for (item of nodes(); track item.entry.id) {
+    <tx-diagram-node
+      [class]="passThrough().node?.class"
+      [style]="passThrough().node?.style"
+      [entry]="item.entry"
+      [zIndex]="item.z"
+      [template]="isUnavailable(item.entry) ? null : templateFor(item.entry)"
+      [component]="isUnavailable(item.entry) ? null : componentFor(item.entry)"
+      [selected]="selected().has(item.entry.id)"
+      [hovered]="state()?.hoveredId === item.entry.id"
+      [focused]="state()?.focusedId === item.entry.id"
+      [zoom]="viewport().zoom"
+      [name]="nodeName(item.entry)"
+      [selectedText]="texts().diagramSelected"
+      [unavailable]="isUnavailable(item.entry)"
+      [unavailableText]="texts().diagramUnavailable"
+    />
+  }
+</div>
+<ng-content />
+<div class="tx-diagram-status" aria-live="polite" [class]="passThrough().status?.class" [style]="passThrough().status?.style">{{ status() }}</div>

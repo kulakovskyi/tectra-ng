@@ -69,21 +69,23 @@ Done 2026-12-20 in `diagram/model`: transforms, outlines and docking, ports, con
 - [x] Own dynamic R-tree (`DiagramSpatialIndex`) for `query(bounds)` and `pick(point, tolerance)`: stroke tolerance, frames picked on the border, clipped content only inside its container, connectors over container bodies
 - [x] Runtime measurements of node bodies and ports (`setMeasurement`, `setPortMeasurement`), never saved
 
-## 15.3 Canvas — `tx-diagram` + `tx-diagram-viewport` ⬜
+## 15.3 Canvas — `tx-diagram` + `tx-diagram-viewport` ✅
 
-- [ ] Paint contexts: `edgeLayer` `below` / `endpoint` / `above` with nested container contexts; picking follows the same order
-- [ ] Label anchors in the scene, label metrics from the DOM, measurement epochs, `invalidate(ids?)`, re-measure after fonts load, estimated metrics on the server
-- [ ] Root: `[value]` (managed store, `commit` output) xor `[store]`; `[pageId]`, `[symbols]`, `[editingOptions]`, `[connectionOptions]`, `[connectionType]` (two-way), `[aidOptions]` (two-way), `[navigationOptions]`, `[sceneOptions]`, `[commands]`, `[commandShortcuts]`, `[contentAvailability]`, `[text]` overrides; `store()`, `session()`, `interaction()` (selected, focused, tool, viewport, size, edit result), `scene()`, `routingState()`, `measurements`, `followLink`; `navigatePage` output
-- [ ] Viewport: `label`, explicit height, grid / guides overlays, world layer, layers, `autoFit`, `initialFrame`, `portHitRadius` (22), `edgeLayer`, `virtualization`, `exportSource()`; projected world-space content slot (custom SVG behind nodes)
-- [ ] Nodes: built-in shapes rectangle / ellipse / diamond / text / note / frame / container; `*txDiagramNode="'type'; let node"` templates and `txDiagramNodeComponent` registration (`DIAGRAM_NODE_CONTEXT`: `node`, `geometry`, actions), fallback template; content clipped to the shape; `txDiagramField` for saved fields (draft on focus, commit on blur / Enter, Escape cancels, IME safe); node content part with header / body / footer
-- [ ] Ports: fixed, dynamic, measured; custom port controls (`*txDiagramNodePorts`, `[txDiagramPort]`); visibility on hover / selection / focus
-- [ ] Connectors: four path types, endpoint markers (arrow, open arrow, diamond, open diamond, circle, open circle, slash, hollow triangle, hollow diamond, crow's foot with cardinality), `size`, dash patterns (1–8 values, round dots for zero dashes, continuous through bends), line caps, midpoint adornment (upright, from the arc-length midpoint), tangent-oriented markers
-- [ ] Labels: node labels (centred inside, positioned, multi-line, multiple per owner) and connector labels along the path (fraction, normal and tangent offsets, horizontal / tangent / upright)
-- [ ] Data attributes on every part (`data-node-id`, `data-node-type`, `data-connector-id`, `data-port-id`, `data-label-id`, `data-layer-id`, `data-selected`, …) and a live status region ("idle. 1 selected. select mode.")
-- [ ] Server rendering: the scene from authored bounds, no measurement on the server, identical markup after hydration
+Done 2026-12-20: diagram tokens (`diagram.tokens.ts`, light / dark), `tx-diagram` (store from `value` or borrowed `store`, page, scene cache and session as signals, `commit`), `tx-diagram-viewport` (grid, camera, paint order, status), node and connector views, marker / adornment / label geometry in `diagram/model`, `DiagramSession` (camera, selection, focus, hover, tool), texts in `us` and `ua`; docs page Diagram with eight examples, unit tests and e2e.
+
+- [x] Paint contexts: `edgeLayer` `below` (nested container contexts) / `endpoint` / `above`; hovered and selected connectors rise among their peers
+- [x] Root: `[value]` (managed store, reload on a new object, invalid input reported through the `ErrorHandler` while the previous store stays) xor `[store]` (borrowed, never disposed); `[pageId]`, `[navigationOptions]`, `[contentAvailability]` (placeholder for unknown types and symbols), `[text]` overrides; `activeStore()`, `model()`, `activePageId()`, `scene()`, `session()`, `interaction()`; `commit` output
+- [x] Viewport: `label`, explicit height, grid overlay that follows the camera, world layer, `autoFit`, `edgeLayer`, `dt` / `pt` / `ptOptions` / `unstyled`
+- [x] Nodes: built-in rectangle / ellipse / diamond / text / note / frame / container; `txDiagramNode` templates and `txDiagramNodeComponent` (`TX_DIAGRAM_NODE`), fallback for every other type, content clipped to the shape and to clipping containers; `txDiagramField` for saved fields (draft, Enter / blur saves one undo step, Escape restores, IME safe); `tx-diagram-node-content` with header / body / footer
+- [x] Ports drawn at their positions, shown on hover, selection and focus
+- [x] Connectors: four path types, all end markers (arrow, open arrow, diamond, open diamond, circle, open circle, slash, hollow triangle, hollow diamond, crow's foot with cardinality), dash patterns and caps, midpoint adornment (upright, at the middle of the length), tangent-oriented markers
+- [x] Labels: node labels (centred inside, positioned, aligned, rotated, multi-line, several per node) and connector labels along the path (fraction, normal and tangent offsets, horizontal / tangent / upright)
+- [x] Data attributes on every part (`data-node-id`, `data-node-type`, `data-shape`, `data-connector-id`, `data-port-id`, `data-label-id`, `data-selected`, `data-hovered`, `data-focused`, …) and a polite live status
+- [x] Server rendering: the docs page prerenders the canvas with the same markup; no layout shift after hydration (the camera moves by transform only)
 
 ## 15.4 Navigation ⬜
 
+- [ ] Root inputs of editing: `[editingOptions]`, `[connectionOptions]`, `[connectionType]` (two-way), `[aidOptions]` (two-way), `[sceneOptions]`, `[commands]`, `[commandShortcuts]`; viewport `portHitRadius` (22), `virtualization`, `exportSource()`, a world-space content slot
 - [ ] Pan (wheel / trackpad, Pan tool, middle button, touch drag on empty canvas), zoom (Ctrl / ⌘ + wheel at the pointer, pinch, `+` / `−` by ×1.2), range 0.1–4, `fitMaxZoom`, `scrollBounds`
 - [ ] Screen ↔ world through the full inverse of the rendered transform (no DPR): `screenToWorld`, `worldToScreen`
 - [ ] `panBy`, `zoomAt(zoom, anchor?)`, `fit(ids?, padding = 32)`, `reveal(id)`, `frame(id, { minZoom: 0.9, padding: 16 })`, Home / End / PageUp / PageDown; navigation works read-only and never writes history
@@ -112,6 +114,7 @@ Done 2026-12-20 in `diagram/model`: transforms, outlines and docking, ports, con
 - [ ] Rules: `allowDangling`, `allowSelfLoops`, `allowCycles`, `nodeTypes` matrix, `nodeCapacities`; port direction, type tags, capacity; rejection diagnostics without a partial connector
 - [ ] Approval: `requireApproval`, request `{ id, revision, command }`, `resolve(id, accepted)`, stale on any change
 - [ ] Edit: endpoint reconnect (pointer and keyboard), polyline bends (move, insert with the plus handle, remove with Delete), orthogonal segments (perpendicular drag, 6px alignment snap, 1 / 10 unit keys, cleanup of redundant points), Bézier controls with tangent guides; path type conversion (Polyline ↔ Orthogonal keeps bends, Reset manual path); occupied port policies `reject` / `detach` / `delete`
+- [ ] Custom port controls (`*txDiagramNodePorts`, `[txDiagramPort]`) that measure their anchor and start connections
 - [ ] Connection session API: `getSnapshot`, `availability`, `begin` / `update` / `finish` / `cancel`, `execute` (`create`, `reconnect`, `path`, `decorate`, `adorn`, `port`, `composite`), handles
 
 ## 15.8 Routing ⬜
@@ -158,6 +161,7 @@ Done 2026-12-20 in `diagram/model`: transforms, outlines and docking, ports, con
 
 ## 15.15 Virtualization and performance ⬜
 
+- [ ] Measured node content (`measureNodes`) and label metrics from the DOM, measurement epochs, `invalidate(ids?)`, re-measure after fonts load
 - [ ] Rich budgets (160 nodes / 300 connectors), overscan 160, hysteresis 96, overview below zoom 0.35 drawn as aggregate SVG, pinned focus / editor / gesture; the 1,000-node / 1,935-connector demo stays smooth; a 10,000-node / 20,000-connector demo (search + reveal of a remote node) works with at most 160 / 300 mounted views; frame time and heap measured and written down
 - [ ] Performance page: numbers we measured, routing and layout budgets
 

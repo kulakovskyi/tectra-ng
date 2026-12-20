@@ -1,0 +1,1 @@
+`tx-diagram-node-content` lays out a card with a header, a body and a footer; `txDiagramField` on a native field edits a value of the node's `data` — saved on blur or Enter as one undo step, Escape brings the saved value back.

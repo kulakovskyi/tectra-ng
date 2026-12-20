@@ -13,3 +13,5 @@ export * from './src/path';
 export * from './src/spatial-index';
 export * from './src/scene';
 export * from './src/scene-cache';
+export * from './src/connector-graphics';
+export * from './src/session';

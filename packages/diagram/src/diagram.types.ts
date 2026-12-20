@@ -1,0 +1,28 @@
+import type { TxTranslations } from '@tectra-ng/core/i18n/types';
+import type { DiagramNode, DiagramSceneNode } from '@tectra-ng/diagram/model';
+
+/** Parts of the diagram canvas that take `pt` classes and styles. */
+export type TxDiagramPart = 'root' | 'grid' | 'world' | 'node' | 'shape' | 'content' | 'label' | 'port' | 'connector' | 'connectorLabel' | 'status';
+
+/** Paint order of connectors among node bodies: behind child bodies (`below`), above their own ends (`endpoint`) or over every body of the layer (`above`). */
+export type TxDiagramEdgeLayer = 'below' | 'endpoint' | 'above';
+
+/** Context of a node template. */
+export interface TxDiagramNodeContext {
+  /** The saved node. */
+  readonly $implicit: DiagramNode;
+  /** The saved node. */
+  readonly node: DiagramNode;
+  /** The node as drawn: boxes, transform, ports, visibility. */
+  readonly geometry: DiagramSceneNode;
+  /** Whether the node is selected. */
+  readonly selected: boolean;
+  /** Current zoom of the canvas, for content that keeps a readable size. */
+  readonly zoom: number;
+}
+
+/** Texts a diagram renders for assistive technology; `text` on `tx-diagram` overrides them per diagram. */
+export type TxDiagramText = Pick<
+  TxTranslations,
+  'diagramLabel' | 'diagramInstructions' | 'diagramStatus' | 'diagramSelected' | 'diagramConnection' | 'diagramFreePoint' | 'diagramPort' | 'diagramUnavailable'
+>;
