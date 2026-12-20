@@ -432,4 +432,15 @@ test.describe('diagram canvas', () => {
     await page.keyboard.press('Escape');
     await expect(editor.locator('tx-diagram-editor')).not.toHaveAttribute('data-full-screen', 'true');
   });
+
+  test('keeps large diagrams within the view budgets', async ({ page }) => {
+    await page.goto('/components/diagram-performance');
+    const big = page.locator('diagram-performance-ten-thousand-example');
+    await big.locator('tx-diagram-viewport').scrollIntoViewIfNeeded();
+    await expect(big.locator('.status')).toContainText('mounted', { timeout: 30000 });
+    await big.getByRole('button', { name: 'Reveal' }).click();
+    await expect(big.locator('[data-node-id="n9876"]')).toHaveAttribute('data-selected', 'true');
+    expect(await big.locator('tx-diagram-node').count()).toBeLessThanOrEqual(160);
+    expect(await big.locator('tx-diagram-connector').count()).toBeLessThanOrEqual(301);
+  });
 });

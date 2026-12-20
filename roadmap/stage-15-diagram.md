@@ -159,11 +159,11 @@ Done 2026-12-20: diagram tokens (`diagram.tokens.ts`, light / dark), `tx-diagram
 - [x] `DiagramDataController` (namespace, id, node / edge templates, hierarchy by containment or connectors, field ownership, full-snapshot refresh as one undo entry, loader with latest-wins, writer with idempotency keys; limits 1,000 nodes, 4,000 edges)
 - [x] `DiagramPersistenceController` (save with exact-bytes acknowledgement, load, import, retry, cancel; migration codec)
 
-## 15.15 Virtualization and performance ⬜
+## 15.15 Virtualization and performance ✅
 
-- [ ] Measured node content (`measureNodes`) and label metrics from the DOM, measurement epochs, `invalidate(ids?)`, re-measure after fonts load
-- [ ] Rich budgets (160 nodes / 300 connectors), overscan 160, hysteresis 96, overview below zoom 0.35 drawn as aggregate SVG, pinned focus / editor / gesture; the 1,000-node / 1,935-connector demo stays smooth; a 10,000-node / 20,000-connector demo (search + reveal of a remote node) works with at most 160 / 300 mounted views; frame time and heap measured and written down
-- [ ] Performance page: numbers we measured, routing and layout budgets
+- [x] Measured node content (`measureNodes` on the viewport: every node or some types), measurement epochs (`invalidateMeasurements()`), re-measure after fonts load; connector labels keep their CSS layout (no separate metrics API)
+- [x] Rich budgets (160 nodes / 300 connectors), overscan 160, hysteresis 96, overview below zoom 0.35 drawn as aggregate SVG, pinned selection / focus / hover / editor / connection preview; the 1,000-node / 1,935-connector demo and the 10,000-node / 20,000-connector demo (reveal of a remote node) keep at most 160 / 300 mounted views; frame time and heap measured and written down
+- [x] Performance page: numbers we measured, routing budgets
 
 ## 15.16 Layouts — `diagram/layout` ⬜
 

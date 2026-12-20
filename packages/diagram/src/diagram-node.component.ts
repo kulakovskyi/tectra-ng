@@ -1,8 +1,9 @@
 import { NgComponentOutlet, NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, Injector, TemplateRef, type Type, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, TemplateRef, type Type, afterNextRender, computed, effect, inject, input, untracked } from '@angular/core';
 import { type DiagramLabel, type DiagramSceneNode, type DiagramSymbolDefinition, diagramShapePolygon, invertDiagramMatrix, transformDiagramPoint } from '@tectra-ng/diagram/model';
 import { TX_DIAGRAM_NODE, type TxDiagramNodeState } from './diagram-node-context';
 import { TxDiagramSymbolView } from './diagram-symbol.component';
+import { TxDiagram } from './diagram.component';
 import type { TxDiagramBand, TxDiagramNodeContext, TxDiagramNodePortsContext } from './diagram.types';
 import { injectTokens } from '@tectra-ng/core/config';
 import { DIAGRAM_THEME } from './diagram.theme';
@@ -107,6 +108,7 @@ const LABEL_BASELINE = { top: '0%', middle: '-50%', bottom: '-100%', baseline: '
     '[attr.data-selected]': 'selected()',
     '[attr.data-hovered]': 'hovered() || null',
     '[attr.data-ports-active]': 'portsActive() || null',
+    '[attr.data-measure]': 'measure() || null',
     '[attr.data-symbol]': 'symbol()?.id ?? null',
     '[attr.data-band]': 'entry().node.pool ? "pool" : entry().node.laneOf ? "lane" : null',
     '[attr.data-collapsed]': 'band()?.collapsed || null',
@@ -153,8 +155,44 @@ export class TxDiagramNodeView {
   readonly injector = Injector.create({ providers: [{ provide: TX_DIAGRAM_NODE, useValue: this.state }], parent: inject(Injector) });
   readonly band = input<TxDiagramBand | null>(null);
   readonly symbol = input<DiagramSymbolDefinition | null>(null);
+  readonly measure = input(false);
+  private readonly root = inject(TxDiagram, { optional: true });
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private observer: ResizeObserver | null = null;
   readonly labels = computed(() => (this.band() ? [] : this.entry().node.labels));
   readonly ariaLabel = computed(() => (this.selected() ? this.selectedText().replace('{name}', this.name()) : this.name()));
+
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+    destroyRef.onDestroy(() => {
+      this.observer?.disconnect();
+      if (untracked(this.measure)) {
+        this.root?.sceneCache()?.setMeasurement(untracked(this.entry).id, null);
+      }
+    });
+    afterNextRender(() => {
+      effect(
+        () => {
+          const measure = this.measure();
+          this.root?.measurementEpoch();
+          const id = this.entry().id;
+          this.observer?.disconnect();
+          this.observer = null;
+          const content = this.element.querySelector<HTMLElement>('.tx-diagram-node-content');
+          if (!measure || !content) {
+            return;
+          }
+          const write = () => untracked(() => this.root?.sceneCache()?.setMeasurement(id, { width: Math.max(1, Math.ceil(content.offsetWidth)), height: Math.max(1, Math.ceil(content.offsetHeight)) }));
+          write();
+          if (typeof ResizeObserver !== 'undefined') {
+            this.observer = new ResizeObserver(write);
+            this.observer.observe(content);
+          }
+        },
+        { injector: this.injector },
+      );
+    });
+  }
 
   readonly transform = computed(() => {
     const { transform: m, localBounds: box } = this.entry();

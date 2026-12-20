@@ -69,6 +69,7 @@ Its own package — `tectra-ng` does not include it yet.
 | followLink(nodeId) | Follows the page link of a node (emits `navigatePage`); returns whether it has one |
 | nodeSymbols() | Symbol definitions of the symbol nodes, by node id (`null` when missing) |
 | owns(element) | Whether a canvas element belongs to this diagram |
+| invalidateMeasurements() | Measures node content again |
 | insert(spec, at?) | Creates a node of `spec.type` at the centre of the visible area (or at a world point), selects and focuses it |
 
 ## Inputs — tx-diagram-viewport
@@ -78,6 +79,8 @@ Its own package — `tectra-ng` does not include it yet.
 | autoFit | Fits the diagram once, when the canvas first gets a size |
 | grid | Draws the 20-unit grid (on by default) |
 | portHitRadius | Distance in canvas pixels within which a pointer takes a port (22); `0` turns it off |
+| virtualization | Mounted views: `true` (default: 160 nodes, 300 connectors, overscan 160, hysteresis 96, overview below zoom 0.35), `false`, or your own numbers; the rest is drawn as one light SVG and selection, focus, hover and edits stay mounted |
+| measureNodes | Nodes that take their size from their content: `true` for all, or a list of types |
 | edgeLayer | Paint order of connectors: `below` (behind the bodies of their container's children, default), `endpoint` (above their own ends) or `above` (over every body of the layer) |
 | dt | Design tokens of this canvas |
 | pt | Classes and styles of the parts: `root`, `grid`, `world`, `node`, `connector`, `status` |

@@ -119,6 +119,18 @@
     transition: color var(--tx-diagram-motion-duration) var(--tx-diagram-motion-easing);
   }
 
+  .tx-diagram-aggregate-nodes {
+    fill: var(--tx-diagram-node-fill);
+    stroke: var(--tx-diagram-node-stroke);
+    stroke-width: var(--tx-diagram-node-stroke-width);
+  }
+
+  .tx-diagram-aggregate-connectors {
+    fill: none;
+    stroke: var(--tx-diagram-connector-color);
+    stroke-width: var(--tx-diagram-connector-width);
+  }
+
   .tx-diagram-node[data-hovered] .tx-diagram-symbol {
     color: var(--tx-diagram-node-hover-stroke);
   }
@@ -642,6 +654,25 @@
 
   > * {
     pointer-events: auto;
+  }
+}
+
+.tx-diagram-aggregate {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.tx-diagram-node[data-measure] {
+  .tx-diagram-node-content {
+    right: auto;
+    bottom: auto;
+    width: max-content;
+    height: max-content;
   }
 }
 

@@ -1,7 +1,9 @@
+import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   ErrorHandler,
+  afterNextRender,
   afterRenderEffect,
   computed,
   contentChildren,
@@ -83,6 +85,7 @@ export class TxDiagram {
   private readonly diagramTheme = injectTokens(DIAGRAM_THEME);
 
   private readonly errors = inject(ErrorHandler);
+  private readonly document = inject(DOCUMENT);
 
   readonly value = input<DiagramModelInput | DiagramModel | undefined>(undefined);
   readonly store = input<DiagramStore | undefined>(undefined);
@@ -231,6 +234,8 @@ export class TxDiagram {
   readonly interaction = linkedSignal<DiagramSessionState | null>(() => this.session()?.state ?? null);
 
   private readonly symbolsVersion = signal(0);
+  /** Bumped to measure node content again (`invalidateMeasurements`, fonts loaded). */
+  readonly measurementEpoch = signal(0);
   private readonly viewports = new Set<Element>();
 
   /** Symbol definitions of the symbol nodes of the model, by node id. */
@@ -349,6 +354,10 @@ export class TxDiagram {
       } else {
         session.fit();
       }
+    });
+    afterNextRender(() => {
+      const fonts = (this.document as Document & { fonts?: { ready: Promise<unknown> } }).fonts;
+      void fonts?.ready.then(() => this.invalidateMeasurements());
     });
     afterRenderEffect(() => {
       this.scene();
@@ -499,5 +508,10 @@ export class TxDiagram {
   registerViewport(element: Element): () => void {
     this.viewports.add(element);
     return () => this.viewports.delete(element);
+  }
+
+  /** Measures the content of measured nodes again, for example after their data changed outside the model. */
+  invalidateMeasurements(): void {
+    this.measurementEpoch.update((value) => value + 1);
   }
 }

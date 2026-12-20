@@ -84,3 +84,17 @@ export interface TxDiagramClipboardTransport {
   /** Reads clipboard text. */
   read(): Promise<string>;
 }
+
+/** How many views a canvas keeps mounted; everything else is drawn as one light SVG. */
+export interface TxDiagramVirtualization {
+  /** Most node views, 160. */
+  readonly nodes?: number;
+  /** Most connector views, 300. */
+  readonly connectors?: number;
+  /** Canvas pixels mounted around the visible area, 160. */
+  readonly overscan?: number;
+  /** Extra canvas pixels before a mounted view is dropped, 96. */
+  readonly hysteresis?: number;
+  /** Below this zoom only pinned items get views (overview), 0.35. */
+  readonly overviewZoom?: number;
+}

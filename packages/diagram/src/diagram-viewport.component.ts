@@ -29,6 +29,7 @@ import {
   type DiagramSceneConnector,
   type DiagramSceneNode,
   diagramLabelPlacement,
+  diagramPathData,
   layoutDiagramPool,
   transformDiagramPoint,
   unionDiagramBounds,
@@ -40,7 +41,7 @@ import { TxDiagramNodeView } from './diagram-node.component';
 import { TX_DIAGRAM_PORT_HOST, type TxDiagramPortHost } from './diagram-ports.directive';
 import { TxDiagram } from './diagram.component';
 import { DIAGRAM_THEME } from './diagram.theme';
-import type { TxDiagramBand, TxDiagramEdgeLayer, TxDiagramPart } from './diagram.types';
+import type { TxDiagramBand, TxDiagramEdgeLayer, TxDiagramPart, TxDiagramVirtualization } from './diagram.types';
 import { DIAGRAM_ICON_DEFAULTS } from './diagram.icons';
 
 const GRID_SIZE = 20;
@@ -109,6 +110,8 @@ export class TxDiagramViewport implements TxDiagramPortHost {
   readonly autoFit = input<boolean, unknown>(false, { transform: booleanAttribute });
   readonly grid = input<boolean, unknown>(true, { transform: booleanAttribute });
   readonly edgeLayer = input<TxDiagramEdgeLayer>('below');
+  readonly virtualization = input<boolean | TxDiagramVirtualization>(true);
+  readonly measureNodes = input<boolean | readonly string[]>(false);
   readonly portHitRadius = input(22);
   readonly dt = input<TectraDeepPartial<TectraDiagramTokens> | undefined>(undefined);
   readonly pt = input<TxPassThrough<TxDiagramPart, TxDiagramViewport> | undefined>(undefined);
@@ -178,8 +181,88 @@ export class TxDiagramViewport implements TxDiagramPortHost {
     return { nodes: visible.map((node) => ({ entry: node, z: zOf.get(node.id) as number })), connectors };
   });
 
-  readonly nodes = computed(() => this.painted().nodes);
-  readonly connectors = computed(() => this.painted().connectors);
+  private mountedBefore = new Set<string>();
+
+  /** Views mounted now and the light drawing of everything else. */
+  private readonly mounted = computed(() => {
+    const painted = this.painted();
+    const option = this.virtualization();
+    const state = this.state();
+    const scene = this.scene();
+    const cache = this.root.sceneCache();
+    if (option === false || !state || !scene || !cache) {
+      this.mountedBefore = new Set();
+      return { nodes: painted.nodes, connectors: painted.connectors, aggregate: null as { nodes: string; connectors: string } | null };
+    }
+    const settings = { nodes: 160, connectors: 300, overscan: 160, hysteresis: 96, overviewZoom: 0.35, ...(option === true ? {} : option) };
+    const pinned = new Set<string>([...state.selectedIds, ...(state.focusedId ? [state.focusedId] : []), ...(state.hoveredId ? [state.hoveredId] : [])]);
+    const editing = this.editing();
+    if (editing) {
+      pinned.add(editing.id);
+    }
+    const preview = this.root.connection()?.preview;
+    for (const end of preview ? [preview.connector.source.nodeId, preview.connector.target.nodeId, preview.replaces] : []) {
+      if (end) {
+        pinned.add(end);
+      }
+    }
+    const { x, y, zoom } = state.viewport;
+    const { width, height } = state.size;
+    if (painted.nodes.length <= settings.nodes && painted.connectors.length <= settings.connectors) {
+      this.mountedBefore = new Set();
+      return { nodes: painted.nodes, connectors: painted.connectors, aggregate: null };
+    }
+    let wanted: Set<string>;
+    if (width === 0 || height === 0) {
+      wanted = new Set([...painted.nodes.slice(0, settings.nodes).map((item) => item.entry.id), ...painted.connectors.slice(0, settings.connectors).map((item) => item.entry.id)]);
+    } else if (zoom < settings.overviewZoom) {
+      wanted = new Set();
+    } else {
+      const rect = (pixels: number) => ({ x: (-x - pixels) / zoom, y: (-y - pixels) / zoom, width: (width + pixels * 2) / zoom, height: (height + pixels * 2) / zoom });
+      const near = cache.query(rect(settings.overscan));
+      const keep = cache.query(rect(settings.overscan + settings.hysteresis));
+      const keepSet = new Set([...keep.nodes, ...keep.connectors]);
+      const centre = { x: (width / 2 - x) / zoom, y: (height / 2 - y) / zoom };
+      const distance = (box: DiagramBounds) => Math.hypot(box.x + box.width / 2 - centre.x, box.y + box.height / 2 - centre.y);
+      const pick = (ids: readonly string[], budget: number, boxOf: (id: string) => DiagramBounds | undefined) => {
+        const list = [...new Set([...ids, ...[...this.mountedBefore].filter((id) => keepSet.has(id) && boxOf(id))])];
+        return list.length <= budget ? list : list.sort((left, right) => distance(boxOf(left) as DiagramBounds) - distance(boxOf(right) as DiagramBounds)).slice(0, budget);
+      };
+      wanted = new Set([
+        ...pick(near.nodes, settings.nodes, (id) => scene.nodes.get(id)?.worldBounds),
+        ...pick(near.connectors, settings.connectors, (id) => scene.connectors.get(id)?.worldBounds),
+      ]);
+    }
+    pinned.forEach((id) => wanted.add(id));
+    this.mountedBefore = wanted;
+    const nodes = painted.nodes.filter((item) => wanted.has(item.entry.id));
+    const connectors = painted.connectors.filter((item) => wanted.has(item.entry.id));
+    let nodePath = '';
+    for (const item of painted.nodes) {
+      if (!wanted.has(item.entry.id) && !item.entry.node.parentId) {
+        const box = item.entry.worldBounds;
+        nodePath += `M${box.x} ${box.y}h${box.width}v${box.height}h${-box.width}Z`;
+      }
+    }
+    let connectorPath = '';
+    for (const item of painted.connectors) {
+      if (!wanted.has(item.entry.id)) {
+        connectorPath += diagramPathData(item.entry.path);
+      }
+    }
+    return { nodes, connectors, aggregate: nodePath || connectorPath ? { nodes: nodePath, connectors: connectorPath } : null };
+  });
+
+  readonly nodes = computed(() => this.mounted().nodes);
+  readonly connectors = computed(() => this.mounted().connectors);
+  readonly aggregate = computed(() => this.mounted().aggregate);
+  readonly mountedCount = computed(() => ({ nodes: this.nodes().length, connectors: this.connectors().length }));
+
+  /** Whether a node sizes itself from its content. */
+  measures(node: DiagramSceneNode): boolean {
+    const option = this.measureNodes();
+    return option === true || (Array.isArray(option) && option.includes(node.node.type));
+  }
 
   readonly marquee = signal<{ x: number; y: number; width: number; height: number } | null>(null);
 

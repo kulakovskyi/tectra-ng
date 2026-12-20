@@ -26,6 +26,12 @@
       }
     </svg>
   }
+  @if (aggregate(); as light) {
+    <svg class="tx-diagram-aggregate" aria-hidden="true">
+      <path class="tx-diagram-aggregate-connectors" [attr.d]="light.connectors" />
+      <path class="tx-diagram-aggregate-nodes" [attr.d]="light.nodes" />
+    </svg>
+  }
   @for (item of connectors(); track item.entry.id) {
     <tx-diagram-connector
       [class]="passThrough().connector?.class"
@@ -62,6 +68,7 @@
       [portsActive]="state()?.tool === 'connect' || selected().has(item.entry.id) || !!connectionPreview()"
       [band]="bands().get(item.entry.id) ?? null"
       [symbol]="root.nodeSymbols().get(item.entry.id) ?? null"
+      [measure]="measures(item.entry)"
     />
   }
 </div>
