@@ -31,6 +31,32 @@ test.describe('diagram model', () => {
     await expect(root.getByText('/nodes/0/pageId — The model has several pages: set pageId.')).toBeVisible();
   });
 
+  test('the scene follows edits and picks what is under the probe', async ({ page }) => {
+    const root = example(page, 'scene');
+    const drawing = root.getByRole('group', { name: /Scene of three nodes/ });
+    await expect(root.getByText('node: check')).toBeVisible();
+    await drawing.scrollIntoViewIfNeeded();
+    const box = await drawing.boundingBox();
+    if (!box) {
+      throw new Error('no drawing');
+    }
+    const scale = box.width / 620;
+    await page.mouse.click(box.x + 90 * scale, box.y + 75 * scale);
+    await expect(root.getByText('node: request')).toBeVisible();
+    await drawing.focus();
+    for (let step = 0; step < 11; step += 1) {
+      await page.keyboard.press('ArrowRight');
+    }
+    await expect(root.getByText('connector: to-check')).toBeVisible();
+    const before = await root.locator('path.line').first().getAttribute('d');
+    await root.getByText('Bézier').click();
+    await expect.poll(() => root.locator('path.line').first().getAttribute('d')).not.toBe(before);
+    await expect(root.locator('path.line').first()).toHaveAttribute('d', /C/);
+    const diamond = await root.locator('polygon.shape').nth(1).getAttribute('points');
+    await root.getByRole('button', { name: 'Rotate check', exact: true }).click();
+    await expect.poll(() => root.locator('polygon.shape').nth(1).getAttribute('points')).not.toBe(diamond);
+  });
+
   test('a controlled store waits for the host', async ({ page }) => {
     const root = example(page, 'controlled-store');
     await root.getByRole('button', { name: 'Propose a move', exact: true }).click();

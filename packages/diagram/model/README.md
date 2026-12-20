@@ -29,6 +29,15 @@ if (store.ok) {
 | deserializeDiagramModel(text) | Reads native JSON; an explicit `schemaVersion` is required |
 | createDiagramPersistenceCodec(profiles?) | Reads native JSON and application envelopes `{ format, version, payload }`, running the upgrade steps of their profile |
 | inspectDiagramRecovery(model, availability) | Lists node types, symbols and extensions the application cannot render now; those records show a placeholder and keep their data |
+| createDiagramScene(model, pageId, options?) | Resolves a page for drawing: node boxes and transforms (rotation about the centre, parents, containers sized by their children), visibility (hidden layers, collapsed containers), clipping, ports and connector paths. `options.measurements` / `portMeasurements` override sizes while drawing |
+| updateDiagramScene(scene, model, changedIds, options?) | Resolves only the changed nodes, their subtrees and ancestors and the connectors around them again |
+| diagramSceneExtent(scene, ids?) | The world box of the given records, or of everything visible |
+| diagramNodeShape(type) / containsDiagramShape(…) / dockDiagramShape(…) / diagramShapePolygon(…) | Outlines of nodes: rectangle, ellipse, diamond; hit test, docking point of a connector without a port, polygon |
+| diagramPortPosition(port, width, height) / diagramPortDirection(point, width, height) | Node-local port position (fixed or dynamic) and its outward side |
+| diagramPolylinePath(points) / diagramPathLength(path) / locateDiagramPath(path, fraction) / diagramPathEndTangent(path, end) / diagramPathBounds(path) / diagramPathData(path) / flattenDiagramPath(path) / evaluateDiagramSegment(segment, t) | Connector paths of lines and cubic spans: length, the point and tangent at a share of the length, end directions for markers, box, SVG data |
+| distanceToDiagramPath(path, point) / distanceToDiagramSegment(point, from, to) | Distances for picking |
+| multiplyDiagramMatrix / invertDiagramMatrix / transformDiagramPoint / transformDiagramVector / translateDiagramMatrix / rotateDiagramMatrix / nodeDiagramMatrix / transformDiagramBounds | 2D affine transforms (CSS / SVG `matrix(a, b, c, d, e, f)`) |
+| boundsOfDiagramPoints / unionDiagramBounds / inflateDiagramBounds / intersectsDiagramBounds / containsDiagramPoint / diagramDistance | Boxes and distances |
 
 ## Methods
 | Name | Description |
@@ -46,9 +55,18 @@ if (store.ok) {
 | subscribeCommits / subscribeProposals / subscribeTransactions / subscribeEntity(id) | Listeners; each returns a function that unsubscribes. Observers cannot write while a commit is announced |
 | dispose() | Releases listeners; later writes are rejected |
 
+| new DiagramSceneCache(store, pageId) | A scene of one page that follows the store: edits of existing records update only what they touch, structural changes rebuild it |
+| scene | The current scene |
+| query(bounds) | Visible node and connector ids whose boxes overlap an area, in paint order (an R-tree answers it) |
+| pick(point, tolerance?) | The topmost node body or connector at a world point; frames are picked on their border, clipped content only inside its container |
+| setMeasurement(nodeId, size) / setPortMeasurement(portId, nodeId, point) | Runtime sizes from the DOM, never saved |
+| subscribe(listener) | Called with every new scene |
+| new DiagramSpatialIndex() | A dynamic R-tree of ids: `set(id, bounds)`, `remove(id)`, `search(bounds)`, `clear()`, `size` |
+
 ## Constants
 | Name | Description |
 |---|---|
+| DIAGRAM_IDENTITY | The identity transform |
 | DIAGRAM_MODEL_LIMITS | `{ textLength: 16000000, depth: 64, values: 1000000 }` — ceilings of a document |
 | DIAGRAM_CODEC_LIMITS | `{ profiles: 16, steps: 32 }` |
 | DIAGRAM_BUILT_IN_NODE_TYPES | Node types the package draws itself |

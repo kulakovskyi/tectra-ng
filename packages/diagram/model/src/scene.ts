@@ -1,0 +1,525 @@
+import {
+  DIAGRAM_IDENTITY,
+  type DiagramMatrix,
+  boundsOfDiagramPoints,
+  diagramDistance,
+  invertDiagramMatrix,
+  multiplyDiagramMatrix,
+  nodeDiagramMatrix,
+  transformDiagramBounds,
+  transformDiagramPoint,
+  transformDiagramVector,
+  unionDiagramBounds,
+} from './geometry';
+import type { DiagramBounds, DiagramConnector, DiagramEndpoint, DiagramModel, DiagramNode, DiagramPoint } from './model.types';
+import { type DiagramPath, type DiagramPathSegment, diagramPathBounds, diagramPolylinePath } from './path';
+import { type DiagramShape, diagramNodeShape, diagramPortDirection, diagramPortPosition, diagramShapePolygon, dockDiagramShape } from './shapes';
+
+/** Why a record is not drawn. */
+export type DiagramHiddenReason = 'layer' | 'collapse';
+
+/** A port with its resolved positions. */
+export interface DiagramScenePort {
+  /** Port id. */
+  readonly id: string;
+  /** Node-local position (a measurement wins over the model). */
+  readonly local: DiagramPoint;
+  /** World position. */
+  readonly world: DiagramPoint;
+  /** Outward unit direction in world space. */
+  readonly direction: DiagramPoint;
+}
+
+/** A node as drawn on the page. */
+export interface DiagramSceneNode {
+  /** Node id. */
+  readonly id: string;
+  /** The saved record. */
+  readonly node: DiagramNode;
+  /** Outline used to draw, pick and dock. */
+  readonly shape: DiagramShape;
+  /** Index of its layer in the page's layer order. */
+  readonly layerIndex: number;
+  /** Paint order on the page, smaller first. */
+  readonly order: number;
+  /** Number of ancestors. */
+  readonly depth: number;
+  /** Body box in node-local units; a container sized by its children may reach into negative coordinates. */
+  readonly localBounds: DiagramBounds;
+  /** Node-local to world transform. */
+  readonly transform: DiagramMatrix;
+  /** World box around the body. */
+  readonly worldBounds: DiagramBounds;
+  /** Where the size comes from. */
+  readonly sizeSource: 'model' | 'measurement' | 'children';
+  /** Ports with resolved positions. */
+  readonly ports: readonly DiagramScenePort[];
+  /** Why it is not drawn, or `null`. */
+  readonly hidden: DiagramHiddenReason | null;
+  /** The collapsed ancestor that hides it. */
+  readonly collapsedBy: string | null;
+  /** World polygon of the nearest clipping ancestor, or `null`. */
+  readonly clip: readonly DiagramPoint[] | null;
+  /** Ids of the direct children in model order. */
+  readonly childIds: readonly string[];
+}
+
+/** A resolved connector end. */
+export interface DiagramSceneEnd {
+  /** World point of the end. */
+  readonly point: DiagramPoint;
+  /** Node the end attaches to (the visible collapsed owner when the node itself is hidden). */
+  readonly nodeId?: string;
+  /** Port of that node. */
+  readonly portId?: string;
+  /** Set when the end docks on a collapsed ancestor instead of its own node. */
+  readonly proxied?: boolean;
+}
+
+/** A connector as drawn on the page. */
+export interface DiagramSceneConnector {
+  /** Connector id. */
+  readonly id: string;
+  /** The saved record. */
+  readonly connector: DiagramConnector;
+  /** Index of its layer in the page's layer order. */
+  readonly layerIndex: number;
+  /** Paint order among connectors, smaller first. */
+  readonly order: number;
+  /** Start end. */
+  readonly source: DiagramSceneEnd;
+  /** Finish end. */
+  readonly target: DiagramSceneEnd;
+  /** World path. */
+  readonly path: DiagramPath;
+  /** World box around the path. */
+  readonly worldBounds: DiagramBounds;
+  /** Why it is not drawn, or `null`. */
+  readonly hidden: DiagramHiddenReason | null;
+}
+
+/** One page of a model, resolved for drawing, picking and export. */
+export interface DiagramScene {
+  /** Page id. */
+  readonly pageId: string;
+  /** Layer ids of the page in paint order. */
+  readonly layerIds: readonly string[];
+  /** Nodes of the page by id. */
+  readonly nodes: ReadonlyMap<string, DiagramSceneNode>;
+  /** Connectors of the page by id. */
+  readonly connectors: ReadonlyMap<string, DiagramSceneConnector>;
+  /** World box of everything visible, or `null` for an empty page. */
+  readonly worldBounds: DiagramBounds | null;
+}
+
+/** Runtime sizes that override the model while drawing; they are never saved. */
+export interface DiagramSceneOptions {
+  /** Measured body sizes by node id. */
+  readonly measurements?: ReadonlyMap<string, { readonly width: number; readonly height: number }>;
+  /** Measured node-local port positions by port id. */
+  readonly portMeasurements?: ReadonlyMap<string, DiagramPoint>;
+}
+
+const BEZIER_HANDLE_MAX = 160;
+
+interface Build {
+  readonly model: DiagramModel;
+  readonly pageId: string;
+  readonly options: DiagramSceneOptions;
+  readonly layerIndex: Map<string, number>;
+  readonly layerVisible: Map<string, boolean>;
+  readonly records: Map<string, DiagramNode>;
+  readonly children: Map<string, string[]>;
+  readonly nodes: Map<string, DiagramSceneNode>;
+}
+
+function prepare(model: DiagramModel, pageId: string, options: DiagramSceneOptions): Build {
+  const layers = model.layers.filter((layer) => layer.pageId === pageId);
+  const records = new Map<string, DiagramNode>();
+  const children = new Map<string, string[]>();
+  for (const node of model.nodes) {
+    if (node.pageId !== pageId) {
+      continue;
+    }
+    records.set(node.id, node);
+    if (node.parentId) {
+      children.set(node.parentId, [...(children.get(node.parentId) ?? []), node.id]);
+    }
+  }
+  return {
+    model,
+    pageId,
+    options,
+    layerIndex: new Map(layers.map((layer, index) => [layer.id, index])),
+    layerVisible: new Map(layers.map((layer) => [layer.id, layer.visible !== false])),
+    records,
+    children,
+    nodes: new Map(),
+  };
+}
+
+function ownSize(build: Build, node: DiagramNode): { width: number; height: number; source: 'model' | 'measurement' } {
+  const measured = build.options.measurements?.get(node.id);
+  return measured ? { width: measured.width, height: measured.height, source: 'measurement' } : { width: node.bounds.width, height: node.bounds.height, source: 'model' };
+}
+
+function localBox(build: Build, node: DiagramNode, cache: Map<string, DiagramBounds>): { box: DiagramBounds; source: DiagramSceneNode['sizeSource'] } {
+  const size = ownSize(build, node);
+  const own: DiagramBounds = { x: 0, y: 0, width: size.width, height: size.height };
+  const container = node.container;
+  const kids = build.children.get(node.id) ?? [];
+  if (container?.sizing !== 'children' || container.collapsed || kids.length === 0) {
+    cache.set(node.id, own);
+    return { box: own, source: size.source };
+  }
+  const padding = container.padding ?? 12;
+  const boxes: DiagramBounds[] = [];
+  for (const id of kids) {
+    const child = build.records.get(id) as DiagramNode;
+    const childBox = cache.get(id) ?? localBox(build, child, cache).box;
+    const placed = transformDiagramBounds(nodeDiagramMatrix(child.bounds, child.rotation), childBox);
+    boxes.push({ x: placed.x - padding, y: placed.y - padding, width: placed.width + padding * 2, height: placed.height + padding * 2 });
+  }
+  const union = unionDiagramBounds([own, ...boxes]) as DiagramBounds;
+  const box = {
+    x: union.x,
+    y: union.y,
+    width: Math.max(union.width, container.minWidth ?? 0),
+    height: Math.max(union.height, container.minHeight ?? 0),
+  };
+  cache.set(node.id, box);
+  return { box, source: 'children' };
+}
+
+function placeNode(
+  build: Build,
+  node: DiagramNode,
+  parent: DiagramSceneNode | null,
+  boxes: Map<string, DiagramBounds>,
+): DiagramSceneNode {
+  const { box, source } = localBox(build, node, boxes);
+  const transform = multiplyDiagramMatrix(parent?.transform ?? DIAGRAM_IDENTITY, nodeDiagramMatrix(node.bounds, node.rotation));
+  const shape = diagramNodeShape(node.type);
+  const layerHidden = build.layerVisible.get(node.layerId) === false;
+  const collapsedBy = parent ? (parent.collapsedBy ?? (parent.node.container?.collapsed && parent.hidden === null ? parent.id : null)) : null;
+  const hidden: DiagramHiddenReason | null = collapsedBy ? 'collapse' : layerHidden || parent?.hidden === 'layer' ? 'layer' : null;
+  const clipOwner = parent?.node.container?.clip ? parent : null;
+  const clip = clipOwner ? diagramShapePolygon(clipOwner.shape, clipOwner.localBounds.width, clipOwner.localBounds.height, clipOwner.localBounds.x, clipOwner.localBounds.y).map((point) => transformDiagramPoint(clipOwner.transform, point)) : (parent?.clip ?? null);
+  const ports = node.ports.map((port) => {
+    const local = build.options.portMeasurements?.get(port.id) ?? diagramPortPosition(port, box.width, box.height);
+    const direction = transformDiagramVector(transform, diagramPortDirection(local, box.width, box.height));
+    const length = Math.hypot(direction.x, direction.y) || 1;
+    return { id: port.id, local, world: transformDiagramPoint(transform, local), direction: { x: direction.x / length, y: direction.y / length } };
+  });
+  return {
+    id: node.id,
+    node,
+    shape,
+    layerIndex: build.layerIndex.get(node.layerId) ?? 0,
+    order: 0,
+    depth: parent ? parent.depth + 1 : 0,
+    localBounds: box,
+    transform,
+    worldBounds: transformDiagramBounds(transform, box),
+    sizeSource: source,
+    ports,
+    hidden,
+    collapsedBy,
+    clip,
+    childIds: build.children.get(node.id) ?? [],
+  };
+}
+
+function placeTree(build: Build, id: string, parent: DiagramSceneNode | null, boxes: Map<string, DiagramBounds>, visit: (node: DiagramSceneNode) => void): void {
+  const node = placeNode(build, build.records.get(id) as DiagramNode, parent, boxes);
+  build.nodes.set(id, node);
+  visit(node);
+  for (const child of node.childIds) {
+    placeTree(build, child, node, boxes, visit);
+  }
+}
+
+function dock(node: DiagramSceneNode, toward: DiagramPoint): DiagramPoint {
+  const inverse = invertDiagramMatrix(node.transform);
+  if (!inverse) {
+    return transformDiagramPoint(node.transform, { x: node.localBounds.width / 2, y: node.localBounds.height / 2 });
+  }
+  const local = transformDiagramPoint(inverse, toward);
+  const box = node.localBounds;
+  const point = dockDiagramShape(node.shape, box.width, box.height, { x: local.x - box.x, y: local.y - box.y });
+  return transformDiagramPoint(node.transform, { x: point.x + box.x, y: point.y + box.y });
+}
+
+function centre(node: DiagramSceneNode): DiagramPoint {
+  const box = node.localBounds;
+  return transformDiagramPoint(node.transform, { x: box.x + box.width / 2, y: box.y + box.height / 2 });
+}
+
+interface ResolvedEnd {
+  readonly owner: DiagramSceneNode | null;
+  readonly port: DiagramScenePort | null;
+  readonly anchor: DiagramPoint;
+  readonly proxied: boolean;
+  readonly missing: boolean;
+}
+
+function resolve(endpoint: DiagramEndpoint, nodes: ReadonlyMap<string, DiagramSceneNode>, frame: DiagramMatrix): ResolvedEnd {
+  if (endpoint.kind === 'point') {
+    return { owner: null, port: null, anchor: transformDiagramPoint(frame, endpoint.point), proxied: false, missing: false };
+  }
+  const node = nodes.get(endpoint.nodeId);
+  if (!node) {
+    return { owner: null, port: null, anchor: { x: 0, y: 0 }, proxied: false, missing: true };
+  }
+  if (node.hidden === 'collapse' && node.collapsedBy) {
+    const owner = nodes.get(node.collapsedBy) as DiagramSceneNode;
+    return { owner, port: null, anchor: centre(owner), proxied: true, missing: false };
+  }
+  const port = endpoint.portId ? (node.ports.find((candidate) => candidate.id === endpoint.portId) ?? null) : null;
+  return { owner: node, port, anchor: port ? port.world : centre(node), proxied: false, missing: false };
+}
+
+function endPoint(end: ResolvedEnd, toward: DiagramPoint): DiagramPoint {
+  if (end.port || !end.owner) {
+    return end.anchor;
+  }
+  return dock(end.owner, toward);
+}
+
+function axisDirection(from: DiagramPoint, to: DiagramPoint): DiagramPoint {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  if (Math.abs(dx) >= Math.abs(dy)) {
+    return { x: dx >= 0 ? 1 : -1, y: 0 };
+  }
+  return { x: 0, y: dy >= 0 ? 1 : -1 };
+}
+
+function orthogonalPoints(points: readonly DiagramPoint[], firstDirection: DiagramPoint): DiagramPoint[] {
+  const result: DiagramPoint[] = [points[0]];
+  let horizontal = firstDirection.x !== 0;
+  for (let index = 1; index < points.length; index += 1) {
+    const from = result[result.length - 1];
+    const to = points[index];
+    const aligned = Math.abs(from.x - to.x) < 1e-9 || Math.abs(from.y - to.y) < 1e-9;
+    if (!aligned) {
+      if (points.length === 2) {
+        if (horizontal) {
+          const middle = (from.x + to.x) / 2;
+          result.push({ x: middle, y: from.y }, { x: middle, y: to.y });
+        } else {
+          const middle = (from.y + to.y) / 2;
+          result.push({ x: from.x, y: middle }, { x: to.x, y: middle });
+        }
+      } else {
+        result.push(horizontal ? { x: to.x, y: from.y } : { x: from.x, y: to.y });
+        horizontal = !horizontal;
+      }
+    } else {
+      horizontal = Math.abs(from.y - to.y) < 1e-9;
+    }
+    result.push(to);
+  }
+  return result;
+}
+
+function bezierPath(points: readonly DiagramPoint[], start: DiagramPoint, finish: DiagramPoint): DiagramPath {
+  const segments: DiagramPathSegment[] = [];
+  for (let index = 1; index < points.length; index += 1) {
+    const from = points[index - 1];
+    const to = points[index];
+    const handle = Math.min(diagramDistance(from, to) * 0.5, BEZIER_HANDLE_MAX);
+    const out = index === 1 ? start : axisDirection(from, to);
+    const into = index === points.length - 1 ? finish : axisDirection(to, from);
+    segments.push({
+      kind: 'cubic',
+      from,
+      control1: { x: from.x + out.x * handle, y: from.y + out.y * handle },
+      control2: { x: to.x + into.x * handle, y: to.y + into.y * handle },
+      to,
+    });
+  }
+  return { segments };
+}
+
+function routeConnector(connector: DiagramConnector, nodes: ReadonlyMap<string, DiagramSceneNode>, layerIndex: number, layerHidden: boolean, order: number): DiagramSceneConnector {
+  const parent = connector.parentId ? nodes.get(connector.parentId) : undefined;
+  const frame = parent?.transform ?? DIAGRAM_IDENTITY;
+  const source = resolve(connector.source, nodes, frame);
+  const target = resolve(connector.target, nodes, frame);
+  const waypoints = connector.type === 'straight' ? [] : connector.waypoints.map((point) => transformDiagramPoint(frame, point));
+  const start = endPoint(source, waypoints[0] ?? target.anchor);
+  const finish = endPoint(target, waypoints[waypoints.length - 1] ?? source.anchor);
+  const points = [start, ...waypoints, finish];
+  let path: DiagramPath;
+  switch (connector.type) {
+    case 'orthogonal':
+      path = diagramPolylinePath(orthogonalPoints(points, source.port?.direction ?? axisDirection(start, points[1])));
+      break;
+    case 'bezier':
+      if (connector.controls) {
+        path = {
+          segments: [
+            {
+              kind: 'cubic',
+              from: start,
+              control1: transformDiagramPoint(frame, connector.controls.control1),
+              control2: transformDiagramPoint(frame, connector.controls.control2),
+              to: finish,
+            },
+          ],
+        };
+      } else {
+        path = bezierPath(points, source.port?.direction ?? axisDirection(start, points[1]), target.port?.direction ?? axisDirection(finish, points[points.length - 2]));
+      }
+      break;
+    default:
+      path = diagramPolylinePath(points);
+  }
+  const collapsedInside = source.proxied && target.proxied && source.owner === target.owner;
+  const endHidden = [source, target].some((end) => end.missing || end.owner?.hidden === 'layer');
+  const hidden: DiagramHiddenReason | null = layerHidden || endHidden || parent?.hidden === 'layer' ? 'layer' : collapsedInside || parent?.hidden === 'collapse' ? 'collapse' : null;
+  const sceneEnd = (end: ResolvedEnd, point: DiagramPoint): DiagramSceneEnd => ({
+    point,
+    ...(end.owner ? { nodeId: end.owner.id } : {}),
+    ...(end.port ? { portId: end.port.id } : {}),
+    ...(end.proxied ? { proxied: true } : {}),
+  });
+  return {
+    id: connector.id,
+    connector,
+    layerIndex,
+    order,
+    source: sceneEnd(source, start),
+    target: sceneEnd(target, finish),
+    path,
+    worldBounds: diagramPathBounds(path),
+    hidden,
+  };
+}
+
+function finish(build: Build, connectors: Map<string, DiagramSceneConnector>): DiagramScene {
+  const visible = [...build.nodes.values()].filter((node) => node.hidden === null).map((node) => node.worldBounds);
+  const lines = [...connectors.values()].filter((connector) => connector.hidden === null).map((connector) => connector.worldBounds);
+  return {
+    pageId: build.pageId,
+    layerIds: [...build.layerIndex.keys()],
+    nodes: build.nodes,
+    connectors,
+    worldBounds: unionDiagramBounds([...visible, ...lines]),
+  };
+}
+
+function connectorsOf(build: Build, previous?: DiagramScene, keep?: (connector: DiagramConnector) => boolean): Map<string, DiagramSceneConnector> {
+  const connectors = new Map<string, DiagramSceneConnector>();
+  let order = 0;
+  for (const connector of build.model.connectors) {
+    if (connector.pageId !== build.pageId) {
+      continue;
+    }
+    const kept = previous && keep?.(connector) ? previous.connectors.get(connector.id) : undefined;
+    const layerHidden = build.layerVisible.get(connector.layerId) === false;
+    connectors.set(connector.id, kept && kept.connector === connector ? kept : routeConnector(connector, build.nodes, build.layerIndex.get(connector.layerId) ?? 0, layerHidden, order));
+    order += 1;
+  }
+  return connectors;
+}
+
+/** Resolves one page of a model: node boxes and transforms, visibility, clipping, ports and connector paths. */
+export function createDiagramScene(model: DiagramModel, pageId: string, options: DiagramSceneOptions = {}): DiagramScene {
+  const build = prepare(model, pageId, options);
+  const boxes = new Map<string, DiagramBounds>();
+  const placed: DiagramSceneNode[] = [];
+  for (const node of build.records.values()) {
+    if (!node.parentId || !build.records.has(node.parentId)) {
+      placeTree(build, node.id, null, boxes, (entry) => placed.push(entry));
+    }
+  }
+  placed
+    .map((node, index) => ({ node, index }))
+    .sort((left, right) => left.node.layerIndex - right.node.layerIndex || left.index - right.index)
+    .forEach(({ node }, order) => build.nodes.set(node.id, { ...node, order }));
+  return finish(build, connectorsOf(build));
+}
+
+/**
+ * Updates a scene after some nodes and connectors changed (no node added, removed, reordered or moved to another
+ * parent): only those nodes, their subtrees, their ancestors and the connectors around them are resolved again.
+ */
+export function updateDiagramScene(
+  previous: DiagramScene,
+  model: DiagramModel,
+  changedIds: ReadonlySet<string>,
+  options: DiagramSceneOptions = {},
+): DiagramScene {
+  const build = prepare(model, previous.pageId, options);
+  const affected = new Set<string>();
+  const ancestors = new Set<string>();
+  for (const id of changedIds) {
+    if (!build.records.has(id)) {
+      continue;
+    }
+    const subtree = [id];
+    while (subtree.length > 0) {
+      const next = subtree.pop() as string;
+      affected.add(next);
+      subtree.push(...(build.children.get(next) ?? []));
+    }
+    let parentId = build.records.get(id)?.parentId;
+    while (parentId && build.records.has(parentId)) {
+      ancestors.add(parentId);
+      parentId = build.records.get(parentId)?.parentId;
+    }
+  }
+  for (const id of affected) {
+    ancestors.delete(id);
+  }
+  const boxes = new Map<string, DiagramBounds>();
+  for (const [id, node] of previous.nodes) {
+    const record = build.records.get(id);
+    if (record && !affected.has(id)) {
+      build.nodes.set(id, record === node.node ? node : { ...node, node: record });
+      boxes.set(id, node.localBounds);
+    }
+  }
+  const parentOf = (id: string) => {
+    const parentId = build.records.get(id)?.parentId;
+    return parentId ? (build.nodes.get(parentId) ?? null) : null;
+  };
+  for (const id of [...affected].filter((candidate) => !affected.has(build.records.get(candidate)?.parentId ?? ''))) {
+    placeTree(build, id, parentOf(id), boxes, () => undefined);
+  }
+  const ordered = [...ancestors].sort((left, right) => (previous.nodes.get(right)?.depth ?? 0) - (previous.nodes.get(left)?.depth ?? 0));
+  for (const id of ordered) {
+    const before = previous.nodes.get(id) as DiagramSceneNode;
+    boxes.delete(id);
+    const entry = placeNode(build, build.records.get(id) as DiagramNode, parentOf(id), boxes);
+    build.nodes.set(id, entry);
+    const resized = entry.localBounds.x !== before.localBounds.x || entry.localBounds.y !== before.localBounds.y || entry.localBounds.width !== before.localBounds.width || entry.localBounds.height !== before.localBounds.height;
+    if (resized && entry.node.container?.clip) {
+      for (const child of entry.childIds) {
+        placeTree(build, child, entry, boxes, (node) => affected.add(node.id));
+      }
+    }
+  }
+  for (const id of [...affected, ...ancestors]) {
+    const entry = build.nodes.get(id) as DiagramSceneNode;
+    build.nodes.set(id, { ...entry, order: previous.nodes.get(id)?.order ?? entry.order });
+  }
+  const touched = new Set([...affected, ...ancestors]);
+  const keep = (connector: DiagramConnector) =>
+    !changedIds.has(connector.id) &&
+    !touched.has(connector.parentId ?? '') &&
+    !(connector.source.kind === 'node' && touched.has(connector.source.nodeId)) &&
+    !(connector.target.kind === 'node' && touched.has(connector.target.nodeId));
+  return finish(build, connectorsOf(build, previous, keep));
+}
+
+/** The world box of the given nodes and connectors, or of everything visible — what fitting the view frames. */
+export function diagramSceneExtent(scene: DiagramScene, ids?: readonly string[]): DiagramBounds | null {
+  if (!ids) {
+    return scene.worldBounds;
+  }
+  const boxes = ids.map((id) => scene.nodes.get(id)?.worldBounds ?? scene.connectors.get(id)?.worldBounds).filter((box): box is DiagramBounds => !!box);
+  return boxes.length > 0 ? boundsOfDiagramPoints(boxes.flatMap((box) => [{ x: box.x, y: box.y }, { x: box.x + box.width, y: box.y + box.height }])) : null;
+}

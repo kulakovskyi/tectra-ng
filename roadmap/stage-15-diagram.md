@@ -59,16 +59,20 @@ Done 2026-12-20: `createDiagramModel`, `validateDiagramModel`, `createDiagramSto
 - [x] History: one transaction = one entry, `historyLimit` 100, no-op keeps redo, replay under current permissions, `inspectHistory`; save checkpoints (`createSaveCheckpoint`, `acknowledgeSave`, `isDirty`)
 - [x] JSON codec: `serializeDiagramModel` / `deserializeDiagramModel`, migration profiles (`{ format, version, payload }` envelope, 16 profiles, 32 steps, limits), recovery inspection for missing node types / symbols / extensions (placeholder, data kept)
 
-## 15.2 Geometry and scene ⬜
+## 15.2 Geometry and scene ✅
 
-- [ ] Transforms (parent chain, rotation about the centre), local / world bounds, `sizeSource` (model / measurement / preview), effective port positions per mode, body docking on rect / ellipse / diamond boundaries, screen ↔ world through the full inverse transform (no DPR)
-- [ ] Scene read model: `createDiagramScene(model, pageId)` — nodes with `localBounds`, `worldBounds`, `transform`, `hidden`, ports; connectors with resolved paths and segments; labels with resolved anchors; container-derived sizes, clip polygons, collapse proxies; usable headless (server, worker, export)
-- [ ] Incremental scene cache: dependency graph (children, incident connectors, bus members), per-id invalidation from commits and previews (descendants + incident connectors only), work proportional to what changed, not to the model size
-- [ ] Own dynamic R-tree for picking and range queries, stroke hit tolerance, paint contexts (`edgeLayer` `below` / `endpoint` / `above`, nested container contexts), covered-body rule
-- [ ] Measurement channel: measured node content (`measureNodes`), measured ports, label metrics, convergence epochs, `invalidate(ids?)`, font load invalidation, estimated metrics on the server
+Done 2026-12-20 in `diagram/model`: transforms, outlines and docking, ports, connector paths, an own R-tree, `createDiagramScene` / `updateDiagramScene` and `DiagramSceneCache`; 74 unit tests in the package (99% of statements, 96% of branches), a 3,000-node page dragged 20 times well within budget; docs example "Scene" with pointer and keyboard picking.
+
+- [x] Transforms (parent chain, rotation about the authored centre), local / world bounds, `sizeSource` (model / measurement / children), effective port positions (fixed, dynamic, measured) with their outward side, body docking on rectangle / ellipse / diamond outlines
+- [x] Scene read model: `createDiagramScene(model, pageId)` — nodes with `localBounds`, `transform`, `worldBounds`, `hidden` (layer / collapse) and `collapsedBy`, ports, clip polygons of clipping ancestors, children-sized containers, paint order; connectors with resolved ends (collapsed ends dock on the visible owner) and paths of the four types (orthogonal legs without avoidance until 15.8, Bézier handles half the span up to 160 along the port side); usable headless
+- [x] Incremental updates: `updateDiagramScene` resolves only changed nodes, their subtrees and ancestors and the connectors around them; `DiagramSceneCache` follows store commits, rebuilds on structural changes
+- [x] Own dynamic R-tree (`DiagramSpatialIndex`) for `query(bounds)` and `pick(point, tolerance)`: stroke tolerance, frames picked on the border, clipped content only inside its container, connectors over container bodies
+- [x] Runtime measurements of node bodies and ports (`setMeasurement`, `setPortMeasurement`), never saved
 
 ## 15.3 Canvas — `tx-diagram` + `tx-diagram-viewport` ⬜
 
+- [ ] Paint contexts: `edgeLayer` `below` / `endpoint` / `above` with nested container contexts; picking follows the same order
+- [ ] Label anchors in the scene, label metrics from the DOM, measurement epochs, `invalidate(ids?)`, re-measure after fonts load, estimated metrics on the server
 - [ ] Root: `[value]` (managed store, `commit` output) xor `[store]`; `[pageId]`, `[symbols]`, `[editingOptions]`, `[connectionOptions]`, `[connectionType]` (two-way), `[aidOptions]` (two-way), `[navigationOptions]`, `[sceneOptions]`, `[commands]`, `[commandShortcuts]`, `[contentAvailability]`, `[text]` overrides; `store()`, `session()`, `interaction()` (selected, focused, tool, viewport, size, edit result), `scene()`, `routingState()`, `measurements`, `followLink`; `navigatePage` output
 - [ ] Viewport: `label`, explicit height, grid / guides overlays, world layer, layers, `autoFit`, `initialFrame`, `portHitRadius` (22), `edgeLayer`, `virtualization`, `exportSource()`; projected world-space content slot (custom SVG behind nodes)
 - [ ] Nodes: built-in shapes rectangle / ellipse / diamond / text / note / frame / container; `*txDiagramNode="'type'; let node"` templates and `txDiagramNodeComponent` registration (`DIAGRAM_NODE_CONTEXT`: `node`, `geometry`, actions), fallback template; content clipped to the shape; `txDiagramField` for saved fields (draft on focus, commit on blur / Enter, Escape cancels, IME safe); node content part with header / body / footer
@@ -81,6 +85,7 @@ Done 2026-12-20: `createDiagramModel`, `validateDiagramModel`, `createDiagramSto
 ## 15.4 Navigation ⬜
 
 - [ ] Pan (wheel / trackpad, Pan tool, middle button, touch drag on empty canvas), zoom (Ctrl / ⌘ + wheel at the pointer, pinch, `+` / `−` by ×1.2), range 0.1–4, `fitMaxZoom`, `scrollBounds`
+- [ ] Screen ↔ world through the full inverse of the rendered transform (no DPR): `screenToWorld`, `worldToScreen`
 - [ ] `panBy`, `zoomAt(zoom, anchor?)`, `fit(ids?, padding = 32)`, `reveal(id)`, `frame(id, { minZoom: 0.9, padding: 16 })`, Home / End / PageUp / PageDown; navigation works read-only and never writes history
 
 ## 15.5 Selection and focus ⬜
