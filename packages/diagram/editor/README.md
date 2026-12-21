@@ -44,39 +44,49 @@ Put `<tx-diagram-editor>` inside `<tx-diagram>`, with the regions (`txDiagramEdi
 | txDiagramEditorEnd | Attribute on the end sidebar content |
 | txDiagramEditorStatus | Attribute on the status row content |
 
+## Inputs
+| Name | Description |
+|---|---|
+| for | The diagram the part works on; the enclosing `tx-diagram` by default |
+
 ## Inputs — tx-diagram-tools
 | Name | Description |
 |---|---|
-| for | The diagram; the enclosing `tx-diagram` by default (every part has it) |
+| for | The diagram; the enclosing `tx-diagram` by default |
 | drawing | Drawing choices `{ label, spec }` after Select, Pan and Connect |
 | connect | Shows the Connect tool (default on) |
 
 ## Inputs — tx-diagram-command-group
 | Name | Description |
 |---|---|
+| for | The diagram; the enclosing `tx-diagram` by default |
 | commandIds | Commands of the group, `['undo', 'redo']` by default |
 | label | Accessible name of the group |
 
 ## Inputs — tx-diagram-selection-actions
 | Name | Description |
 |---|---|
+| for | The diagram; the enclosing `tx-diagram` by default |
 | commandIds | Commands shown above the selection, `['duplicate', 'delete']` by default |
 
 ## Inputs — tx-diagram-context-menu
 | Name | Description |
 |---|---|
+| for | The diagram; the enclosing `tx-diagram` by default |
 | commandIds | Commands of the right-click menu of the canvas it sits in |
 | label | Accessible name of the menu |
 
 ## Inputs — tx-diagram-tooltip
 | Name | Description |
 |---|---|
+| for | The diagram; the enclosing `tx-diagram` by default |
 | delay | Milliseconds before it shows (500) |
 | text | Text for a record id; `data.description` or the name by default |
 
 ## Inputs — tx-diagram-user-handle
 | Name | Description |
 |---|---|
+| for | The diagram; the enclosing `tx-diagram` by default |
 | commandId | Command the button runs |
 | nodeId | Node it sits next to; the first selected node by default |
 | offset | Offset from the top right corner of the node in canvas pixels, `{ x: 0, y: -12 }` |
@@ -86,16 +96,19 @@ Put `<tx-diagram-editor>` inside `<tx-diagram>`, with the regions (`txDiagramEdi
 ## Inputs — tx-diagram-pages
 | Name | Description |
 |---|---|
+| for | The diagram; the enclosing `tx-diagram` by default |
 | page | Two-way page id; bind it to `pageId` of the diagram |
 
 ## Inputs — tx-diagram-swimlane-properties
 | Name | Description |
 |---|---|
+| for | The diagram; the enclosing `tx-diagram` by default |
 | maxSize | Largest lane size offered (2000) |
 
 ## Inputs — tx-diagram-persistence
 | Name | Description |
 |---|---|
+| for | The diagram; the enclosing `tx-diagram` by default |
 | fileName | Name of the downloaded file, `diagram.json` |
 | download | Downloads the file on save (default on) |
 
@@ -110,6 +123,11 @@ Put `<tx-diagram-editor>` inside `<tx-diagram>`, with the regions (`txDiagramEdi
 | save() | Serializes the model, emits `saved`, downloads it and marks the store saved; returns the text |
 | open(file) | Reads a JSON file into the diagram |
 | load(text) | Replaces the model with diagram JSON as one undoable change |
+
+## Inputs — tx-diagram-inspector
+| Name | Description |
+|---|---|
+| for | The diagram; the enclosing `tx-diagram` by default |
 
 ## Methods — tx-diagram-inspector
 | Name | Description |

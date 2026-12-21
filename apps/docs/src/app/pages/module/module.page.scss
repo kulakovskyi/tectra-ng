@@ -100,6 +100,7 @@
 
 .stage {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--tx-space-4);
   margin-bottom: calc(var(--tx-space-8) * 1.5);
 }
@@ -131,6 +132,7 @@
 }
 
 .stage__frame {
+  min-width: 0;
   padding: clamp(16px, 2.4vw, 28px);
   border-radius: 20px;
   background: var(--docs-panel);
