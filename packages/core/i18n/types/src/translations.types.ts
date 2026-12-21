@@ -1248,6 +1248,28 @@ export interface TxTranslations {
   diagramNotationMoveUp: string;
   /** Moves a row of a notation list down; takes `{name}`. */
   diagramNotationMoveDown: string;
+  /** Button that exports BPMN XML. */
+  diagramBpmnExport: string;
+  /** Button that opens a BPMN file. */
+  diagramBpmnOpen: string;
+  /** Accessible name of the BPMN XML editor. */
+  diagramBpmnSource: string;
+  /** Button that previews a BPMN import. */
+  diagramBpmnPreview: string;
+  /** Button that accepts a BPMN import. */
+  diagramBpmnAccept: string;
+  /** Button that drops a BPMN import preview. */
+  diagramBpmnReject: string;
+  /** Accessible name of the BPMN import notes. */
+  diagramBpmnDiagnostics: string;
+  /** Status after a BPMN export. */
+  diagramBpmnExported: string;
+  /** Status of a BPMN import preview; takes `{pools}`, `{elements}` and `{flows}`. */
+  diagramBpmnPreviewed: string;
+  /** Status after a BPMN import. */
+  diagramBpmnImported: string;
+  /** Status of a BPMN import that failed. */
+  diagramBpmnFailed: string;
   /** Label of the success class of the HTTP status tag (2xx). */
   httpStatusOk: string;
   /** Label of the redirect class of the HTTP status tag (3xx). */

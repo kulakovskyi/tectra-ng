@@ -579,4 +579,20 @@ test.describe('diagram canvas', () => {
     await root.getByRole('button', { name: 'Undo' }).click();
     await expect.poll(async () => Math.round((await path.boundingBox())?.y ?? 0)).toBe(Math.round(line.y));
   });
+
+  test('exports BPMN XML and imports a changed copy as one undo step', async ({ page }) => {
+    await page.goto('/components/diagram-bpmn');
+    const root = page.locator('diagram-bpmn-xml-example');
+    await root.locator('tx-diagram-viewport').scrollIntoViewIfNeeded();
+    await Promise.all([page.waitForEvent('download'), root.getByRole('button', { name: 'Export BPMN' }).click()]);
+    const source = root.getByRole('textbox', { name: 'BPMN XML' });
+    await expect(source).toHaveValue(/<bpmn:userTask id="review" name="Review request"/);
+    await source.fill((await source.inputValue()).replace('Review request', 'Check request'));
+    await root.getByRole('button', { name: 'Preview import' }).click();
+    await expect(root.locator('.tx-diagram-bpmn-xml-status')).toContainText('6 element(s) and 6 flow(s)');
+    await root.getByRole('button', { name: 'Accept' }).click();
+    await expect(root.locator('[data-node-id="review"] .tx-diagram-label')).toHaveText('Check request');
+    await root.getByRole('button', { name: 'Undo' }).click();
+    await expect(root.locator('[data-node-id="review"] .tx-diagram-label')).toHaveText('Review request');
+  });
 });

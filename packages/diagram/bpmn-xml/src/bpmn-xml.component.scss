@@ -1,0 +1,42 @@
+:host {
+  display: grid;
+  align-content: start;
+  gap: var(--tx-space-3);
+  min-width: 0;
+}
+
+.tx-diagram-bpmn-xml-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tx-space-2);
+}
+
+.tx-diagram-bpmn-xml-source {
+  font-family: var(--tx-font-mono);
+  font-size: var(--tx-font-size-sm);
+}
+
+.tx-diagram-bpmn-xml-status {
+  margin: 0;
+  color: var(--tx-text-muted);
+  font-size: var(--tx-font-size-sm);
+
+  &:empty {
+    display: none;
+  }
+}
+
+.tx-diagram-bpmn-xml-diagnostics {
+  display: grid;
+  gap: var(--tx-space-1);
+  margin: 0;
+  padding: var(--tx-space-2) var(--tx-space-3);
+  border-radius: var(--tx-radius-md);
+  background: var(--tx-warn-soft);
+  font-size: var(--tx-font-size-sm);
+  list-style: none;
+
+  li[data-severity='error'] {
+    color: var(--tx-danger-base);
+  }
+}

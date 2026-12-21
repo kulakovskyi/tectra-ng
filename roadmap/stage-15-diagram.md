@@ -180,14 +180,14 @@ Done 2026-12-20: diagram tokens (`diagram.tokens.ts`, light / dark), `tx-diagram
 - [x] Print: isolated frame, A4 / Letter / custom paper, orientation, margins, `fit` or `actual` scale sheets clipped without duplicates, states ready → requested → printing → closed, cleanup after two minutes
 - [x] `tx-diagram-output` panel (format, scope page / selection / all pages, colours follow the app / light / dark, scale, paper, status, cancel); headless export recipe on the docs page
 
-## 15.18 Notations ⬜
+## 15.18 Notations ✅
 
 - [x] Notation contract: modules in the store (`notationModules`, every change checked, envelope `extensions.txNotation` with a version), editors with one transaction per edit, errors vs completeness warnings, form-driven `tx-diagram-notation-inspector`; compartments with row ports drawn by the canvas and the export
 - [x] ER: entities with field rows and per-row ports, keys, four cardinalities, identifying / non-identifying, completeness warnings
 - [x] UML class: classifiers, compartments, members with parameters, six relationships, multiplicities
 - [x] Sequence: participants (six kinds), lifelines from creation to deletion, seven message sorts, executions, twelve fragment operators with guarded operands; the page laid out again on every edit
 - [x] BPMN: tasks of eight types, events (start, intermediate, end, boundary; twelve triggers, throwing, non-interrupting), five gateways, sequence and message flows, pools and lanes, subprocesses (collapsed, expanded, event, transaction), calls, loop and compensation markers, data objects and stores, annotations, groups; our own glyphs for every marker, embedded so canvas and export draw them
-- [ ] BPMN XML: own hardened parser (no DTD / entities, caps), reader / writer with DI, identity map, diagnostics, import preview and accept as one undo entry
+- [x] BPMN XML: own hardened parser (no DTD / entities, caps), reader / writer with DI, identity map, diagnostics, import preview and accept as one undo entry
 - [x] Activity: actions and control flow, decisions / forks / joins, object nodes and pins, partitions (swimlanes), accept / send, structured nodes and exception handlers
 
 ## 15.19 Accessibility and locale ⬜

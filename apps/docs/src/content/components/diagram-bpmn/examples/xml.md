@@ -1,0 +1,1 @@
+Export the process as BPMN 2.0 XML, change it in the editor — rename a task, delete a flow — and preview the import: the panel lists what it read and any notes before you accept. Accepting replaces the diagram as one undo step.
