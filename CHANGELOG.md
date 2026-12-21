@@ -1,3 +1,13 @@
+## 0.4.11 (2026-12-21)
+
+### 🚀 Features
+
+- **diagram:** @tectra-ng/diagram package and module pages in the docs ([#65](https://github.com/kulakovskyi/tectra-ng/pull/65))
+
+### ❤️ Thank You
+
+- Andriy @kulakovskyi
+
 ## 0.4.10 (2026-12-04)
 
 ### 🚀 Features
