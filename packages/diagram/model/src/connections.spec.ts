@@ -297,12 +297,12 @@ describe('DiagramConnections', () => {
     expect(connections.removeHandleCommand('ab', 'source')).toBeNull();
     const orthogonal = connections.handles('bc');
     const segment = orthogonal.find((handle) => handle.kind === 'segment');
-    expect(segment).toMatchObject({ id: 'segment:1', axis: 'x', point: { x: 450, y: 130 } });
-    expect(connections.handleCommand('bc', 'segment:1', { x: 470, y: 0 })).toEqual({ kind: 'path', id: 'bc', waypoints: [{ x: 470, y: 60 }, { x: 470, y: 200 }] });
-    const snapped = connections.handleCommand('bc', 'segment:1', { x: 516, y: 0 }, 6);
-    expect(snapped).toEqual({ kind: 'path', id: 'bc', waypoints: [{ x: 520, y: 60 }] });
+    expect(segment).toMatchObject({ id: 'segment:1', axis: 'y', point: { x: 450, y: 130 } });
+    expect(connections.handleCommand('bc', 'segment:1', { x: 0, y: 150 })).toEqual({ kind: 'path', id: 'bc', waypoints: [{ x: 350, y: 150 }, { x: 550, y: 150 }] });
+    const snapped = connections.handleCommand('bc', 'segment:1', { x: 0, y: 64 }, 6);
+    expect(snapped).toEqual({ kind: 'path', id: 'bc', waypoints: [{ x: 550, y: 60 }] });
     expect(connections.execute(snapped as NonNullable<typeof snapped>).status).toBe('committed');
-    expect(cache.scene.connectors.get('bc')?.connector.waypoints).toEqual([{ x: 520, y: 60 }]);
+    expect(cache.scene.connectors.get('bc')?.connector.waypoints).toEqual([{ x: 550, y: 60 }]);
     const curve = connections.handles('curve');
     expect(curve.map((handle) => handle.kind)).toEqual(['source', 'target', 'control1', 'control2']);
     expect(connections.handleCommand('curve', 'control2', { x: 400, y: 400 })).toMatchObject({ kind: 'path', type: 'bezier', waypoints: [], controls: { control2: { x: 400, y: 400 } } });

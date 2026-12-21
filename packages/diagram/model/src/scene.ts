@@ -272,6 +272,33 @@ function dock(node: DiagramSceneNode, toward: DiagramPoint): DiagramPoint {
   return transformDiagramPoint(node.transform, { x: point.x + box.x, y: point.y + box.y });
 }
 
+interface SideDock {
+  readonly point: DiagramPoint;
+  readonly normal: DiagramPoint;
+}
+
+function sideDock(node: DiagramSceneNode, toward: DiagramPoint): SideDock | null {
+  const inverse = invertDiagramMatrix(node.transform);
+  if (!inverse) {
+    return null;
+  }
+  const box = node.localBounds;
+  const local = transformDiagramPoint(inverse, toward);
+  const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  const gapX = Math.max(box.x - local.x, local.x - box.x - box.width, 0);
+  const gapY = Math.max(box.y - local.y, local.y - box.y - box.height, 0);
+  const horizontal = gapX === gapY ? Math.abs(local.x - middle.x) * box.height >= Math.abs(local.y - middle.y) * box.width : gapX > gapY;
+  const bar = Math.max(box.width, box.height) >= 4 * Math.min(box.width, box.height);
+  const clamp = (value: number, from: number, size: number) => (bar ? Math.min(Math.max(value, from), from + size) : from + size / 2);
+  const point = horizontal ? { x: local.x < middle.x ? box.x : box.x + box.width, y: clamp(local.y, box.y, box.height) } : { x: clamp(local.x, box.x, box.width), y: local.y < middle.y ? box.y : box.y + box.height };
+  const normal = horizontal ? { x: local.x < middle.x ? -1 : 1, y: 0 } : { x: 0, y: local.y < middle.y ? -1 : 1 };
+  const world = transformDiagramPoint(node.transform, point);
+  const origin = transformDiagramPoint(node.transform, { x: 0, y: 0 });
+  const axis = transformDiagramPoint(node.transform, normal);
+  const vector = { x: axis.x - origin.x, y: axis.y - origin.y };
+  return { point: world, normal: Math.abs(vector.x) >= Math.abs(vector.y) ? { x: Math.sign(vector.x), y: 0 } : { x: 0, y: Math.sign(vector.y) } };
+}
+
 function centre(node: DiagramSceneNode): DiagramPoint {
   const box = node.localBounds;
   return transformDiagramPoint(node.transform, { x: box.x + box.width / 2, y: box.y + box.height / 2 });
@@ -317,9 +344,17 @@ function axisDirection(from: DiagramPoint, to: DiagramPoint): DiagramPoint {
   return { x: 0, y: dy >= 0 ? 1 : -1 };
 }
 
-function orthogonalPoints(points: readonly DiagramPoint[], firstDirection: DiagramPoint): DiagramPoint[] {
+function orthogonalPoints(points: readonly DiagramPoint[], firstDirection: DiagramPoint, lastDirection?: DiagramPoint): DiagramPoint[] {
   const result: DiagramPoint[] = [points[0]];
   let horizontal = firstDirection.x !== 0;
+  if (points.length === 2 && lastDirection && horizontal !== (lastDirection.x !== 0)) {
+    const [from, to] = points;
+    const corner = horizontal ? { x: to.x, y: from.y } : { x: from.x, y: to.y };
+    const ahead = horizontal ? (corner.x - from.x) * firstDirection.x > 0 && (to.y - corner.y) * lastDirection.y > 0 : (corner.y - from.y) * firstDirection.y > 0 && (to.x - corner.x) * lastDirection.x > 0;
+    if (ahead) {
+      return [from, corner, to];
+    }
+  }
   for (let index = 1; index < points.length; index += 1) {
     const from = result[result.length - 1];
     const to = points[index];
@@ -377,14 +412,19 @@ function routeConnector(
   const source = resolve(connector.source, nodes, frame);
   const target = resolve(connector.target, nodes, frame);
   const waypoints = kind === 'straight' ? [] : connector.waypoints.map((point) => transformDiagramPoint(frame, point));
-  const start = endPoint(source, waypoints[0] ?? target.anchor);
-  const finish = endPoint(target, waypoints[waypoints.length - 1] ?? source.anchor);
+  const sides = kind === 'orthogonal';
+  const sourceSide = sides && !source.port && source.owner && !source.proxied ? sideDock(source.owner, waypoints[0] ?? target.anchor) : null;
+  const targetSide = sides && !target.port && target.owner && !target.proxied ? sideDock(target.owner, waypoints[waypoints.length - 1] ?? source.anchor) : null;
+  const start = sourceSide?.point ?? endPoint(source, waypoints[0] ?? target.anchor);
+  const finish = targetSide?.point ?? endPoint(target, waypoints[waypoints.length - 1] ?? source.anchor);
   const points = [start, ...waypoints, finish];
   let path: DiagramPath;
   switch (kind) {
-    case 'orthogonal':
-      path = diagramPolylinePath(orthogonalPoints(points, source.port?.direction ?? axisDirection(start, points[1])));
+    case 'orthogonal': {
+      const arrival = target.port?.direction ?? (targetSide ? { x: -targetSide.normal.x, y: -targetSide.normal.y } : undefined);
+      path = diagramPolylinePath(orthogonalPoints(points, source.port?.direction ?? sourceSide?.normal ?? axisDirection(start, points[1]), arrival));
       break;
+    }
     case 'bezier':
       if (connector.controls) {
         path = {
@@ -467,12 +507,19 @@ function overlaps(a: DiagramBounds, b: DiagramBounds): boolean {
   return a.x <= b.x + b.width && b.x <= a.x + a.width && a.y <= b.y + b.height && b.y <= a.y + a.height;
 }
 
+function withPath(entry: DiagramSceneConnector, path: DiagramPath, routing: DiagramConnectorRouting): DiagramSceneConnector {
+  const first = path.segments[0];
+  const last = path.segments[path.segments.length - 1];
+  const ends = first && last ? { source: { ...entry.source, point: first.from }, target: { ...entry.target, point: last.to } } : {};
+  return { ...entry, ...ends, path, worldBounds: diagramPathBounds(path), routing };
+}
+
 function applyRouting(build: Build, connectors: Map<string, DiagramSceneConnector>, previous?: DiagramScene, touched?: ReadonlySet<string>): void {
   const options = build.options;
   for (const [id, path] of options.routes ?? []) {
     const entry = connectors.get(id);
     if (entry) {
-      connectors.set(id, { ...entry, path, worldBounds: diagramPathBounds(path), routing: { status: 'external', issues: [] } });
+      connectors.set(id, withPath(entry, path, { status: 'external', issues: [] }));
     }
   }
   const routing = options.routing ?? {};
@@ -555,7 +602,7 @@ function applyRouting(build: Build, connectors: Map<string, DiagramSceneConnecto
     if (before && before.connector === entry.connector && before.routing?.status === result.routing.status && JSON.stringify(before.path) === JSON.stringify(result.path)) {
       connectors.set(id, before);
     } else {
-      const routed = { ...entry, path: result.path, worldBounds: diagramPathBounds(result.path), routing: result.routing };
+      const routed = withPath(entry, result.path, result.routing);
       ROUTED_BASE.set(routed, bases.get(id) as string);
       connectors.set(id, routed);
     }

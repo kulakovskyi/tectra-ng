@@ -52,6 +52,29 @@ describe('createDiagramScene', () => {
     expect(diagramSceneExtent(scene)).toBe(scene.worldBounds);
   });
 
+  it('moves the ends of a routed connector to where its path starts and stops', () => {
+    const model = build({ nodes: [box('a', 0, 0), box('wall', 160, -40, { bounds: { x: 160, y: -40, width: 40, height: 140 } }), box('b', 260, 60)], connectors: [link('ab', 'orthogonal', 'a', 'b')] });
+    const routes = new Map([['ab', { segments: [{ kind: 'line' as const, from: { x: 100, y: 10 }, to: { x: 310, y: 60 } }] }]]);
+    for (const scene of [createDiagramScene(model, model.pages[0].id), createDiagramScene(model, model.pages[0].id, { routes })]) {
+      const entry = scene.connectors.get('ab');
+      const segments = entry?.path.segments ?? [];
+      expect(entry?.source.point).toEqual(segments[0].from);
+      expect(entry?.target.point).toEqual(segments[segments.length - 1].to);
+    }
+  });
+
+  it('docks orthogonal connectors on the facing side and slides along bars', () => {
+    const model = build({
+      nodes: [box('a', 0, 0), box('right', 300, 0), box('tall', 0, 600, { bounds: { x: 0, y: 600, width: 100, height: 300 } }), box('below', 300, 1000), box('bar', 0, 300, { bounds: { x: 0, y: 300, width: 8, height: 200 } }), box('beside', 100, 340)],
+      connectors: [link('across', 'orthogonal', 'a', 'right'), link('corner', 'orthogonal', 'tall', 'below'), link('fork', 'orthogonal', 'bar', 'beside')],
+    });
+    const scene = createDiagramScene(model, model.pages[0].id);
+    const points = (id: string) => (scene.connectors.get(id)?.path.segments ?? []).flatMap((segment, index) => (index === 0 ? [segment.from, segment.to] : [segment.to]));
+    expect(points('across')).toEqual([{ x: 100, y: 25 }, { x: 300, y: 25 }]);
+    expect(points('corner')).toEqual([{ x: 100, y: 750 }, { x: 350, y: 750 }, { x: 350, y: 1000 }]);
+    expect(points('fork')).toEqual([{ x: 8, y: 365 }, { x: 100, y: 365 }]);
+  });
+
   it('draws orthogonal legs and Bézier spans', () => {
     const model = build({
       nodes: [box('a', 0, 0, { ports: [{ id: 'down', position: { x: 50, y: 50 }, direction: 'output' }] }), box('b', 300, 200)],

@@ -48,12 +48,27 @@ const calls: [string, string][] = [
   ['indexer', 'search'],
 ];
 
+const PLACES: Record<string, { x: number; y: number }> = {
+  web: { x: 345, y: 0 },
+  gateway: { x: 345, y: 130 },
+  auth: { x: 0, y: 260 },
+  orders: { x: 230, y: 260 },
+  catalog: { x: 460, y: 260 },
+  search: { x: 690, y: 260 },
+  billing: { x: 0, y: 390 },
+  bus: { x: 230, y: 390 },
+  primary: { x: 460, y: 390 },
+  cache: { x: 690, y: 390 },
+  mailer: { x: 115, y: 520 },
+  indexer: { x: 575, y: 520 },
+};
+
 function createSystem(): DiagramStore {
   const created = createDiagramStore({
-    nodes: services.map(([id, service], index) => ({
+    nodes: services.map(([id, service]) => ({
       id,
       type: 'service',
-      bounds: { x: (index % 4) * 240, y: Math.floor(index / 4) * 140, width: 190, height: 76 },
+      bounds: { ...PLACES[id], width: 190, height: 76 },
       data: { ...service },
     })),
     connectors: calls.map(([source, target]) => ({

@@ -22,27 +22,27 @@ function createCheckout(): DiagramStore {
   const editor = new DiagramActivityEditor(created.value);
   editor.add({ id: 'start', x: 0, y: 114, data: { kind: 'initial' } });
   editor.add({ id: 'receive', x: 70, y: 100, data: { kind: 'accept', name: 'Order placed' } });
-  editor.add({ id: 'fork', x: 250, y: 124, width: 8, height: 100, data: { kind: 'fork' } });
-  editor.add({ id: 'pay', x: 300, y: 40, data: { kind: 'action', name: 'Take payment' } });
+  editor.add({ id: 'fork', x: 250, y: 56, width: 8, height: 200, data: { kind: 'fork' } });
+  editor.add({ id: 'pay', x: 300, y: 70, data: { kind: 'action', name: 'Take payment' } });
   editor.add({
     id: 'stock',
     x: 300,
     y: 180,
     data: { kind: 'action', name: 'Reserve stock', call: 'Inventory' },
   });
-  editor.add({ id: 'join', x: 480, y: 124, width: 8, height: 100, data: { kind: 'join' } });
+  editor.add({ id: 'join', x: 480, y: 56, width: 8, height: 200, data: { kind: 'join' } });
   editor.add({ id: 'ok', x: 530, y: 154, data: { kind: 'decision', name: 'All good?' } });
-  editor.add({ id: 'ship', x: 640, y: 80, data: { kind: 'action', name: 'Ship order' } });
-  editor.add({ id: 'refund', x: 640, y: 220, data: { kind: 'action', name: 'Refund' } });
+  editor.add({ id: 'ship', x: 690, y: 80, data: { kind: 'action', name: 'Ship order' } });
+  editor.add({ id: 'refund', x: 690, y: 220, data: { kind: 'action', name: 'Refund' } });
   editor.add({
     id: 'order',
-    x: 820,
+    x: 870,
     y: 82,
     data: { kind: 'object', name: 'order', type: 'Order', state: 'shipped' },
   });
-  editor.add({ id: 'done', x: 1000, y: 92, data: { kind: 'final' } });
-  editor.add({ id: 'cancelled', x: 820, y: 234, data: { kind: 'flow-final' } });
-  editor.add({ id: 'failed', x: 300, y: -60, data: { kind: 'action', name: 'Notify customer' } });
+  editor.add({ id: 'done', x: 1050, y: 92, data: { kind: 'final' } });
+  editor.add({ id: 'cancelled', x: 870, y: 234, data: { kind: 'flow-final' } });
+  editor.add({ id: 'failed', x: 300, y: -70, data: { kind: 'action', name: 'Notify customer' } });
   editor.addPin('ship', 'order', 'output', 'right', 0.5, 'ship-out');
   editor.connect({ id: 'e1', sourceId: 'start', targetId: 'receive' });
   editor.connect({ id: 'e2', sourceId: 'receive', targetId: 'fork' });

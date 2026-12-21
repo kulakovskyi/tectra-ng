@@ -598,7 +598,7 @@ export class DiagramConnections {
     const interior = points.slice(1, -1);
     const cleaned: DiagramPoint[] = [];
     interior.forEach((current, index) => {
-      const before = index === 0 ? points[0] : cleaned[cleaned.length - 1];
+      const before = cleaned[cleaned.length - 1] ?? points[0];
       const after = index === interior.length - 1 ? points[points.length - 1] : interior[index + 1];
       if (!collinear(before, current, after)) {
         cleaned.push(current);
