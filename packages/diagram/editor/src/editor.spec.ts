@@ -61,8 +61,8 @@ const MODEL: DiagramModelInput = {
     TxDiagramPersistence,
   ],
   template: `
-    <tx-diagram-editor [(fullScreen)]="full" density="compact">
-      <tx-diagram #diagram [value]="model" [pageId]="page()" [editingOptions]="editing()">
+    <tx-diagram #diagram [value]="model" [pageId]="page()" [editingOptions]="editing()">
+      <tx-diagram-editor [(fullScreen)]="full" density="compact">
         <div txDiagramEditorToolbar>
           <tx-diagram-tools [drawing]="[{ label: 'Box', spec: { type: 'rectangle' } }]" />
           <tx-diagram-zoom-controls />
@@ -87,9 +87,9 @@ const MODEL: DiagramModelInput = {
           <tx-diagram-tooltip [delay]="0" />
           <tx-diagram-user-handle commandId="duplicate" />
         </tx-diagram-viewport>
-      </tx-diagram>
-      <span txDiagramEditorStatus>Ready</span>
-    </tx-diagram-editor>
+        <span txDiagramEditorStatus>Ready</span>
+      </tx-diagram-editor>
+    </tx-diagram>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

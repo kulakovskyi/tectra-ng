@@ -1,0 +1,1 @@
+A server rack of twelve units: add devices into the first free slot, move the selected device up or down when there is room, and keep an eye on the power budget. Devices cannot overlap and every change is one undo step.

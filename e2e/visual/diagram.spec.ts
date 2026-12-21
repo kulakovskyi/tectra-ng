@@ -660,4 +660,65 @@ test.describe('diagram canvas', () => {
     await planner.getByRole('button', { name: 'Undo' }).click();
     await expect(planner.getByRole('status')).toContainText('Release on day 12');
   });
+
+  test('runs the example applications', async ({ page }) => {
+    await page.goto('/components/diagram-examples');
+    const example = (id: string) => page.locator(`diagram-examples-${id}-example`);
+
+    const seats = example('seat-map');
+    await seats.getByRole('button', { name: 'B2, free' }).click();
+    await expect(seats.getByRole('status')).toHaveText('B2 · 1 of 4 · total €38');
+
+    const pipeline = example('data-pipeline');
+    await pipeline.getByRole('button', { name: 'Run' }).click();
+    await expect(pipeline.locator('tx-message')).toContainText('Held for review needs exactly one input.');
+    await pipeline.getByRole('button', { name: 'Connect the review step' }).click();
+    await expect(pipeline.locator('tx-message')).toHaveCount(0);
+    await expect(pipeline.locator('[data-node-id="review"] .count')).toHaveText('2 rows');
+
+    const puzzle = example('mirror-puzzle');
+    for (const mirror of ['A', 'B', 'C']) {
+      await puzzle.getByRole('button', { name: `Turn mirror ${mirror}` }).click();
+    }
+    await expect(puzzle.getByRole('status')).toHaveText('Solved — the sensor is lit.');
+
+    const org = example('org-chart');
+    await org.getByRole('button', { name: 'Hide the team of Ada Moss' }).click();
+    await expect(org.locator('tx-diagram-node')).toHaveCount(8);
+    await org.getByRole('button', { name: 'Show the 3 people in the team of Ada Moss' }).click();
+    await expect(org.locator('tx-diagram-node')).toHaveCount(11);
+
+    const sorter = example('parcel-sorter');
+    await sorter.getByText('North closed', { exact: true }).click();
+    await sorter.getByRole('button', { name: 'Sort all' }).click();
+    await expect(sorter.locator('[data-node-id="overflow"]')).toContainText('3 parcels');
+
+    const rack = example('rack-builder');
+    await rack.getByRole('button', { name: 'Storage 4U' }).click();
+    await expect(rack.getByText('Power 1170 of 2000 W · 7 of 12U used')).toBeVisible();
+
+    const circuit = example('signal-studio');
+    await expect(circuit.getByRole('status')).toContainText('Lamp is on');
+    await circuit.getByRole('button', { name: 'Switch C' }).click();
+    await expect(circuit.getByRole('status')).toContainText('Lamp is off');
+
+    const board = example('workshop-board');
+    await board.getByRole('button', { name: 'Vote for Demo day every month' }).click();
+    await expect(board.getByRole('status')).toHaveText('13 votes on 5 notes');
+
+    const floor = example('floor-planner');
+    await floor.getByRole('button', { name: 'Add room' }).click();
+    await expect(floor.getByRole('status')).toHaveText('6 rooms · 85.0 m² in total');
+  });
+
+  test('puts the editor regions into the shell sidebars', async ({ page }) => {
+    await page.goto('/components/diagram-editor');
+    const editor = page.locator('diagram-editor-full-editor-example tx-diagram-editor');
+    await editor.scrollIntoViewIfNeeded();
+    await expect(editor.locator('.tx-diagram-editor-sidebar[data-side="start"] tx-diagram-pages')).toHaveCount(1);
+    await expect(editor.locator('.tx-diagram-editor-sidebar[data-side="end"] tx-diagram-inspector')).toHaveCount(1);
+    const canvas = await editor.locator('tx-diagram-viewport').boundingBox();
+    const frame = await editor.boundingBox();
+    expect(canvas && frame && canvas.y - frame.y).toBeLessThan(160);
+  });
 });

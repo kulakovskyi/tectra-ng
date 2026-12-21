@@ -195,9 +195,9 @@ Done 2026-12-20: diagram tokens (`diagram.tokens.ts`, light / dark), `tx-diagram
 - [ ] Checks the reference leaves unverified become our acceptance tests: VoiceOver on macOS / iOS, touch and pen on the iOS Simulator, IME input in labels and fields, forced colours — automated now: forced colours (system colours, e2e with emulation), touch taps (e2e with a touch screen), IME composition kept out of label commits, the accessibility tree; still manual: VoiceOver and the iOS Simulator (no simulator on the build machine yet)
 - [x] Keyboard alternative for every pointer gesture (drawing tools place with Enter), named port buttons, roving focus, generated phrases overridable per root (`text`), `ua` translations, RTL shell, axe clean in light / dark and every style
 
-## 15.20 Showcase 🟡
+## 15.20 Showcase ✅
 
 The overview page demos and the examples, rewritten with our own stories, data and artwork, each a docs example and an e2e spec.
 
 - [x] Overview demos (on the `Diagram showcase` page, one example each instead of tabs): workflow automation (trace a journey, add step, configure), team map (org chart with bus routes, filters, find a person), data modeler (ER with field ports, filters), flowchart builder (palette, pool with two lanes, snap, SVG / PNG export), drawing board (tools, grid, snap, notes, zoom; the style panel is left out), system architecture (auto arrange, dependency trace, details), process walkthrough (BPMN with play / step / speed), delivery planner (day grid, task bars with start / finish ports, duration, critical path)
-- [ ] Examples: seat map, data pipeline lab, device teardown, mirror puzzle, movement lab, org chart, parcel sorter, rack builder, schema modeler, signal studio, workflow editor, workshop board, floor planner — with a shared export bar and an expandable example frame
+- [x] Examples (on the `Diagram examples` page): seat map, data pipeline lab, device teardown, mirror puzzle, movement lab, org chart, parcel sorter, rack builder, schema modeler, signal studio, workflow editor, workshop board, floor planner — each with the `tx-diagram-output` export bar; the docs example frame is used as it is, no extra expand mode

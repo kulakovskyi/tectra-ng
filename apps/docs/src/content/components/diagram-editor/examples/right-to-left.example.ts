@@ -21,8 +21,8 @@ import type { DiagramModelInput } from '@tectra-ng/diagram/model';
     TxDiagramZoomControls,
   ],
   template: `
-    <tx-diagram-editor dir="rtl" density="compact" class="editor" [fullScreenToggle]="false">
-      <tx-diagram [value]="board">
+    <tx-diagram [value]="board">
+      <tx-diagram-editor dir="rtl" density="compact" class="editor" [fullScreenToggle]="false">
         <div txDiagramEditorToolbar>
           <tx-diagram-command-group
             [commandIds]="['undo', 'redo', 'duplicate', 'delete']"
@@ -33,8 +33,8 @@ import type { DiagramModelInput } from '@tectra-ng/diagram/model';
         <div txDiagramEditorStart><tx-diagram-layers /></div>
         <div txDiagramEditorEnd><tx-diagram-inspector /></div>
         <tx-diagram-viewport label="Board" autoFit />
-      </tx-diagram>
-    </tx-diagram-editor>
+      </tx-diagram-editor>
+    </tx-diagram>
   `,
   styles: `
     :host {

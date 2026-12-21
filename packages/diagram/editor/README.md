@@ -6,6 +6,18 @@
 import { TxDiagramEditor, TxDiagramInspector, TxDiagramTools, TxDiagramZoomControls } from '@tectra-ng/diagram/editor';
 ```
 
+Put `<tx-diagram-editor>` inside `<tx-diagram>`, with the regions (`txDiagramEditorToolbar`, `txDiagramEditorStart`, `txDiagramEditorEnd`, `txDiagramEditorStatus`, the viewport) as its direct children:
+
+```html
+<tx-diagram [value]="model">
+  <tx-diagram-editor>
+    <div txDiagramEditorToolbar><tx-diagram-tools /></div>
+    <div txDiagramEditorEnd><tx-diagram-inspector /></div>
+    <tx-diagram-viewport label="Process" />
+  </tx-diagram-editor>
+</tx-diagram>
+```
+
 ## Inputs — tx-diagram-editor
 | Name | Description |
 |---|---|

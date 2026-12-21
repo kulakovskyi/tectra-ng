@@ -1,0 +1,1 @@
+A logic circuit: flip the input switches and the gates work out the lamp. The wiring is read from the diagram itself, so moving a wire to another gate changes the result — try connecting a switch straight to the lamp.

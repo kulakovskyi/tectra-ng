@@ -61,8 +61,8 @@ const step = (
     TxDiagramPersistence,
   ],
   template: `
-    <tx-diagram-editor class="editor">
-      <tx-diagram [value]="process" [pageId]="page()" connectionType="orthogonal">
+    <tx-diagram [value]="process" [pageId]="page()" connectionType="orthogonal">
+      <tx-diagram-editor class="editor">
         <div txDiagramEditorToolbar class="toolbar">
           <tx-diagram-tools [drawing]="drawing" />
           <tx-diagram-command-group [commandIds]="['undo', 'redo']" label="History" />
@@ -92,8 +92,8 @@ const step = (
         <div txDiagramEditorStatus>
           <tx-diagram-zoom-controls />
         </div>
-      </tx-diagram>
-    </tx-diagram-editor>
+      </tx-diagram-editor>
+    </tx-diagram>
   `,
   styles: `
     :host {
