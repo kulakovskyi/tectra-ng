@@ -8,9 +8,8 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { injectTranslations } from '@tectra-ng/core/i18n';
 import { TxStyleLoader } from '@tectra-ng/core/styles';
-import { TxDiagram, TxDiagramViewport } from '@tectra-ng/diagram';
+import { TxDiagram, TxDiagramViewport, injectDiagramTranslations } from '@tectra-ng/diagram';
 import {
   type DiagramBounds,
   type DiagramPoint,
@@ -87,7 +86,7 @@ function screenBox(diagram: TxDiagram | null, ids: readonly string[]): DiagramBo
 export class TxDiagramSelectionActions {
   private readonly editorTheme = injectTokens(EDITOR_THEME);
 
-  private readonly translations = injectTranslations();
+  private readonly translations = injectDiagramTranslations();
   readonly for = input<TxDiagram | undefined>(undefined);
   readonly commandIds = input<readonly string[]>(['duplicate', 'delete']);
   private readonly diagram = injectDiagramTarget(this.for);
@@ -125,7 +124,7 @@ export class TxDiagramSelectionActions {
 export class TxDiagramContextMenu {
   private readonly editorTheme = injectTokens(EDITOR_THEME);
 
-  private readonly translations = injectTranslations();
+  private readonly translations = injectDiagramTranslations();
   readonly for = input<TxDiagram | undefined>(undefined);
   readonly commandIds = input<readonly string[]>([
     'undo',
@@ -157,10 +156,26 @@ export class TxDiagramContextMenu {
       }
       return this.commandIds().map((id) => {
         const state = registry.state(id);
-        return { id, label: state.label, icon: TX_DIAGRAM_COMMAND_ICONS[id], disabled: !state.available, title: state.reason ?? undefined, command: () => registry.execute(id) };
+        return {
+          id,
+          label: state.label,
+          icon: TX_DIAGRAM_COMMAND_ICONS[id],
+          disabled: !state.available,
+          title: state.reason ?? undefined,
+          command: () => registry.execute(id),
+        };
       });
     },
-    { equal: (left, right) => left.length === right.length && left.every((item, index) => item.id === right[index].id && item.disabled === right[index].disabled && item.title === right[index].title) },
+    {
+      equal: (left, right) =>
+        left.length === right.length &&
+        left.every(
+          (item, index) =>
+            item.id === right[index].id &&
+            item.disabled === right[index].disabled &&
+            item.title === right[index].title,
+        ),
+    },
   );
 
   constructor() {

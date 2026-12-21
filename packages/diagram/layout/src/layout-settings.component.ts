@@ -1,7 +1,24 @@
-import { ChangeDetectionStrategy, Component, booleanAttribute, computed, input, model, output } from '@angular/core';
-import { forceDiagramLayout, layeredDiagramLayout, mindMapDiagramLayout, radialDiagramLayout, treeDiagramLayout, type DiagramLayoutDirection, type DiagramLayoutOptions, type DiagramLayoutProvider } from '@tectra-ng/diagram/layout-engine';
+import { injectDiagramTranslations } from '@tectra-ng/diagram';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  booleanAttribute,
+  computed,
+  input,
+  model,
+  output,
+} from '@angular/core';
+import {
+  forceDiagramLayout,
+  layeredDiagramLayout,
+  mindMapDiagramLayout,
+  radialDiagramLayout,
+  treeDiagramLayout,
+  type DiagramLayoutDirection,
+  type DiagramLayoutOptions,
+  type DiagramLayoutProvider,
+} from '@tectra-ng/diagram/layout-engine';
 import { FormsModule } from '@angular/forms';
-import { injectTranslations } from '@tectra-ng/core/i18n';
 import { uniqueId } from '@tectra-ng/core/a11y';
 import { TxButton } from '@tectra-ng/ui/button';
 import { TxInputNumber } from '@tectra-ng/ui/input-number';
@@ -12,7 +29,13 @@ import { provideTxIconDefaults } from '@tectra-ng/icons';
 import { LAYOUT_ICON_DEFAULTS } from './layout.icons';
 
 /** Default choices of `tx-diagram-layout-settings`. */
-export const TX_DIAGRAM_LAYOUT_CHOICES: readonly DiagramLayoutProvider[] = [layeredDiagramLayout, treeDiagramLayout, mindMapDiagramLayout, radialDiagramLayout, forceDiagramLayout];
+export const TX_DIAGRAM_LAYOUT_CHOICES: readonly DiagramLayoutProvider[] = [
+  layeredDiagramLayout,
+  treeDiagramLayout,
+  mindMapDiagramLayout,
+  radialDiagramLayout,
+  forceDiagramLayout,
+];
 
 /** Layout settings: provider, direction, gaps, incremental order, run and cancel, with the status of the run. */
 @Component({
@@ -22,26 +45,81 @@ export const TX_DIAGRAM_LAYOUT_CHOICES: readonly DiagramLayoutProvider[] = [laye
     @let t = texts();
     <div class="tx-diagram-layout-settings-grid">
       @if (providers().length > 1) {
-        <label class="tx-diagram-layout-settings-label" [attr.for]="id + '-provider'">{{ t.diagramLayout }}</label>
-        <tx-select size="small" [inputId]="id + '-provider'" [options]="providerOptions()" [ngModel]="provider().id" (ngModelChange)="pick($event)" />
+        <label class="tx-diagram-layout-settings-label" [attr.for]="id + '-provider'">{{
+          t.diagramLayout
+        }}</label>
+        <tx-select
+          size="small"
+          [inputId]="id + '-provider'"
+          [options]="providerOptions()"
+          [ngModel]="provider().id"
+          (ngModelChange)="pick($event)"
+        />
       }
       @if (directions().length > 0) {
-        <label class="tx-diagram-layout-settings-label" [attr.for]="id + '-direction'">{{ t.diagramLayoutDirection }}</label>
-        <tx-select size="small" [inputId]="id + '-direction'" [options]="directionOptions()" [ngModel]="options().direction ?? directions()[0]" (ngModelChange)="patch({ direction: $event })" />
+        <label class="tx-diagram-layout-settings-label" [attr.for]="id + '-direction'">{{
+          t.diagramLayoutDirection
+        }}</label>
+        <tx-select
+          size="small"
+          [inputId]="id + '-direction'"
+          [options]="directionOptions()"
+          [ngModel]="options().direction ?? directions()[0]"
+          (ngModelChange)="patch({ direction: $event })"
+        />
       }
       @if (ranked()) {
-        <label class="tx-diagram-layout-settings-label" [attr.for]="id + '-rank'">{{ t.diagramLayoutRankGap }}</label>
-        <tx-input-number size="small" [inputId]="id + '-rank'" [min]="0" [max]="1000" [useGrouping]="false" [ngModel]="options().rankGap ?? 64" (ngModelChange)="patch({ rankGap: $event ?? undefined })" />
+        <label class="tx-diagram-layout-settings-label" [attr.for]="id + '-rank'">{{
+          t.diagramLayoutRankGap
+        }}</label>
+        <tx-input-number
+          size="small"
+          [inputId]="id + '-rank'"
+          [min]="0"
+          [max]="1000"
+          [useGrouping]="false"
+          [ngModel]="options().rankGap ?? 64"
+          (ngModelChange)="patch({ rankGap: $event ?? undefined })"
+        />
       }
-      <label class="tx-diagram-layout-settings-label" [attr.for]="id + '-node'">{{ t.diagramLayoutNodeGap }}</label>
-      <tx-input-number size="small" [inputId]="id + '-node'" [min]="0" [max]="1000" [useGrouping]="false" [ngModel]="options().nodeGap ?? 32" (ngModelChange)="patch({ nodeGap: $event ?? undefined })" />
+      <label class="tx-diagram-layout-settings-label" [attr.for]="id + '-node'">{{
+        t.diagramLayoutNodeGap
+      }}</label>
+      <tx-input-number
+        size="small"
+        [inputId]="id + '-node'"
+        [min]="0"
+        [max]="1000"
+        [useGrouping]="false"
+        [ngModel]="options().nodeGap ?? 32"
+        (ngModelChange)="patch({ nodeGap: $event ?? undefined })"
+      />
     </div>
     @if (provider().capabilities.incremental) {
-      <tx-toggle-switch size="small" [label]="t.diagramLayoutKeepOrder" [ngModel]="options().incremental === true" (ngModelChange)="patch({ incremental: $event || undefined })" />
+      <tx-toggle-switch
+        size="small"
+        [label]="t.diagramLayoutKeepOrder"
+        [ngModel]="options().incremental === true"
+        (ngModelChange)="patch({ incremental: $event || undefined })"
+      />
     }
     <div class="tx-diagram-layout-settings-actions">
-      <button txButton size="small" icon="sitemap" [label]="t.diagramLayoutRun" [disabled]="!for() || running()" (click)="run()"></button>
-      <button txButton size="small" severity="secondary" [label]="t.diagramLayoutCancel" [disabled]="!running()" (click)="for()?.cancel()"></button>
+      <button
+        txButton
+        size="small"
+        icon="sitemap"
+        [label]="t.diagramLayoutRun"
+        [disabled]="!for() || running()"
+        (click)="run()"
+      ></button>
+      <button
+        txButton
+        size="small"
+        severity="secondary"
+        [label]="t.diagramLayoutCancel"
+        [disabled]="!running()"
+        (click)="for()?.cancel()"
+      ></button>
     </div>
     <p class="tx-diagram-layout-settings-status" role="status" aria-live="polite">{{ status() }}</p>
   `,
@@ -58,22 +136,40 @@ export class TxDiagramLayoutSettings {
   readonly delegateRun = input<boolean, unknown>(false, { transform: booleanAttribute });
   readonly runRequested = output<void>();
 
-  private readonly translations = injectTranslations();
+  private readonly translations = injectDiagramTranslations();
   readonly id = uniqueId('tx-diagram-layout-settings');
   readonly texts = computed(() => this.translations());
   readonly running = computed(() => this.for()?.running() ?? false);
-  readonly directions = computed(() => (this.provider().optionKeys.includes('force') ? [] : this.provider().capabilities.directions));
-  readonly ranked = computed(() => !this.provider().optionKeys.includes('force') && this.provider().id !== 'radial');
+  readonly directions = computed(() =>
+    this.provider().optionKeys.includes('force') ? [] : this.provider().capabilities.directions,
+  );
+  readonly ranked = computed(
+    () => !this.provider().optionKeys.includes('force') && this.provider().id !== 'radial',
+  );
 
   readonly providerOptions = computed(() => {
     const t = this.texts();
-    const names: Record<string, string> = { layered: t.diagramLayoutLayered, tree: t.diagramLayoutTree, 'mind-map': t.diagramLayoutMindMap, radial: t.diagramLayoutRadial, force: t.diagramLayoutForce };
-    return this.providers().map((provider) => ({ label: names[provider.id] ?? provider.id, value: provider.id }));
+    const names: Record<string, string> = {
+      layered: t.diagramLayoutLayered,
+      tree: t.diagramLayoutTree,
+      'mind-map': t.diagramLayoutMindMap,
+      radial: t.diagramLayoutRadial,
+      force: t.diagramLayoutForce,
+    };
+    return this.providers().map((provider) => ({
+      label: names[provider.id] ?? provider.id,
+      value: provider.id,
+    }));
   });
 
   readonly directionOptions = computed(() => {
     const t = this.texts();
-    const names: Record<DiagramLayoutDirection, string> = { down: t.diagramLayoutDown, up: t.diagramLayoutUp, right: t.diagramLayoutRight, left: t.diagramLayoutLeft };
+    const names: Record<DiagramLayoutDirection, string> = {
+      down: t.diagramLayoutDown,
+      up: t.diagramLayoutUp,
+      right: t.diagramLayoutRight,
+      left: t.diagramLayoutLeft,
+    };
     return this.directions().map((direction) => ({ label: names[direction], value: direction }));
   });
 
@@ -85,7 +181,9 @@ export class TxDiagramLayoutSettings {
     }
     if (state.status === 'running') {
       const progress = state.progress;
-      return progress && progress.total > 0 ? `${t.diagramLayoutRunning} ${Math.round((progress.completed / progress.total) * 100)}%` : t.diagramLayoutRunning;
+      return progress && progress.total > 0
+        ? `${t.diagramLayoutRunning} ${Math.round((progress.completed / progress.total) * 100)}%`
+        : t.diagramLayoutRunning;
     }
     if (state.status === 'committed' || state.status === 'pending') {
       return t.diagramLayoutDone;
@@ -105,7 +203,11 @@ export class TxDiagramLayoutSettings {
     const { direction, rankGap, incremental, ...rest } = this.options();
     this.options.set({
       ...rest,
-      ...(direction !== undefined && next.capabilities.directions.includes(direction) && !next.optionKeys.includes('force') ? { direction } : {}),
+      ...(direction !== undefined &&
+      next.capabilities.directions.includes(direction) &&
+      !next.optionKeys.includes('force')
+        ? { direction }
+        : {}),
       ...(rankGap !== undefined && !next.optionKeys.includes('force') ? { rankGap } : {}),
       ...(incremental !== undefined && next.capabilities.incremental ? { incremental } : {}),
     });

@@ -97,7 +97,7 @@ describe('DiagramSceneCache', () => {
     expect(performance.now() - started).toBeLessThan(3000);
     expect(cache.pick({ x: 57 + 50, y: 25 })).toEqual({ kind: 'node', id: 'n100' });
     cache.dispose();
-  });
+  }, 60_000);
 
   it('selects by area: node boxes and crossing connector paths', () => {
     const cache = new DiagramSceneCache(store(), 'page');

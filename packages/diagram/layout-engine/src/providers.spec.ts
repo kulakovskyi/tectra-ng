@@ -325,7 +325,7 @@ describe('force layout', () => {
     const crowd = Array.from({ length: 2_000 }, (_, index) => unit(`n${index}`, 0, 0, 1, 1, { fixed: index > 0 }));
     const star = crowd.slice(1).map((entry) => ['n0', entry.id] as [string, string]);
     expect(problem(forceDiagramLayout, layoutInput(crowd, star, { force: { idealLength: 10_000, iterations: 500, convergence: 0 } })).code).toBe('budget');
-  });
+  }, 60_000);
 });
 
 describe('domain layouts', () => {

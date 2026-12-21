@@ -1,8 +1,16 @@
-import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, inject, input, model } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ViewEncapsulation,
+  computed,
+  inject,
+  input,
+  model,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { formatMessage, injectTranslations } from '@tectra-ng/core/i18n';
+import { formatMessage } from '@tectra-ng/core/i18n';
 import { TxStyleLoader } from '@tectra-ng/core/styles';
-import { TxDiagram } from '@tectra-ng/diagram';
+import { TxDiagram, injectDiagramTranslations } from '@tectra-ng/diagram';
 import { type DiagramBounds, diagramRecordName } from '@tectra-ng/diagram/model';
 import { TxButton } from '@tectra-ng/ui/button';
 import { TxSelectButton } from '@tectra-ng/ui/select-button';
@@ -24,9 +32,36 @@ function loadStyles(): void {
   selector: 'tx-diagram-pages',
   imports: [TxSelectButton, TxButton, FormsModule],
   template: `
-    <tx-select-button size="small" [ariaLabel]="texts().diagramPages" [options]="pages()" optionLabel="name" optionValue="id" [allowEmpty]="false" [ngModel]="current()" (ngModelChange)="page.set($event)" />
-    <button txButton size="small" severity="secondary" variant="text" icon="plus" [attr.aria-label]="texts().diagramPageAdd" [disabled]="readOnly()" (click)="add()"></button>
-    <button txButton size="small" severity="secondary" variant="text" icon="trash" [attr.aria-label]="texts().diagramPageRemove" [disabled]="readOnly() || pages().length < 2" (click)="remove()"></button>
+    <tx-select-button
+      size="small"
+      [ariaLabel]="texts().diagramPages"
+      [options]="pages()"
+      optionLabel="name"
+      optionValue="id"
+      [allowEmpty]="false"
+      [ngModel]="current()"
+      (ngModelChange)="page.set($event)"
+    />
+    <button
+      txButton
+      size="small"
+      severity="secondary"
+      variant="text"
+      icon="plus"
+      [attr.aria-label]="texts().diagramPageAdd"
+      [disabled]="readOnly()"
+      (click)="add()"
+    ></button>
+    <button
+      txButton
+      size="small"
+      severity="secondary"
+      variant="text"
+      icon="trash"
+      [attr.aria-label]="texts().diagramPageRemove"
+      [disabled]="readOnly() || pages().length < 2"
+      (click)="remove()"
+    ></button>
   `,
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,7 +71,7 @@ function loadStyles(): void {
 export class TxDiagramPages {
   private readonly editorTheme = injectTokens(EDITOR_THEME);
 
-  private readonly translations = injectTranslations();
+  private readonly translations = injectDiagramTranslations();
   readonly for = input<TxDiagram | undefined>(undefined);
   readonly page = model<string | undefined>(undefined);
   private readonly diagram = injectDiagramTarget(this.for);
@@ -55,7 +90,11 @@ export class TxDiagramPages {
     if (!model) {
       return;
     }
-    const taken = new Set([...model.pages.map((page) => page.id), ...model.layers.map((layer) => layer.id), ...model.nodes.map((node) => node.id)]);
+    const taken = new Set([
+      ...model.pages.map((page) => page.id),
+      ...model.layers.map((layer) => layer.id),
+      ...model.nodes.map((node) => node.id),
+    ]);
     let index = model.pages.length + 1;
     while (taken.has(`page-${index}`) || taken.has(`page-${index}-layer`)) {
       index += 1;
@@ -63,7 +102,14 @@ export class TxDiagramPages {
     const id = `page-${index}`;
     const result = this.diagram()
       ?.structure()
-      ?.execute({ kind: 'page-add', page: { id, name: formatMessage(this.texts().diagramPageName, { index }) }, layer: { id: `${id}-layer`, name: formatMessage(this.texts().diagramLayerName, { index: 1 }) } });
+      ?.execute({
+        kind: 'page-add',
+        page: { id, name: formatMessage(this.texts().diagramPageName, { index }) },
+        layer: {
+          id: `${id}-layer`,
+          name: formatMessage(this.texts().diagramLayerName, { index: 1 }),
+        },
+      });
     if (result?.status === 'committed') {
       this.page.set(id);
     }
@@ -90,13 +136,57 @@ export class TxDiagramPages {
     @for (layer of layers(); track layer.id; let first = $first) {
       <div class="tx-diagram-layer-row" [attr.data-layer-id]="layer.id">
         <span class="tx-diagram-layer-name">{{ layer.name }}</span>
-        <tx-toggle-button size="small" onLabel="" offLabel="" onIcon="eye" offIcon="eye-slash" [ariaLabel]="label('diagramLayerVisible', layer.name)" [ngModel]="layer.visible !== false" (ngModelChange)="update(layer.id, { visible: $event })" />
-        <tx-toggle-button size="small" onLabel="" offLabel="" onIcon="lock" offIcon="lock-open" [ariaLabel]="label('diagramLayerLocked', layer.name)" [ngModel]="!!layer.locked" (ngModelChange)="update(layer.id, { locked: $event })" />
-        <button txButton size="small" severity="secondary" variant="text" icon="arrow-up" [attr.aria-label]="label('diagramLayerUp', layer.name)" [disabled]="first || readOnly()" (click)="raise(layer.id)"></button>
-        <button txButton size="small" severity="secondary" variant="text" icon="trash" [attr.aria-label]="label('diagramLayerRemove', layer.name)" [disabled]="layers().length < 2 || readOnly()" (click)="remove(layer.id)"></button>
+        <tx-toggle-button
+          size="small"
+          onLabel=""
+          offLabel=""
+          onIcon="eye"
+          offIcon="eye-slash"
+          [ariaLabel]="label('diagramLayerVisible', layer.name)"
+          [ngModel]="layer.visible !== false"
+          (ngModelChange)="update(layer.id, { visible: $event })"
+        />
+        <tx-toggle-button
+          size="small"
+          onLabel=""
+          offLabel=""
+          onIcon="lock"
+          offIcon="lock-open"
+          [ariaLabel]="label('diagramLayerLocked', layer.name)"
+          [ngModel]="!!layer.locked"
+          (ngModelChange)="update(layer.id, { locked: $event })"
+        />
+        <button
+          txButton
+          size="small"
+          severity="secondary"
+          variant="text"
+          icon="arrow-up"
+          [attr.aria-label]="label('diagramLayerUp', layer.name)"
+          [disabled]="first || readOnly()"
+          (click)="raise(layer.id)"
+        ></button>
+        <button
+          txButton
+          size="small"
+          severity="secondary"
+          variant="text"
+          icon="trash"
+          [attr.aria-label]="label('diagramLayerRemove', layer.name)"
+          [disabled]="layers().length < 2 || readOnly()"
+          (click)="remove(layer.id)"
+        ></button>
       </div>
     }
-    <button txButton size="small" severity="secondary" icon="plus" [label]="texts().diagramLayerAdd" [disabled]="readOnly()" (click)="add()"></button>
+    <button
+      txButton
+      size="small"
+      severity="secondary"
+      icon="plus"
+      [label]="texts().diagramLayerAdd"
+      [disabled]="readOnly()"
+      (click)="add()"
+    ></button>
   `,
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -106,14 +196,18 @@ export class TxDiagramPages {
 export class TxDiagramLayers {
   private readonly editorTheme = injectTokens(EDITOR_THEME);
 
-  private readonly translations = injectTranslations();
+  private readonly translations = injectDiagramTranslations();
   readonly for = input<TxDiagram | undefined>(undefined);
   private readonly diagram = injectDiagramTarget(this.for);
 
   readonly texts = computed(() => this.translations());
   readonly layers = computed(() => {
     const pageId = this.diagram()?.activePageId();
-    return [...(this.diagram()?.model()?.layers.filter((layer) => layer.pageId === pageId) ?? [])].reverse();
+    return [
+      ...(this.diagram()
+        ?.model()
+        ?.layers.filter((layer) => layer.pageId === pageId) ?? []),
+    ].reverse();
   });
   readonly readOnly = computed(() => !!this.diagram()?.editingOptions().readOnly);
 
@@ -121,12 +215,17 @@ export class TxDiagramLayers {
     loadStyles();
   }
 
-  label(key: 'diagramLayerVisible' | 'diagramLayerLocked' | 'diagramLayerUp' | 'diagramLayerRemove', name: string): string {
+  label(
+    key: 'diagramLayerVisible' | 'diagramLayerLocked' | 'diagramLayerUp' | 'diagramLayerRemove',
+    name: string,
+  ): string {
     return formatMessage(this.texts()[key], { name });
   }
 
   update(id: string, changes: { visible?: boolean; locked?: boolean }): void {
-    this.diagram()?.structure()?.execute({ kind: 'layer-update', id, ...changes });
+    this.diagram()
+      ?.structure()
+      ?.execute({ kind: 'layer-update', id, ...changes });
   }
 
   raise(id: string): void {
@@ -151,14 +250,25 @@ export class TxDiagramLayers {
     if (!model || !pageId) {
       return;
     }
-    const taken = new Set([...model.layers.map((layer) => layer.id), ...model.pages.map((page) => page.id), ...model.nodes.map((node) => node.id)]);
+    const taken = new Set([
+      ...model.layers.map((layer) => layer.id),
+      ...model.pages.map((page) => page.id),
+      ...model.nodes.map((node) => node.id),
+    ]);
     let index = this.layers().length + 1;
     while (taken.has(`${pageId}-layer-${index}`)) {
       index += 1;
     }
     this.diagram()
       ?.structure()
-      ?.execute({ kind: 'layer-add', layer: { id: `${pageId}-layer-${index}`, name: formatMessage(this.texts().diagramLayerName, { index }), pageId } });
+      ?.execute({
+        kind: 'layer-add',
+        layer: {
+          id: `${pageId}-layer-${index}`,
+          name: formatMessage(this.texts().diagramLayerName, { index }),
+          pageId,
+        },
+      });
   }
 }
 
@@ -167,7 +277,13 @@ export class TxDiagramLayers {
   selector: 'tx-diagram-explorer',
   imports: [TxTree],
   template: `
-    <tx-tree selectionMode="single" [ariaLabel]="texts().diagramExplorer" [value]="tree()" [selection]="chosen()" (selectionChange)="choose($event)" />
+    <tx-tree
+      selectionMode="single"
+      [ariaLabel]="texts().diagramExplorer"
+      [value]="tree()"
+      [selection]="chosen()"
+      (selectionChange)="choose($event)"
+    />
   `,
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -177,7 +293,7 @@ export class TxDiagramLayers {
 export class TxDiagramExplorer {
   private readonly editorTheme = injectTokens(EDITOR_THEME);
 
-  private readonly translations = injectTranslations();
+  private readonly translations = injectDiagramTranslations();
   readonly for = input<TxDiagram | undefined>(undefined);
   private readonly diagram = injectDiagramTarget(this.for);
 
@@ -196,7 +312,13 @@ export class TxDiagramExplorer {
         .map((node) => {
           const children = build(node.id);
           const visible = scene.nodes.get(node.id)?.hidden === null;
-          return { key: node.id, label: diagramRecordName(node), selectable: visible, disabled: !visible, ...(children.length ? { children, expanded: true } : {}) };
+          return {
+            key: node.id,
+            label: diagramRecordName(node),
+            selectable: visible,
+            disabled: !visible,
+            ...(children.length ? { children, expanded: true } : {}),
+          };
         });
     return build(undefined);
   });
@@ -238,11 +360,33 @@ export class TxDiagramExplorer {
   selector: 'tx-diagram-overview',
   template: `
     @if (map(); as map) {
-      <svg class="tx-diagram-overview-map" [attr.viewBox]="map.viewBox" preserveAspectRatio="xMidYMid meet" role="group" tabindex="0" [attr.aria-label]="texts().diagramOverview" (click)="centre($event, map.box)" (keydown)="key($event)">
+      <svg
+        class="tx-diagram-overview-map"
+        [attr.viewBox]="map.viewBox"
+        preserveAspectRatio="xMidYMid meet"
+        role="group"
+        tabindex="0"
+        [attr.aria-label]="texts().diagramOverview"
+        (click)="centre($event, map.box)"
+        (keydown)="key($event)"
+      >
         @for (node of map.nodes; track node.id) {
-          <rect class="tx-diagram-overview-node" [attr.x]="node.box.x" [attr.y]="node.box.y" [attr.width]="node.box.width" [attr.height]="node.box.height" />
+          <rect
+            class="tx-diagram-overview-node"
+            [attr.x]="node.box.x"
+            [attr.y]="node.box.y"
+            [attr.width]="node.box.width"
+            [attr.height]="node.box.height"
+          />
         }
-        <rect class="tx-diagram-overview-view" [attr.x]="map.view.x" [attr.y]="map.view.y" [attr.width]="map.view.width" [attr.height]="map.view.height" [attr.stroke-width]="map.stroke" />
+        <rect
+          class="tx-diagram-overview-view"
+          [attr.x]="map.view.x"
+          [attr.y]="map.view.y"
+          [attr.width]="map.view.width"
+          [attr.height]="map.view.height"
+          [attr.stroke-width]="map.stroke"
+        />
       </svg>
     }
   `,
@@ -254,7 +398,7 @@ export class TxDiagramExplorer {
 export class TxDiagramOverview {
   private readonly editorTheme = injectTokens(EDITOR_THEME);
 
-  private readonly translations = injectTranslations();
+  private readonly translations = injectDiagramTranslations();
   readonly for = input<TxDiagram | undefined>(undefined);
   private readonly diagram = injectDiagramTarget(this.for);
 
@@ -266,16 +410,33 @@ export class TxDiagramOverview {
       return null;
     }
     const { x, y, zoom } = state.viewport;
-    const view: DiagramBounds = { x: -x / zoom, y: -y / zoom, width: state.size.width / zoom, height: state.size.height / zoom };
+    const view: DiagramBounds = {
+      x: -x / zoom,
+      y: -y / zoom,
+      width: state.size.width / zoom,
+      height: state.size.height / zoom,
+    };
     const all = scene.worldBounds;
     const left = Math.min(all.x, view.x);
     const top = Math.min(all.y, view.y);
-    const box = { x: left, y: top, width: Math.max(all.x + all.width, view.x + view.width) - left, height: Math.max(all.y + all.height, view.y + view.height) - top };
+    const box = {
+      x: left,
+      y: top,
+      width: Math.max(all.x + all.width, view.x + view.width) - left,
+      height: Math.max(all.y + all.height, view.y + view.height) - top,
+    };
     const pad = Math.max(box.width, box.height) * 0.04;
-    const nodes = [...scene.nodes.values()].filter((node) => node.hidden === null && !node.node.parentId).map((node) => ({ id: node.id, box: node.worldBounds }));
+    const nodes = [...scene.nodes.values()]
+      .filter((node) => node.hidden === null && !node.node.parentId)
+      .map((node) => ({ id: node.id, box: node.worldBounds }));
     return {
       viewBox: `${box.x - pad} ${box.y - pad} ${box.width + pad * 2} ${box.height + pad * 2}`,
-      box: { x: box.x - pad, y: box.y - pad, width: box.width + pad * 2, height: box.height + pad * 2 },
+      box: {
+        x: box.x - pad,
+        y: box.y - pad,
+        width: box.width + pad * 2,
+        height: box.height + pad * 2,
+      },
       nodes,
       view,
       stroke: Math.max(box.width, box.height) / 120,
@@ -292,7 +453,12 @@ export class TxDiagramOverview {
       return;
     }
     const { width, height } = session.state.size;
-    const moves: Record<string, [number, number]> = { ArrowLeft: [width / 10, 0], ArrowRight: [-width / 10, 0], ArrowUp: [0, height / 10], ArrowDown: [0, -height / 10] };
+    const moves: Record<string, [number, number]> = {
+      ArrowLeft: [width / 10, 0],
+      ArrowRight: [-width / 10, 0],
+      ArrowUp: [0, height / 10],
+      ArrowDown: [0, -height / 10],
+    };
     if (moves[event.key]) {
       event.preventDefault();
       session.panBy(...moves[event.key]);
@@ -309,12 +475,21 @@ export class TxDiagramOverview {
       return;
     }
     const rect = target.getBoundingClientRect();
-    const scale = Math.max(box.width / Math.max(rect.width, 1), box.height / Math.max(rect.height, 1));
+    const scale = Math.max(
+      box.width / Math.max(rect.width, 1),
+      box.height / Math.max(rect.height, 1),
+    );
     const offsetX = (rect.width - box.width / scale) / 2;
     const offsetY = (rect.height - box.height / scale) / 2;
-    const world = { x: box.x + (event.clientX - rect.left - offsetX) * scale, y: box.y + (event.clientY - rect.top - offsetY) * scale };
+    const world = {
+      x: box.x + (event.clientX - rect.left - offsetX) * scale,
+      y: box.y + (event.clientY - rect.top - offsetY) * scale,
+    };
     const { size, viewport } = session.state;
-    const current = { x: (size.width / 2 - viewport.x) / viewport.zoom, y: (size.height / 2 - viewport.y) / viewport.zoom };
+    const current = {
+      x: (size.width / 2 - viewport.x) / viewport.zoom,
+      y: (size.height / 2 - viewport.y) / viewport.zoom,
+    };
     session.panBy((current.x - world.x) * viewport.zoom, (current.y - world.y) * viewport.zoom);
   }
 }

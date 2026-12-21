@@ -1,9 +1,20 @@
-import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ViewEncapsulation,
+  computed,
+  inject,
+  input,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { formatMessage, injectTranslations } from '@tectra-ng/core/i18n';
+import { formatMessage } from '@tectra-ng/core/i18n';
 import { TxStyleLoader } from '@tectra-ng/core/styles';
-import { TxDiagram, TxDiagramCommand } from '@tectra-ng/diagram';
-import type { DiagramAidOptions, DiagramConnectorType, DiagramDrawingSpec } from '@tectra-ng/diagram/model';
+import { TxDiagram, TxDiagramCommand, injectDiagramTranslations } from '@tectra-ng/diagram';
+import type {
+  DiagramAidOptions,
+  DiagramConnectorType,
+  DiagramDrawingSpec,
+} from '@tectra-ng/diagram/model';
 import { TxButton } from '@tectra-ng/ui/button';
 import { TxSelectButton } from '@tectra-ng/ui/select-button';
 import { TxToggleButton } from '@tectra-ng/ui/toggle-button';
@@ -31,7 +42,14 @@ function loadStyles(): void {
   selector: 'tx-diagram-tools',
   imports: [TxSelectButton, FormsModule],
   template: `
-    <tx-select-button size="small" [ariaLabel]="texts().diagramTools" [options]="options()" [allowEmpty]="false" [ngModel]="current()" (ngModelChange)="choose($event)" />
+    <tx-select-button
+      size="small"
+      [ariaLabel]="texts().diagramTools"
+      [options]="options()"
+      [allowEmpty]="false"
+      [ngModel]="current()"
+      (ngModelChange)="choose($event)"
+    />
   `,
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,7 +59,7 @@ function loadStyles(): void {
 export class TxDiagramTools {
   private readonly editorTheme = injectTokens(EDITOR_THEME);
 
-  private readonly translations = injectTranslations();
+  private readonly translations = injectDiagramTranslations();
   readonly for = input<TxDiagram | undefined>(undefined);
   readonly drawing = input<readonly TxDiagramDrawingChoice[]>([]);
   readonly connect = input(true);
@@ -89,26 +107,59 @@ export class TxDiagramTools {
   selector: 'tx-diagram-zoom-controls',
   imports: [TxButton, TxDiagramCommand],
   template: `
-    <button txButton size="small" severity="secondary" variant="text" icon="search-minus" [attr.aria-label]="texts().diagramZoomOut" txDiagramCommand="zoom-out" [txDiagramCommandFor]="target()"></button>
+    <button
+      txButton
+      size="small"
+      severity="secondary"
+      variant="text"
+      icon="search-minus"
+      [attr.aria-label]="texts().diagramZoomOut"
+      txDiagramCommand="zoom-out"
+      [txDiagramCommandFor]="target()"
+    ></button>
     <span class="tx-diagram-zoom-level" aria-live="polite">{{ level() }}</span>
-    <button txButton size="small" severity="secondary" variant="text" icon="search-plus" [attr.aria-label]="texts().diagramZoomIn" txDiagramCommand="zoom-in" [txDiagramCommandFor]="target()"></button>
-    <button txButton size="small" severity="secondary" variant="text" icon="expand" [attr.aria-label]="texts().diagramZoomFit" txDiagramCommand="fit" [txDiagramCommandFor]="target()"></button>
+    <button
+      txButton
+      size="small"
+      severity="secondary"
+      variant="text"
+      icon="search-plus"
+      [attr.aria-label]="texts().diagramZoomIn"
+      txDiagramCommand="zoom-in"
+      [txDiagramCommandFor]="target()"
+    ></button>
+    <button
+      txButton
+      size="small"
+      severity="secondary"
+      variant="text"
+      icon="expand"
+      [attr.aria-label]="texts().diagramZoomFit"
+      txDiagramCommand="fit"
+      [txDiagramCommandFor]="target()"
+    ></button>
   `,
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'tx-diagram-zoom-controls', role: 'group', '[attr.aria-label]': 'texts().diagramZoom' },
+  host: {
+    class: 'tx-diagram-zoom-controls',
+    role: 'group',
+    '[attr.aria-label]': 'texts().diagramZoom',
+  },
   viewProviders: [provideTxIconDefaults(EDITOR_ICON_DEFAULTS)],
 })
 export class TxDiagramZoomControls {
   private readonly editorTheme = injectTokens(EDITOR_THEME);
 
-  private readonly translations = injectTranslations();
+  private readonly translations = injectDiagramTranslations();
   readonly for = input<TxDiagram | undefined>(undefined);
   private readonly diagram = injectDiagramTarget(this.for);
 
   readonly texts = computed(() => this.translations());
   readonly target = computed(() => this.diagram() ?? undefined);
-  readonly level = computed(() => `${Math.round((this.diagram()?.interaction()?.viewport.zoom ?? 1) * 100)}%`);
+  readonly level = computed(
+    () => `${Math.round((this.diagram()?.interaction()?.viewport.zoom ?? 1) * 100)}%`,
+  );
 
   constructor() {
     loadStyles();
@@ -138,7 +189,11 @@ export class TxDiagramZoomControls {
   `,
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'tx-diagram-command-group', role: 'group', '[attr.aria-label]': 'label() || null' },
+  host: {
+    class: 'tx-diagram-command-group',
+    role: 'group',
+    '[attr.aria-label]': 'label() || null',
+  },
   viewProviders: [provideTxIconDefaults(EDITOR_ICON_DEFAULTS)],
 })
 export class TxDiagramCommandGroup {
@@ -155,7 +210,11 @@ export class TxDiagramCommandGroup {
     diagram?.model();
     diagram?.interaction();
     const registry = diagram?.commandRegistry();
-    return this.commandIds().map((id) => ({ id, label: registry?.state(id).label ?? id, icon: TX_DIAGRAM_COMMAND_ICONS[id] ?? '' }));
+    return this.commandIds().map((id) => ({
+      id,
+      label: registry?.state(id).label ?? id,
+      icon: TX_DIAGRAM_COMMAND_ICONS[id] ?? '',
+    }));
   });
 
   constructor() {
@@ -168,7 +227,14 @@ export class TxDiagramCommandGroup {
   selector: 'tx-diagram-connection-path',
   imports: [TxSelectButton, FormsModule],
   template: `
-    <tx-select-button size="small" [ariaLabel]="texts().diagramPathType" [options]="options()" [allowEmpty]="false" [ngModel]="diagram()?.connectionType()" (ngModelChange)="diagram()?.connectionType?.set($event)" />
+    <tx-select-button
+      size="small"
+      [ariaLabel]="texts().diagramPathType"
+      [options]="options()"
+      [allowEmpty]="false"
+      [ngModel]="diagram()?.connectionType()"
+      (ngModelChange)="diagram()?.connectionType?.set($event)"
+    />
   `,
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -178,7 +244,7 @@ export class TxDiagramCommandGroup {
 export class TxDiagramConnectionPath {
   private readonly editorTheme = injectTokens(EDITOR_THEME);
 
-  private readonly translations = injectTranslations();
+  private readonly translations = injectDiagramTranslations();
   readonly for = input<TxDiagram | undefined>(undefined);
   readonly diagram = injectDiagramTarget(this.for);
 
@@ -204,7 +270,14 @@ export class TxDiagramConnectionPath {
   imports: [TxToggleButton, FormsModule],
   template: `
     @for (toggle of toggles(); track toggle.key) {
-      <tx-toggle-button size="small" [onLabel]="toggle.label" [offLabel]="toggle.label" [ariaLabel]="toggle.label" [ngModel]="toggle.on" (ngModelChange)="set(toggle.key, $event)" />
+      <tx-toggle-button
+        size="small"
+        [onLabel]="toggle.label"
+        [offLabel]="toggle.label"
+        [ariaLabel]="toggle.label"
+        [ngModel]="toggle.on"
+        (ngModelChange)="set(toggle.key, $event)"
+      />
     }
   `,
   encapsulation: ViewEncapsulation.None,
@@ -215,7 +288,7 @@ export class TxDiagramConnectionPath {
 export class TxDiagramViewControls {
   private readonly editorTheme = injectTokens(EDITOR_THEME);
 
-  private readonly translations = injectTranslations();
+  private readonly translations = injectDiagramTranslations();
   readonly for = input<TxDiagram | undefined>(undefined);
   private readonly diagram = injectDiagramTarget(this.for);
 
@@ -234,7 +307,10 @@ export class TxDiagramViewControls {
     loadStyles();
   }
 
-  set(key: keyof Pick<DiagramAidOptions, 'grid' | 'snap' | 'rulers' | 'geometry'>, value: boolean): void {
+  set(
+    key: keyof Pick<DiagramAidOptions, 'grid' | 'snap' | 'rulers' | 'geometry'>,
+    value: boolean,
+  ): void {
     this.diagram()?.aidOptions.update((aids) => ({ ...aids, [key]: value }));
   }
 }

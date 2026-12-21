@@ -2,6 +2,7 @@
 export const TECTRA_DIAGRAM_VERSION = '0.0.0';
 
 export * from './src/diagram.types';
+export * from './src/diagram-translations';
 export * from './src/diagram-node-template.directive';
 export * from './src/diagram-node-component.directive';
 export * from './src/diagram-node-context';

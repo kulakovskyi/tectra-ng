@@ -1,4 +1,4 @@
-import type { TxTranslations } from '@tectra-ng/core/i18n/types';
+import type { TxDiagramTranslations } from '@tectra-ng/core/i18n/types';
 import type { DiagramBounds, DiagramNode, DiagramSceneNode } from '@tectra-ng/diagram/model';
 
 /** Parts of the diagram canvas that take `pt` classes and styles. */
@@ -23,7 +23,7 @@ export interface TxDiagramNodeContext {
 
 /** Texts a diagram renders for assistive technology; `text` on `tx-diagram` overrides them per diagram. */
 export type TxDiagramText = Pick<
-  TxTranslations,
+  TxDiagramTranslations,
   | 'diagramLabel'
   | 'diagramInstructions'
   | 'diagramStatus'

@@ -3,7 +3,9 @@ import { expect, test } from './fixtures';
 import { layoutViewport } from './helpers';
 
 const example = (page: Page, title: string) =>
-  page.locator('docs-example-frame').filter({ has: page.locator('h2, h3', { hasText: new RegExp(`^\\s*${title}\\s*$`) }) });
+  page
+    .locator('docs-example-frame')
+    .filter({ has: page.locator('h2, h3', { hasText: new RegExp(`^\\s*${title}\\s*$`) }) });
 
 const tooltip = (page: Page) => page.locator('.tx-chart-frame__tooltip');
 
@@ -22,19 +24,46 @@ async function expectBesideCursor(page: Page, x: number, y: number): Promise<voi
       const arrow = await tooltip(page).locator('.tx-chart-frame__tooltip-arrow').boundingBox();
       if (!tip || !arrow) return false;
       const beside = tip.x >= x + 8 || tip.x + tip.width <= x - 8;
-      const pointsAtCursor = Math.abs(arrow.y + arrow.height / 2 - y) <= 1.5 && (Math.abs(arrow.x - x) <= 24 || Math.abs(arrow.x + arrow.width - x) <= 24);
+      const pointsAtCursor =
+        Math.abs(arrow.y + arrow.height / 2 - y) <= 1.5 &&
+        (Math.abs(arrow.x - x) <= 24 || Math.abs(arrow.x + arrow.width - x) <= 24);
       return beside && pointsAtCursor;
     })
     .toBe(true);
 }
 
-function serverChart(html: string, tag: string): { paths: number; legend: number; labels: string[] } {
+function serverChart(
+  html: string,
+  tag: string,
+): { paths: number; legend: number; labels: string[] } {
   const start = html.indexOf(`<${tag}`);
   const chart = html.slice(start, html.indexOf(`</${tag}>`, start));
   return {
-    paths: (chart.match(/class="tx-line-chart__line/g) ?? chart.match(/class="tx-column-chart__bar[ "]/g) ?? chart.match(/class="tx-pie-chart__segment[ "]/g) ?? chart.match(/class="tx-treemap__tile[ "]/g) ?? chart.match(/class="tx-rank-chart__line[ "]/g) ?? chart.match(/class="tx-combo-chart__bar[ "]/g) ?? chart.match(/class="tx-scatter-chart__point[ "]/g) ?? chart.match(/class="tx-radar-chart__area[ "]/g) ?? chart.match(/class="tx-radial-bar__bar[ "]/g) ?? chart.match(/class="tx-gauge__progress[ "]/g) ?? chart.match(/class="tx-waterfall-chart__bar[ "]/g) ?? chart.match(/class="tx-funnel-chart__stage[ "]/g) ?? chart.match(/class="tx-bullet-chart__bar[ "]/g) ?? chart.match(/class="tx-candlestick-chart__candle[ "]/g) ?? chart.match(/class="tx-boxplot-chart__box[ "]/g) ?? chart.match(/class="tx-range-area-chart__band[ "]/g) ?? chart.match(/class="tx-sankey-chart__link[ "]/g) ?? chart.match(/class="tx-sunburst-chart__segment[ "]/g) ?? []).length,
+    paths: (
+      chart.match(/class="tx-line-chart__line/g) ??
+      chart.match(/class="tx-column-chart__bar[ "]/g) ??
+      chart.match(/class="tx-pie-chart__segment[ "]/g) ??
+      chart.match(/class="tx-treemap__tile[ "]/g) ??
+      chart.match(/class="tx-rank-chart__line[ "]/g) ??
+      chart.match(/class="tx-combo-chart__bar[ "]/g) ??
+      chart.match(/class="tx-scatter-chart__point[ "]/g) ??
+      chart.match(/class="tx-radar-chart__area[ "]/g) ??
+      chart.match(/class="tx-radial-bar__bar[ "]/g) ??
+      chart.match(/class="tx-gauge__progress[ "]/g) ??
+      chart.match(/class="tx-waterfall-chart__bar[ "]/g) ??
+      chart.match(/class="tx-funnel-chart__stage[ "]/g) ??
+      chart.match(/class="tx-bullet-chart__bar[ "]/g) ??
+      chart.match(/class="tx-candlestick-chart__candle[ "]/g) ??
+      chart.match(/class="tx-boxplot-chart__box[ "]/g) ??
+      chart.match(/class="tx-range-area-chart__band[ "]/g) ??
+      chart.match(/class="tx-sankey-chart__link[ "]/g) ??
+      chart.match(/class="tx-sunburst-chart__segment[ "]/g) ??
+      []
+    ).length,
     legend: (chart.match(/class="tx-chart-legend__item/g) ?? []).length,
-    labels: [...chart.matchAll(/class="tx-chart-axes__label"[^>]*>\s*([^<]*?)\s*</g)].map((match) => match[1]),
+    labels: [...chart.matchAll(/class="tx-chart-axes__label"[^>]*>\s*([^<]*?)\s*</g)].map(
+      (match) => match[1],
+    ),
   };
 }
 
@@ -59,7 +88,10 @@ test.describe('charts', () => {
     ['/components/sankey-chart', 'tx-sankey-chart', '.tx-sankey-chart__link'],
     ['/components/sunburst-chart', 'tx-sunburst-chart', '.tx-sunburst-chart__segment'],
   ] as const) {
-    test(`${tag}: the hydrated chart keeps the server markup and its box`, async ({ page, request }) => {
+    test(`${tag}: the hydrated chart keeps the server markup and its box`, async ({
+      page,
+      request,
+    }) => {
       const server = serverChart(await (await request.get(path)).text(), tag);
       expect(server.paths).toBeGreaterThan(0);
       await page.goto(path);
@@ -67,11 +99,19 @@ test.describe('charts', () => {
       await expect(chart.locator(shape).first()).toBeVisible();
       expect(await chart.locator(shape).count()).toBe(server.paths);
       expect(await chart.locator('.tx-chart-legend__item').count()).toBe(server.legend);
-      const labels = await chart.locator('.tx-chart-axes__axis[data-position="bottom"] .tx-chart-axes__label').allTextContents();
+      const labels = await chart
+        .locator('.tx-chart-axes__axis[data-position="bottom"] .tx-chart-axes__label')
+        .allTextContents();
       if (server.labels.length && labels.length === server.labels.length) {
-        expect(labels.map((label) => label.trim()).every((label) => server.labels.includes(label))).toBe(true);
+        expect(
+          labels.map((label) => label.trim()).every((label) => server.labels.includes(label)),
+        ).toBe(true);
       }
-      expect(await chart.evaluate((element) => element.classList.contains(`${element.localName}--entering`))).toBe(false);
+      expect(
+        await chart.evaluate((element) =>
+          element.classList.contains(`${element.localName}--entering`),
+        ),
+      ).toBe(false);
     });
   }
 
@@ -80,11 +120,17 @@ test.describe('charts', () => {
     const chart = example(page, 'Basic').locator('tx-line-chart');
     const svg = chart.locator('svg.tx-chart-frame__svg');
     const width = async () => Number((await svg.getAttribute('viewBox'))?.split(' ')[2]);
-    expect(Math.abs((await width()) - ((await svg.boundingBox())?.width ?? 0))).toBeLessThanOrEqual(1);
+    expect(Math.abs((await width()) - ((await svg.boundingBox())?.width ?? 0))).toBeLessThanOrEqual(
+      1,
+    );
     await page.setViewportSize({ width: 820, height: 900 });
-    await expect.poll(async () => Math.abs((await width()) - ((await svg.boundingBox())?.width ?? 0))).toBeLessThanOrEqual(1);
+    await expect
+      .poll(async () => Math.abs((await width()) - ((await svg.boundingBox())?.width ?? 0)))
+      .toBeLessThanOrEqual(1);
     const box = await chart.boundingBox();
-    expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual((await layoutViewport(page)).width);
+    expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(
+      (await layoutViewport(page)).width,
+    );
   });
 
   test('line chart: tooltip on hover and on the keyboard, legend toggle', async ({ page }) => {
@@ -113,7 +159,9 @@ test.describe('charts', () => {
     const tip = await tooltip(page).boundingBox();
     const line = await rule.boundingBox();
     expect(tip && line && tip.y + tip.height <= line.y + 1).toBeTruthy();
-    expect(tip && line && Math.abs(tip.x + tip.width / 2 - (line.x + line.width / 2))).toBeLessThanOrEqual(2);
+    expect(
+      tip && line && Math.abs(tip.x + tip.width / 2 - (line.x + line.width / 2)),
+    ).toBeLessThanOrEqual(2);
     await page.keyboard.press('End');
     await expect(tooltip(page)).toContainText('Dec');
     await expect(page.locator('.cdk-live-announcer-element')).toContainText('Dec');
@@ -128,7 +176,9 @@ test.describe('charts', () => {
     await expect(chart.locator('.tx-line-chart__line')).toHaveCount(2);
   });
 
-  test('line chart: the tooltip of a custom template and the controls of the examples', async ({ page }) => {
+  test('line chart: the tooltip of a custom template and the controls of the examples', async ({
+    page,
+  }) => {
     await page.goto('/components/line-chart');
     const custom = example(page, 'Tooltip').locator('tx-line-chart').nth(1);
     await custom.scrollIntoViewIfNeeded();
@@ -138,7 +188,9 @@ test.describe('charts', () => {
 
     const stacked = example(page, 'Stacked');
     await stacked.getByText('Show as 100%', { exact: true }).click();
-    await expect(stacked.locator('.tx-chart-axes__axis[data-position="left"] .tx-chart-axes__label').last()).toHaveText('100%');
+    await expect(
+      stacked.locator('.tx-chart-axes__axis[data-position="left"] .tx-chart-axes__label').last(),
+    ).toHaveText('100%');
 
     const loading = example(page, 'Loading and empty');
     await expect(loading.locator('.tx-chart-frame__empty')).toContainText('No data');
@@ -147,17 +199,25 @@ test.describe('charts', () => {
     await expect(loading.locator('.tx-line-chart__line')).toHaveCount(1);
   });
 
-  test('combo chart: hovering a category marks its columns and line, the second axis shares the grid', async ({ page }) => {
+  test('combo chart: hovering a category marks its columns and line, the second axis shares the grid', async ({
+    page,
+  }) => {
     await page.goto('/components/combo-chart');
     const chart = example(page, 'Second axis').locator('tx-combo-chart');
     const plot = chart.locator('.tx-chart-frame__plot');
     await plot.scrollIntoViewIfNeeded();
     const left = chart.locator('.tx-chart-axes__axis[data-position="left"] .tx-chart-axes__label');
-    const right = chart.locator('.tx-chart-axes__axis[data-position="right"] .tx-chart-axes__label');
+    const right = chart.locator(
+      '.tx-chart-axes__axis[data-position="right"] .tx-chart-axes__label',
+    );
     await expect(right.first()).toContainText('%');
     expect(await right.count()).toBe(await left.count());
-    const leftY = await left.evaluateAll((labels) => labels.map((label) => Math.round(label.getBoundingClientRect().y)));
-    const rightY = await right.evaluateAll((labels) => labels.map((label) => Math.round(label.getBoundingClientRect().y)));
+    const leftY = await left.evaluateAll((labels) =>
+      labels.map((label) => Math.round(label.getBoundingClientRect().y)),
+    );
+    const rightY = await right.evaluateAll((labels) =>
+      labels.map((label) => Math.round(label.getBoundingClientRect().y)),
+    );
     expect(rightY).toEqual(leftY);
     const svg = await chart.locator('svg.tx-chart-frame__svg').boundingBox();
     const lastRight = await right.last().boundingBox();
@@ -176,7 +236,9 @@ test.describe('charts', () => {
     await expect(tooltip(page)).toHaveCount(0);
   });
 
-  test('scatter chart: the pointer picks the nearest point, bubbles keep the small ones on top', async ({ page }) => {
+  test('scatter chart: the pointer picks the nearest point, bubbles keep the small ones on top', async ({
+    page,
+  }) => {
     await page.goto('/components/scatter-chart');
     const chart = example(page, 'Basic').locator('tx-scatter-chart');
     await chart.scrollIntoViewIfNeeded();
@@ -193,16 +255,22 @@ test.describe('charts', () => {
 
     const bubbles = example(page, 'Bubble').locator('tx-scatter-chart');
     await bubbles.scrollIntoViewIfNeeded();
-    const radii = await bubbles.locator('.tx-scatter-chart__point').evaluateAll((points) => points.map((point) => Number(point.getAttribute('r'))));
+    const radii = await bubbles
+      .locator('.tx-scatter-chart__point')
+      .evaluateAll((points) => points.map((point) => Number(point.getAttribute('r'))));
     expect(radii).toEqual([...radii].sort((a, b) => b - a));
     const plot = await bubbles.locator('.tx-chart-frame__svg').boundingBox();
     for (const point of await bubbles.locator('.tx-scatter-chart__point').all()) {
       const ring = await point.boundingBox();
-      expect(ring && plot && ring.x >= plot.x - 1 && ring.x + ring.width <= plot.x + plot.width + 1).toBeTruthy();
+      expect(
+        ring && plot && ring.x >= plot.x - 1 && ring.x + ring.width <= plot.x + plot.width + 1,
+      ).toBeTruthy();
     }
   });
 
-  test('radar chart: the labels stay inside the chart and hover picks an axis', async ({ page }) => {
+  test('radar chart: the labels stay inside the chart and hover picks an axis', async ({
+    page,
+  }) => {
     await page.goto('/components/radar-chart');
     const chart = example(page, 'Basic').locator('tx-radar-chart');
     await chart.scrollIntoViewIfNeeded();
@@ -214,16 +282,24 @@ test.describe('charts', () => {
             !!box &&
             [...element.querySelectorAll('.tx-radar-chart__label')].every((label) => {
               const rect = label.getBoundingClientRect();
-              return rect.left >= box.left - 1 && rect.right <= box.right + 1 && rect.top >= box.top - 1 && rect.bottom <= box.bottom + 1;
+              return (
+                rect.left >= box.left - 1 &&
+                rect.right <= box.right + 1 &&
+                rect.top >= box.top - 1 &&
+                rect.bottom <= box.bottom + 1
+              );
             })
           );
         }),
       )
       .toBe(true);
-    const end = await chart.locator('.tx-radar-chart__axis-line').nth(1).evaluate((line) => {
-      const rect = line.getBoundingClientRect();
-      return { x: rect.right, y: rect.top + rect.height / 2 };
-    });
+    const end = await chart
+      .locator('.tx-radar-chart__axis-line')
+      .nth(1)
+      .evaluate((line) => {
+        const rect = line.getBoundingClientRect();
+        return { x: rect.right, y: rect.top + rect.height / 2 };
+      });
     await page.mouse.move(end.x - 20, end.y);
     await expect(chart.locator('.tx-radar-chart__label--active')).toHaveText(/Backend/);
     await expect(tooltip(page)).toContainText('Candidate A');
@@ -231,7 +307,9 @@ test.describe('charts', () => {
     await expect(tooltip(page)).toHaveCount(0);
   });
 
-  test('radial bar and gauge: rings and arcs fit the box, the needle points at the value', async ({ page }) => {
+  test('radial bar and gauge: rings and arcs fit the box, the needle points at the value', async ({
+    page,
+  }) => {
     await page.goto('/components/radial-bar');
     const radial = example(page, 'Horseshoe').locator('tx-radial-bar');
     await radial.scrollIntoViewIfNeeded();
@@ -242,7 +320,12 @@ test.describe('charts', () => {
           !!box &&
           [...element.querySelectorAll(parts)].every((part) => {
             const rect = part.getBoundingClientRect();
-            return rect.left >= box.left - 1 && rect.right <= box.right + 1 && rect.top >= box.top - 1 && rect.bottom <= box.bottom + 1;
+            return (
+              rect.left >= box.left - 1 &&
+              rect.right <= box.right + 1 &&
+              rect.top >= box.top - 1 &&
+              rect.bottom <= box.bottom + 1
+            );
           })
         );
       }, selector);
@@ -256,19 +339,34 @@ test.describe('charts', () => {
     const gauge = example(page, 'Bands').locator('tx-gauge');
     await gauge.scrollIntoViewIfNeeded();
     await expect(gauge.locator('.tx-gauge__band')).toHaveCount(3);
-    const transform = await gauge.locator('.tx-gauge__needle').evaluate((needle) => getComputedStyle(needle).transform);
-    const [a, b] = transform.replace(/^matrix\(|\)$/g, '').split(',').map(Number);
+    const transform = await gauge
+      .locator('.tx-gauge__needle')
+      .evaluate((needle) => getComputedStyle(needle).transform);
+    const [a, b] = transform
+      .replace(/^matrix\(|\)$/g, '')
+      .split(',')
+      .map(Number);
     expect(Math.round((Math.atan2(b, a) * 180) / Math.PI)).toBe(34);
   });
 
-  test('waterfall, funnel and bullet: bars join up, hover shows the running total and the conversion', async ({ page }) => {
+  test('waterfall, funnel and bullet: bars join up, hover shows the running total and the conversion', async ({
+    page,
+  }) => {
     await page.goto('/components/waterfall-chart');
     const waterfall = example(page, 'Basic').locator('tx-waterfall-chart');
     await waterfall.scrollIntoViewIfNeeded();
     const joins = await waterfall.evaluate((element) => {
-      const bars = [...element.querySelectorAll('.tx-waterfall-chart__bar')].map((bar) => bar.getBoundingClientRect());
-      const lines = [...element.querySelectorAll('.tx-waterfall-chart__connector')].map((line) => line.getBoundingClientRect());
-      return lines.every((line, index) => Math.abs(line.left - bars[index].right) <= 1 && Math.abs(line.right - bars[index + 1].left) <= 1);
+      const bars = [...element.querySelectorAll('.tx-waterfall-chart__bar')].map((bar) =>
+        bar.getBoundingClientRect(),
+      );
+      const lines = [...element.querySelectorAll('.tx-waterfall-chart__connector')].map((line) =>
+        line.getBoundingClientRect(),
+      );
+      return lines.every(
+        (line, index) =>
+          Math.abs(line.left - bars[index].right) <= 1 &&
+          Math.abs(line.right - bars[index + 1].left) <= 1,
+      );
     });
     expect(joins).toBe(true);
     const sales = waterfall.locator('.tx-waterfall-chart__bar[data-index="1"]');
@@ -292,27 +390,49 @@ test.describe('charts', () => {
     await bullet.scrollIntoViewIfNeeded();
     await bullet.locator('.tx-chart-frame__plot').focus();
     await page.keyboard.press('ArrowDown');
-    await expect(bullet.locator('.tx-bullet-chart__row--active')).toHaveAttribute('data-index', '0');
+    await expect(bullet.locator('.tx-bullet-chart__row--active')).toHaveAttribute(
+      'data-index',
+      '0',
+    );
     await expect(tooltip(page)).toContainText('Target');
   });
 
-  test('candlestick, box plot and range area: wicks span the bodies, volume stays under the candles, hover reads the values', async ({ page }) => {
+  test('candlestick, box plot and range area: wicks span the bodies, volume stays under the candles, hover reads the values', async ({
+    page,
+  }) => {
     await page.goto('/components/candlestick-chart');
     const candles = example(page, 'Basic').locator('tx-candlestick-chart');
     await candles.scrollIntoViewIfNeeded();
     const shapes = () =>
       candles.evaluate((element) => {
-        const items = [...element.querySelectorAll('.tx-candlestick-chart__candle')].flatMap((candle) => {
-          const wick = candle.querySelector('.tx-candlestick-chart__wick')?.getBoundingClientRect();
-          const body = candle.querySelector('.tx-candlestick-chart__body')?.getBoundingClientRect();
-          return wick && body ? [{ wick, body }] : [];
-        });
-        const volumeTop = Math.min(...[...element.querySelectorAll('.tx-candlestick-chart__volume')].map((volume) => volume.getBoundingClientRect().top));
-        const spans = items.every(({ wick, body }) => wick.top <= body.top + 0.5 && wick.bottom >= body.bottom - 0.5 && Math.abs(wick.left + wick.width / 2 - (body.left + body.width / 2)) <= 1);
+        const items = [...element.querySelectorAll('.tx-candlestick-chart__candle')].flatMap(
+          (candle) => {
+            const wick = candle
+              .querySelector('.tx-candlestick-chart__wick')
+              ?.getBoundingClientRect();
+            const body = candle
+              .querySelector('.tx-candlestick-chart__body')
+              ?.getBoundingClientRect();
+            return wick && body ? [{ wick, body }] : [];
+          },
+        );
+        const volumeTop = Math.min(
+          ...[...element.querySelectorAll('.tx-candlestick-chart__volume')].map(
+            (volume) => volume.getBoundingClientRect().top,
+          ),
+        );
+        const spans = items.every(
+          ({ wick, body }) =>
+            wick.top <= body.top + 0.5 &&
+            wick.bottom >= body.bottom - 0.5 &&
+            Math.abs(wick.left + wick.width / 2 - (body.left + body.width / 2)) <= 1,
+        );
         return spans && Math.max(...items.map(({ wick }) => wick.bottom)) <= volumeTop + 2;
       });
     await expect.poll(shapes).toBe(true);
-    const candle = await candles.locator('.tx-candlestick-chart__candle[data-index="5"] .tx-candlestick-chart__wick').boundingBox();
+    const candle = await candles
+      .locator('.tx-candlestick-chart__candle[data-index="5"] .tx-candlestick-chart__wick')
+      .boundingBox();
     if (!candle) throw new Error('no candle');
     await page.mouse.move(candle.x + candle.width / 2, candle.y + candle.height / 2);
     await expect(tooltip(page)).toContainText('Close');
@@ -326,7 +446,9 @@ test.describe('charts', () => {
         [...element.querySelectorAll('.tx-boxplot-chart__item')].every((item) => {
           const box = item.querySelector('.tx-boxplot-chart__box')?.getBoundingClientRect();
           const median = item.querySelector('.tx-boxplot-chart__median')?.getBoundingClientRect();
-          return !!box && !!median && median.top >= box.top - 1.5 && median.bottom <= box.bottom + 1.5;
+          return (
+            !!box && !!median && median.top >= box.top - 1.5 && median.bottom <= box.bottom + 1.5
+          );
         }),
       );
     await expect.poll(inside).toBe(true);
@@ -343,7 +465,9 @@ test.describe('charts', () => {
     await expect(tooltip(page)).toContainText('-3 – 1');
   });
 
-  test('gantt chart: sticky names and scale, zoom at the toolbar, the keyboard walks the bars', async ({ page }) => {
+  test('gantt chart: sticky names and scale, zoom at the toolbar, the keyboard walks the bars', async ({
+    page,
+  }) => {
     await page.goto('/components/gantt-chart');
     const chart = example(page, 'Basic').locator('tx-gantt-chart');
     await chart.scrollIntoViewIfNeeded();
@@ -351,7 +475,9 @@ test.describe('charts', () => {
     const label = chart.locator('.tx-gantt-chart__label').first();
     const before = await label.boundingBox();
     await scroll.evaluate((element) => (element.scrollLeft = 300));
-    await expect.poll(async () => Math.round((await label.boundingBox())?.x ?? 0)).toBe(Math.round(before?.x ?? 0));
+    await expect
+      .poll(async () => Math.round((await label.boundingBox())?.x ?? 0))
+      .toBe(Math.round(before?.x ?? 0));
     const bar = chart.locator('[data-task="research"]');
     const box = await bar.boundingBox();
     const today = await chart.locator('.tx-gantt-chart__today').boundingBox();
@@ -361,7 +487,9 @@ test.describe('charts', () => {
 
     await chart.getByRole('button', { name: 'Months', exact: true }).click();
     await expect(chart).toHaveAttribute('data-zoom', 'month');
-    await expect.poll(async () => (await chart.locator('[data-task="research"]').boundingBox())?.width ?? 0).toBeLessThan((box?.width ?? 0) / 4);
+    await expect
+      .poll(async () => (await chart.locator('[data-task="research"]').boundingBox())?.width ?? 0)
+      .toBeLessThan((box?.width ?? 0) / 4);
 
     await chart.locator('[data-task="brief"]').focus();
     await page.keyboard.press('ArrowDown');
@@ -373,17 +501,29 @@ test.describe('charts', () => {
     await expect(chart.locator('.tx-gantt-chart__fold--collapsed')).toHaveAttribute('inert', '');
   });
 
-  test('sankey and sunburst: nodes stay inside, a hovered node lights its flows, a click zooms the rings in and the centre back', async ({ page }) => {
+  test('sankey and sunburst: nodes stay inside, a hovered node lights its flows, a click zooms the rings in and the centre back', async ({
+    page,
+  }) => {
     await page.goto('/components/sankey-chart');
     const sankey = example(page, 'Basic').locator('tx-sankey-chart');
     await sankey.scrollIntoViewIfNeeded();
     const inside = () =>
       sankey.evaluate((element) => {
         const box = element.querySelector('svg.tx-chart-frame__svg')?.getBoundingClientRect();
-        return !!box && [...element.querySelectorAll('.tx-sankey-chart__node, .tx-sankey-chart__label')].every((part) => {
-          const rect = part.getBoundingClientRect();
-          return rect.left >= box.left - 1 && rect.right <= box.right + 1 && rect.top >= box.top - 1 && rect.bottom <= box.bottom + 1;
-        });
+        return (
+          !!box &&
+          [...element.querySelectorAll('.tx-sankey-chart__node, .tx-sankey-chart__label')].every(
+            (part) => {
+              const rect = part.getBoundingClientRect();
+              return (
+                rect.left >= box.left - 1 &&
+                rect.right <= box.right + 1 &&
+                rect.top >= box.top - 1 &&
+                rect.bottom <= box.bottom + 1
+              );
+            },
+          )
+        );
       });
     await expect.poll(inside).toBe(true);
     const node = await sankey.locator('[data-node="pricing"]').boundingBox();
@@ -408,11 +548,18 @@ test.describe('charts', () => {
     await expect(sunburst.locator('.tx-sunburst-chart__center')).toContainText('GB used');
   });
 
-  test('line chart: annotations sit on their data, Ctrl + wheel zooms at the pointer, the brush moves the window', async ({ page }) => {
+  test('line chart: annotations sit on their data, Ctrl + wheel zooms at the pointer, the brush moves the window', async ({
+    page,
+  }) => {
     await page.goto('/components/line-chart');
     const annotated = example(page, 'Annotations').locator('tx-line-chart');
     await annotated.scrollIntoViewIfNeeded();
-    await expect(annotated.locator('.tx-chart-annotation__label')).toHaveText(['Campaign', 'New pricing', 'Goal', 'Record']);
+    await expect(annotated.locator('.tx-chart-annotation__label')).toHaveText([
+      'Campaign',
+      'New pricing',
+      'Goal',
+      'Record',
+    ]);
     const marker = await annotated.locator('.tx-chart-annotation__point').boundingBox();
     const svg = await annotated.locator('svg.tx-chart-frame__svg').boundingBox();
     expect(marker && svg && marker.x + marker.width <= svg.x + svg.width + 1).toBeTruthy();
@@ -422,14 +569,22 @@ test.describe('charts', () => {
     const plot = zoomed.locator('.tx-chart-frame__plot');
     const box = await plot.boundingBox();
     if (!box) throw new Error('no plot');
-    const first = await zoomed.locator('.tx-chart-axes__axis[data-position="bottom"] .tx-chart-axes__label').first().textContent();
+    const first = await zoomed
+      .locator('.tx-chart-axes__axis[data-position="bottom"] .tx-chart-axes__label')
+      .first()
+      .textContent();
     await page.mouse.move(box.x + box.width * 0.6, box.y + box.height / 2);
     await page.keyboard.down('Control');
     await page.mouse.wheel(0, -500);
     await page.keyboard.up('Control');
     await expect(zoomed.locator('.tx-chart-frame__reset')).toBeVisible();
     await expect(example(page, 'Zoom').locator('.log')).toHaveText('Zoomed in');
-    expect(await zoomed.locator('.tx-chart-axes__axis[data-position="bottom"] .tx-chart-axes__label').first().textContent()).not.toBe(first);
+    expect(
+      await zoomed
+        .locator('.tx-chart-axes__axis[data-position="bottom"] .tx-chart-axes__label')
+        .first()
+        .textContent(),
+    ).not.toBe(first);
     await zoomed.locator('.tx-chart-frame__reset').click();
     await expect(example(page, 'Zoom').locator('.log')).toHaveText('Whole range');
 
@@ -440,12 +595,18 @@ test.describe('charts', () => {
     if (!before) throw new Error('no window');
     await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
     await page.mouse.down();
-    await page.mouse.move(before.x + before.width / 2 - 120, before.y + before.height / 2, { steps: 6 });
+    await page.mouse.move(before.x + before.width / 2 - 120, before.y + before.height / 2, {
+      steps: 6,
+    });
     await page.mouse.up();
-    await expect.poll(async () => (await windowRect.boundingBox())?.x ?? 0).toBeLessThan(before.x - 60);
+    await expect
+      .poll(async () => (await windowRect.boundingBox())?.x ?? 0)
+      .toBeLessThan(before.x - 60);
   });
 
-  test('column chart: hover anywhere in a category lays a band, the tooltip follows the cursor, horizontal bars fit', async ({ page }) => {
+  test('column chart: hover anywhere in a category lays a band, the tooltip follows the cursor, horizontal bars fit', async ({
+    page,
+  }) => {
     await page.goto('/components/column-chart');
     const chart = example(page, 'Stacked').locator('tx-column-chart');
     const plot = chart.locator('.tx-chart-frame__plot');
@@ -465,12 +626,19 @@ test.describe('charts', () => {
     const band = chart.locator('.tx-chart-hover-band--on');
     await expect(band).toHaveCount(1);
     const bandBox = await band.boundingBox();
-    expect(bandBox && bandBox.x < barBox.x && bandBox.x + bandBox.width > barBox.x + barBox.width && bandBox.height > barBox.height).toBeTruthy();
+    expect(
+      bandBox &&
+        bandBox.x < barBox.x &&
+        bandBox.x + bandBox.width > barBox.x + barBox.width &&
+        bandBox.height > barBox.height,
+    ).toBeTruthy();
     const next = await chart.locator('.tx-column-chart__bar[data-index="4"]').first().boundingBox();
     if (!next) throw new Error('no bar');
     await page.mouse.move(next.x + next.width / 2, plotBox.y + 12);
     await expect(tooltip(page)).toContainText('Fri');
-    await expect.poll(async () => ((await band.boundingBox())?.x ?? 0) > barBox.x + barBox.width).toBe(true);
+    await expect
+      .poll(async () => ((await band.boundingBox())?.x ?? 0) > barBox.x + barBox.width)
+      .toBe(true);
     await page.mouse.move(0, 0);
 
     const horizontal = example(page, 'Horizontal').locator('tx-column-chart');
@@ -479,11 +647,15 @@ test.describe('charts', () => {
     const frame = await horizontal.boundingBox();
     for (const bar of await bars.all()) {
       const box = await bar.boundingBox();
-      expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual((frame?.x ?? 0) + (frame?.width ?? 0) + 0.5);
+      expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(
+        (frame?.x ?? 0) + (frame?.width ?? 0) + 0.5,
+      );
     }
   });
 
-  test('pie chart: hover shows the segment in the centre, the side legend leaves room', async ({ page }) => {
+  test('pie chart: hover shows the segment in the centre, the side legend leaves room', async ({
+    page,
+  }) => {
     await page.goto('/components/pie-chart');
     const chart = example(page, 'Basic').locator('tx-pie-chart');
     await chart.scrollIntoViewIfNeeded();
@@ -508,10 +680,17 @@ test.describe('charts', () => {
     await expect(side.locator('.tx-chart-legend__percent').first()).toHaveText('38%');
   });
 
-  test('bar list: server rows hydrate, link rows hover and take focus, limit and loading work', async ({ page, request }) => {
+  test('bar list: server rows hydrate, link rows hover and take focus, limit and loading work', async ({
+    page,
+    request,
+  }) => {
     const html = await (await request.get('/components/bar-list')).text();
     const start = html.indexOf('<tx-bar-list');
-    const serverRows = (html.slice(start, html.indexOf('</tx-bar-list>', start)).match(/class="tx-bar-list__row[ "]/g) ?? []).length;
+    const serverRows = (
+      html
+        .slice(start, html.indexOf('</tx-bar-list>', start))
+        .match(/class="tx-bar-list__row[ "]/g) ?? []
+    ).length;
     expect(serverRows).toBe(5);
     await page.goto('/components/bar-list');
     const basic = example(page, 'Basic').locator('tx-bar-list');
@@ -527,7 +706,9 @@ test.describe('charts', () => {
     await link.scrollIntoViewIfNeeded();
     const before = await link.evaluate((element) => getComputedStyle(element).backgroundColor);
     await link.hover();
-    await expect.poll(() => link.evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe(before);
+    await expect
+      .poll(() => link.evaluate((element) => getComputedStyle(element).backgroundColor))
+      .not.toBe(before);
     await expect(link).toHaveAttribute('href', '/components/line-chart');
     await link.focus();
     await expect(link).toBeFocused();
@@ -547,23 +728,38 @@ test.describe('charts', () => {
     await expect(loading.locator('.tx-bar-list__empty')).toBeVisible();
   });
 
-  test('segmented bar: server segments hydrate, the large bar fits its percents, legend switches work', async ({ page, request }) => {
+  test('segmented bar: server segments hydrate, the large bar fits its percents, legend switches work', async ({
+    page,
+    request,
+  }) => {
     const html = await (await request.get('/components/segmented-bar')).text();
     const start = html.indexOf('<tx-segmented-bar');
-    const serverSegments = (html.slice(start, html.indexOf('</tx-segmented-bar>', start)).match(/class="tx-segmented-bar__segment[ "]/g) ?? []).length;
+    const serverSegments = (
+      html
+        .slice(start, html.indexOf('</tx-segmented-bar>', start))
+        .match(/class="tx-segmented-bar__segment[ "]/g) ?? []
+    ).length;
     expect(serverSegments).toBe(3);
     await page.goto('/components/segmented-bar');
     const basic = example(page, 'Basic').locator('tx-segmented-bar');
     await expect(basic.locator('.tx-segmented-bar__segment')).toHaveCount(serverSegments);
     const track = await basic.locator('.tx-segmented-bar__track').boundingBox();
     expect(track?.height).toBeCloseTo(7, 0);
-    await expect(basic.locator('.tx-segmented-bar__segment').first()).toHaveAttribute('title', 'Paid: 42');
+    await expect(basic.locator('.tx-segmented-bar__segment').first()).toHaveAttribute(
+      'title',
+      'Paid: 42',
+    );
 
     const large = example(page, 'Large').locator('tx-segmented-bar');
     await large.scrollIntoViewIfNeeded();
-    expect((await large.locator('.tx-segmented-bar__track').boundingBox())?.height).toBeCloseTo(31.5, 0);
+    expect((await large.locator('.tx-segmented-bar__track').boundingBox())?.height).toBeCloseTo(
+      31.5,
+      0,
+    );
     for (const segment of await large.locator('.tx-segmented-bar__segment').all()) {
-      expect(await segment.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+      expect(await segment.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
+        true,
+      );
     }
 
     const legend = example(page, 'Legend');
@@ -576,15 +772,22 @@ test.describe('charts', () => {
     await expect(bar.locator('.tx-segmented-bar__track')).toHaveAttribute('role', 'img');
   });
 
-  test('heatmap: server cells hydrate, headers stick while scrolling, cells click, tooltip and calendar', async ({ page, request }) => {
+  test('heatmap: server cells hydrate, headers stick while scrolling, cells click, tooltip and calendar', async ({
+    page,
+    request,
+  }) => {
     const html = await (await request.get('/components/heatmap')).text();
     const start = html.indexOf('<tx-heatmap');
-    const serverCells = (html.slice(start, html.indexOf('</tx-heatmap>', start)).match(/<tx-heatmap-cell/g) ?? []).length;
+    const serverCells = (
+      html.slice(start, html.indexOf('</tx-heatmap>', start)).match(/<tx-heatmap-cell/g) ?? []
+    ).length;
     expect(serverCells).toBe(81);
     await page.goto('/components/heatmap');
     const basic = example(page, 'Basic').locator('tx-heatmap');
     await expect(basic.locator('tx-heatmap-cell')).toHaveCount(serverCells);
-    await expect(basic.locator('.tx-heatmap__row:not(.tx-heatmap__row--head) tx-heatmap-cell')).toHaveCount(75);
+    await expect(
+      basic.locator('.tx-heatmap__row:not(.tx-heatmap__row--head) tx-heatmap-cell'),
+    ).toHaveCount(75);
     const box = await basic.locator('.tx-heatmap-cell__box--success').first().boundingBox();
     expect(box?.width).toBeCloseTo(14, 0);
     await basic.locator('.tx-heatmap-cell__box--success').first().hover();
@@ -593,29 +796,47 @@ test.describe('charts', () => {
     const scroll = example(page, 'Scroll').locator('.tx-heatmap__scroll');
     await scroll.scrollIntoViewIfNeeded();
     const head = scroll.locator('.tx-heatmap__row--head');
-    const lead = scroll.locator('.tx-heatmap__row:not(.tx-heatmap__row--head) .tx-heatmap__lead').first();
-    const value = scroll.locator('.tx-heatmap__row:not(.tx-heatmap__row--head) .tx-heatmap__value').first();
+    const lead = scroll
+      .locator('.tx-heatmap__row:not(.tx-heatmap__row--head) .tx-heatmap__lead')
+      .first();
+    const value = scroll
+      .locator('.tx-heatmap__row:not(.tx-heatmap__row--head) .tx-heatmap__value')
+      .first();
     const frame = await scroll.boundingBox();
     await scroll.evaluate((element) => element.scrollTo({ top: 80, left: 200 }));
-    await expect.poll(async () => Math.round((await head.boundingBox())?.y ?? 0)).toBe(Math.round(frame?.y ?? 0));
+    await expect
+      .poll(async () => Math.round((await head.boundingBox())?.y ?? 0))
+      .toBe(Math.round(frame?.y ?? 0));
     expect(Math.round((await lead.boundingBox())?.x ?? 0)).toBe(Math.round(frame?.x ?? 0));
     const valueBox = await value.boundingBox();
-    expect((valueBox?.x ?? 0) + (valueBox?.width ?? 0)).toBeLessThanOrEqual((frame?.x ?? 0) + (frame?.width ?? 0) + 1);
+    expect((valueBox?.x ?? 0) + (valueBox?.width ?? 0)).toBeLessThanOrEqual(
+      (frame?.x ?? 0) + (frame?.width ?? 0) + 1,
+    );
 
     await scroll.evaluate((element) => element.scrollTo({ top: element.scrollHeight }));
     const before = await page.evaluate(() => document.scrollingElement?.scrollTop ?? 0);
     const scrollBox = await scroll.boundingBox();
-    await page.mouse.move((scrollBox?.x ?? 0) + (scrollBox?.width ?? 0) / 2, (scrollBox?.y ?? 0) + (scrollBox?.height ?? 0) / 2);
+    await page.mouse.move(
+      (scrollBox?.x ?? 0) + (scrollBox?.width ?? 0) / 2,
+      (scrollBox?.y ?? 0) + (scrollBox?.height ?? 0) / 2,
+    );
     await page.mouse.wheel(0, 300);
-    await expect.poll(() => page.evaluate(() => document.scrollingElement?.scrollTop ?? 0)).toBeGreaterThan(before);
+    await expect
+      .poll(() => page.evaluate(() => document.scrollingElement?.scrollTop ?? 0))
+      .toBeGreaterThan(before);
 
     const plain = example(page, 'Pass through').locator('.tx-heatmap__scroll');
     await plain.scrollIntoViewIfNeeded();
     const top = await page.evaluate(() => document.scrollingElement?.scrollTop ?? 0);
     const plainBox = await plain.boundingBox();
-    await page.mouse.move((plainBox?.x ?? 0) + 40, (plainBox?.y ?? 0) + (plainBox?.height ?? 0) / 2);
+    await page.mouse.move(
+      (plainBox?.x ?? 0) + 40,
+      (plainBox?.y ?? 0) + (plainBox?.height ?? 0) / 2,
+    );
     await page.mouse.wheel(0, 300);
-    await expect.poll(() => page.evaluate(() => document.scrollingElement?.scrollTop ?? 0)).toBeGreaterThan(top);
+    await expect
+      .poll(() => page.evaluate(() => document.scrollingElement?.scrollTop ?? 0))
+      .toBeGreaterThan(top);
 
     const interactive = example(page, 'Interactive');
     const cell = interactive.locator('button.tx-heatmap-cell__box').first();
@@ -631,14 +852,22 @@ test.describe('charts', () => {
     await expect(calendar.locator('.tx-heatmap-cell__box--scale').first()).toBeVisible();
   });
 
-  test('treemap: tiles fill the plot, tooltip on hover and keyboard, nested click', async ({ page }) => {
+  test('treemap: tiles fill the plot, tooltip on hover and keyboard, nested click', async ({
+    page,
+  }) => {
     await page.goto('/components/treemap');
     const chart = example(page, 'Basic').locator('tx-treemap');
     const plot = chart.locator('svg.tx-chart-frame__svg');
     const tiles = chart.locator('.tx-treemap__tile');
     await expect(tiles).toHaveCount(8);
     const box = await plot.boundingBox();
-    const areas = await tiles.evaluateAll((elements) => elements.reduce((sum, element) => sum + Number(element.getAttribute('width')) * Number(element.getAttribute('height')), 0));
+    const areas = await tiles.evaluateAll((elements) =>
+      elements.reduce(
+        (sum, element) =>
+          sum + Number(element.getAttribute('width')) * Number(element.getAttribute('height')),
+        0,
+      ),
+    );
     const viewBox = (await plot.getAttribute('viewBox'))?.split(' ').map(Number) ?? [];
     expect(areas).toBeCloseTo(viewBox[2] * viewBox[3], -1);
     expect(Math.abs(viewBox[2] - (box?.width ?? 0))).toBeLessThanOrEqual(1);
@@ -662,16 +891,22 @@ test.describe('charts', () => {
       for (const label of await example(page, id).locator('.tx-treemap__tile-label').all()) {
         const content = await label.locator('xpath=..').boundingBox();
         const text = await label.boundingBox();
-        expect((text?.x ?? 0) + (text?.width ?? 0)).toBeLessThanOrEqual((content?.x ?? 0) + (content?.width ?? 0) + 0.5);
+        expect((text?.x ?? 0) + (text?.width ?? 0)).toBeLessThanOrEqual(
+          (content?.x ?? 0) + (content?.width ?? 0) + 0.5,
+        );
       }
     }
     await expect(example(page, 'Tile template').locator('.share').first()).toHaveText(/%$/);
   });
 
-  test('rank chart: rank 1 on top, tooltip with the note, keyboard, legend toggle', async ({ page }) => {
+  test('rank chart: rank 1 on top, tooltip with the note, keyboard, legend toggle', async ({
+    page,
+  }) => {
     await page.goto('/components/rank-chart');
     const basic = example(page, 'Basic').locator('tx-rank-chart');
-    const labels = basic.locator('.tx-chart-axes__axis[data-position="left"] .tx-chart-axes__label');
+    const labels = basic.locator(
+      '.tx-chart-axes__axis[data-position="left"] .tx-chart-axes__label',
+    );
     await expect(labels.first()).toHaveText('1');
     const top = await labels.first().boundingBox();
     const bottom = await labels.last().boundingBox();
@@ -682,11 +917,19 @@ test.describe('charts', () => {
     await notes.scrollIntoViewIfNeeded();
     const last = notes.locator('.tx-rank-chart__marker').last();
     const box = await last.boundingBox();
-    await page.mouse.move((box?.x ?? 0) + (box?.width ?? 0) / 2, (box?.y ?? 0) + (box?.height ?? 0) / 2);
+    await page.mouse.move(
+      (box?.x ?? 0) + (box?.width ?? 0) / 2,
+      (box?.y ?? 0) + (box?.height ?? 0) / 2,
+    );
     await expect(tooltip(page)).toContainText('Position: 1');
     await expect(page.locator('.tx-chart-frame__tooltip-note')).toHaveText('Featured snippet');
-    await page.mouse.click((box?.x ?? 0) + (box?.width ?? 0) / 2, (box?.y ?? 0) + (box?.height ?? 0) / 2);
-    await expect(example(page, 'Notes').locator('tx-message')).toContainText('position 1 — Featured snippet');
+    await page.mouse.click(
+      (box?.x ?? 0) + (box?.width ?? 0) / 2,
+      (box?.y ?? 0) + (box?.height ?? 0) / 2,
+    );
+    await expect(example(page, 'Notes').locator('tx-message')).toContainText(
+      'position 1 — Featured snippet',
+    );
     await page.mouse.move(0, 0);
     await notes.locator('.tx-chart-frame__plot').focus();
     await page.keyboard.press('Home');
@@ -699,7 +942,9 @@ test.describe('charts', () => {
     await expect(legend.locator('.tx-rank-chart__line')).toHaveCount(4);
   });
 
-  test('org chart: drag, wheel zoom, path on hover, search focus, minimap, hotkeys, full screen', async ({ page }) => {
+  test('org chart: drag, wheel zoom, path on hover, search focus, minimap, hotkeys, full screen', async ({
+    page,
+  }) => {
     await page.goto('/components/org-chart');
     const chart = example(page, 'Basic').locator('tx-org-chart');
     const canvas = chart.locator('.tx-org-chart__canvas');
@@ -716,7 +961,9 @@ test.describe('charts', () => {
     await page.mouse.down();
     await page.mouse.move(cx + 60, cy - 30, { steps: 4 });
     await page.mouse.up();
-    await expect.poll(async () => Math.round(((await stage.boundingBox())?.x ?? 0) - (before?.x ?? 0))).toBe(60);
+    await expect
+      .poll(async () => Math.round(((await stage.boundingBox())?.x ?? 0) - (before?.x ?? 0)))
+      .toBe(60);
     expect(await page.evaluate(() => getSelection()?.toString() ?? '')).toBe('');
 
     const zoom = chart.locator('.tx-org-chart__zoom');
@@ -731,7 +978,10 @@ test.describe('charts', () => {
 
     const card = chart.locator('.tx-org-chart-node__card[data-org-id="infra"]');
     const cardBox = await card.boundingBox();
-    await page.mouse.move((cardBox?.x ?? 0) + (cardBox?.width ?? 0) / 2, (cardBox?.y ?? 0) + (cardBox?.height ?? 0) / 2);
+    await page.mouse.move(
+      (cardBox?.x ?? 0) + (cardBox?.width ?? 0) / 2,
+      (cardBox?.y ?? 0) + (cardBox?.height ?? 0) / 2,
+    );
     await expect(chart.locator('.tx-org-chart__path path')).toHaveAttribute('d', /A /);
     await expect(chart.locator('.tx-org-chart-card__box--path')).toHaveCount(3);
     await page.mouse.move(0, 0);
@@ -740,14 +990,20 @@ test.describe('charts', () => {
     await page.keyboard.press('/');
     await expect(chart.locator('.tx-org-chart__bar input')).toBeFocused();
     await page.keyboard.type('gina');
-    await expect(chart.locator('.tx-org-chart-card__box--match .tx-org-chart-card__title')).toHaveText('Gina Ives');
+    await expect(
+      chart.locator('.tx-org-chart-card__box--match .tx-org-chart-card__title'),
+    ).toHaveText('Gina Ives');
     await expect(chart.locator('tx-org-chart-toolbar tx-pill')).toHaveText('1 found');
     const match = await chart.locator('.tx-org-chart-card__box--match').boundingBox();
     const canvasBox = await canvas.boundingBox();
     await expect
       .poll(async () => {
         const current = await chart.locator('.tx-org-chart-card__box--match').boundingBox();
-        return Math.abs((current?.x ?? 0) + (current?.width ?? 0) / 2 - ((canvasBox?.x ?? 0) + (canvasBox?.width ?? 0) / 2));
+        return Math.abs(
+          (current?.x ?? 0) +
+            (current?.width ?? 0) / 2 -
+            ((canvasBox?.x ?? 0) + (canvasBox?.width ?? 0) / 2),
+        );
       })
       .toBeLessThan(4);
     expect(match).not.toBeNull();
@@ -757,16 +1013,23 @@ test.describe('charts', () => {
     const mapBox = await map.boundingBox();
     const frameBox = await frame.boundingBox();
     expect((frameBox?.y ?? 0) + 0.5).toBeGreaterThanOrEqual(mapBox?.y ?? 0);
-    expect((frameBox?.y ?? 0) + (frameBox?.height ?? 0)).toBeLessThanOrEqual((mapBox?.y ?? 0) + (mapBox?.height ?? 0) + 0.5);
+    expect((frameBox?.y ?? 0) + (frameBox?.height ?? 0)).toBeLessThanOrEqual(
+      (mapBox?.y ?? 0) + (mapBox?.height ?? 0) + 0.5,
+    );
     const stageBefore = await stage.boundingBox();
     await map.click({ position: { x: 4, y: (mapBox?.height ?? 0) / 2 } });
-    await expect.poll(async () => Math.round(((await stage.boundingBox())?.x ?? 0) - (stageBefore?.x ?? 0))).not.toBe(0);
+    await expect
+      .poll(async () => Math.round(((await stage.boundingBox())?.x ?? 0) - (stageBefore?.x ?? 0)))
+      .not.toBe(0);
 
     const far = await canvas.boundingBox();
     await page.mouse.move((far?.x ?? 0) + 30, (far?.y ?? 0) + 30);
     await page.mouse.down();
     for (let step = 0; step < 6; step++) {
-      await page.mouse.move((far?.x ?? 0) + 30 - (step + 1) * 400, (far?.y ?? 0) + 30 - (step + 1) * 200);
+      await page.mouse.move(
+        (far?.x ?? 0) + 30 - (step + 1) * 400,
+        (far?.y ?? 0) + 30 - (step + 1) * 200,
+      );
     }
     await page.mouse.up();
     const away = await stage.boundingBox();
@@ -778,24 +1041,37 @@ test.describe('charts', () => {
     const leaf = tokens.locator('.tx-org-chart-node__card').nth(1);
     await leaf.scrollIntoViewIfNeeded();
     await leaf.hover();
-    const ring = await tokens.locator('.tx-org-chart-card__box--path').first().evaluate((element) => getComputedStyle(element).boxShadow);
-    const line = await tokens.locator('.tx-org-chart__path path').evaluate((element) => getComputedStyle(element).stroke);
+    const ring = await tokens
+      .locator('.tx-org-chart-card__box--path')
+      .first()
+      .evaluate((element) => getComputedStyle(element).boxShadow);
+    const line = await tokens
+      .locator('.tx-org-chart__path path')
+      .evaluate((element) => getComputedStyle(element).stroke);
     expect(ring).toContain(line);
     await page.mouse.move(0, 0);
 
-    await chart.locator('.tx-org-chart__bar .tx-org-chart__more').click();
-    await expect(page.locator('.tx-popover__arrow')).toBeVisible();
-    await page.getByRole('menuitem', { name: 'Full screen' }).click();
+    await expect(chart.locator('.tx-org-chart__bar .tx-org-chart__more')).toBeHidden();
+    await chart.locator('.tx-org-chart__bar .tx-org-chart__fullscreen').click();
     await expect(chart.locator('.tx-org-chart__canvas--native')).toHaveCount(1);
     const full = await canvas.boundingBox();
     const screen = await layoutViewport(page);
     expect(Math.round(full?.x ?? -1)).toBe(0);
     expect(Math.round(full?.y ?? -1)).toBe(0);
     expect(Math.round(full?.width ?? 0)).toBeGreaterThanOrEqual(screen.width);
-    expect(await page.evaluate(() => [document.documentElement.style.overflow, document.documentElement.style.getPropertyValue('scrollbar-gutter')])).toEqual(['hidden', 'auto']);
+    expect(
+      await page.evaluate(() => [
+        document.documentElement.style.overflow,
+        document.documentElement.style.getPropertyValue('scrollbar-gutter'),
+      ]),
+    ).toEqual(['hidden', 'auto']);
     await page.keyboard.press('Escape');
     await expect.poll(() => page.evaluate(() => document.documentElement.style.overflow)).toBe('');
-    expect(await page.evaluate(() => document.documentElement.style.getPropertyValue('scrollbar-gutter'))).toBe('');
+    expect(
+      await page.evaluate(() =>
+        document.documentElement.style.getPropertyValue('scrollbar-gutter'),
+      ),
+    ).toBe('');
     await expect(chart.locator('.tx-org-chart__canvas--fullscreen')).toHaveCount(0);
   });
 
@@ -818,12 +1094,16 @@ test.describe('charts', () => {
     const expand = page.getByRole('menuitem', { name: 'Expand all' });
     await expand.click();
     await expect(expand).toBeHidden();
-    await expect(chart.locator('.tx-org-chart-card__title', { hasText: 'Gina Ives' })).toBeVisible();
+    await expect(
+      chart.locator('.tx-org-chart-card__title', { hasText: 'Gina Ives' }),
+    ).toBeVisible();
     const map = await chart.locator('.tx-org-chart__map').boundingBox();
     expect(map?.width ?? 0).toBeLessThanOrEqual(141);
   });
 
-  test('tooltip arrow stays inside the panel and points at the cursor or the value near the screen edge', async ({ page }) => {
+  test('tooltip arrow stays inside the panel and points at the cursor or the value near the screen edge', async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/components/line-chart');
     const plot = example(page, 'Basic').locator('tx-line-chart .tx-chart-frame__plot');
@@ -847,25 +1127,38 @@ test.describe('charts', () => {
       .poll(async () => {
         const arrow = await page.locator('.tx-chart-frame__tooltip-arrow').boundingBox();
         const panel = await tooltip(page).boundingBox();
-        const anchor = await example(page, 'Basic').locator('.tx-chart-frame__anchor').boundingBox();
+        const anchor = await example(page, 'Basic')
+          .locator('.tx-chart-frame__anchor')
+          .boundingBox();
         if (!arrow || !panel || !anchor) return false;
         const tip = arrow.x + arrow.width / 2;
-        return Math.abs(tip - (anchor.x + anchor.width / 2)) <= 1.5 && arrow.x >= panel.x + 8 && arrow.x + arrow.width <= panel.x + panel.width - 8;
+        return (
+          Math.abs(tip - (anchor.x + anchor.width / 2)) <= 1.5 &&
+          arrow.x >= panel.x + 8 &&
+          arrow.x + arrow.width <= panel.x + panel.width - 8
+        );
       })
       .toBe(true);
   });
 
-  test('org chart full screen without the Fullscreen API covers the page from the top layer', async ({ page }) => {
+  test('org chart full screen without the Fullscreen API covers the page from the top layer', async ({
+    page,
+  }) => {
     await page.addInitScript(() => {
-      Object.defineProperty(HTMLElement.prototype, 'requestFullscreen', { value: undefined, configurable: true });
-      Object.defineProperty(HTMLElement.prototype, 'webkitRequestFullscreen', { value: undefined, configurable: true });
+      Object.defineProperty(HTMLElement.prototype, 'requestFullscreen', {
+        value: undefined,
+        configurable: true,
+      });
+      Object.defineProperty(HTMLElement.prototype, 'webkitRequestFullscreen', {
+        value: undefined,
+        configurable: true,
+      });
     });
     await page.goto('/components/org-chart');
     const chart = example(page, 'Basic').locator('tx-org-chart');
     const canvas = chart.locator('.tx-org-chart__canvas');
     await canvas.scrollIntoViewIfNeeded();
-    await chart.locator('.tx-org-chart__bar .tx-org-chart__more').click();
-    await page.getByRole('menuitem', { name: 'Full screen' }).click();
+    await chart.locator('.tx-org-chart__bar .tx-org-chart__fullscreen').click();
     await expect(canvas).toHaveClass(/tx-org-chart__canvas--top-layer/);
     expect(await canvas.evaluate((element) => element.matches(':popover-open'))).toBe(true);
     const box = await canvas.boundingBox();
@@ -885,25 +1178,42 @@ test.describe('charts', () => {
     expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe('');
   });
 
-  test('chart menu downloads SVG, PNG and CSV; the toolbar row keeps the pie legend inside', async ({ page }) => {
+  test('chart menu downloads SVG, PNG and CSV; the toolbar row keeps the pie legend inside', async ({
+    page,
+  }) => {
     await page.goto('/components/line-chart');
     const chart = example(page, 'Download').locator('tx-line-chart');
     await chart.scrollIntoViewIfNeeded();
     const button = chart.locator('.tx-chart-frame__menu-button');
     const legend = await chart.locator('tx-chart-legend').boundingBox();
     const buttonBox = await button.boundingBox();
-    expect(Math.abs((buttonBox?.y ?? 0) + (buttonBox?.height ?? 0) / 2 - ((legend?.y ?? 0) + (legend?.height ?? 0) / 2))).toBeLessThan(6);
+    expect(
+      Math.abs(
+        (buttonBox?.y ?? 0) +
+          (buttonBox?.height ?? 0) / 2 -
+          ((legend?.y ?? 0) + (legend?.height ?? 0) / 2),
+      ),
+    ).toBeLessThan(6);
     const files: Record<string, string> = {};
     for (const label of ['Download SVG', 'Download PNG', 'Download CSV']) {
       await button.click();
       await expect(page.locator('.tx-popover__arrow')).toBeVisible();
-      const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('menuitem', { name: label }).click()]);
+      const [download] = await Promise.all([
+        page.waitForEvent('download'),
+        page.getByRole('menuitem', { name: label }).click(),
+      ]);
       const stream = await download.createReadStream();
       const chunks: Buffer[] = [];
       for await (const chunk of stream) chunks.push(chunk as Buffer);
-      files[download.suggestedFilename()] = Buffer.concat(chunks).toString(label === 'Download PNG' ? 'base64' : 'utf8');
+      files[download.suggestedFilename()] = Buffer.concat(chunks).toString(
+        label === 'Download PNG' ? 'base64' : 'utf8',
+      );
     }
-    expect(Object.keys(files).sort()).toEqual(['weekly-orders.csv', 'weekly-orders.png', 'weekly-orders.svg']);
+    expect(Object.keys(files).sort()).toEqual([
+      'weekly-orders.csv',
+      'weekly-orders.png',
+      'weekly-orders.svg',
+    ]);
     expect(files['weekly-orders.csv']).toContain('W1,320,24');
     expect(files['weekly-orders.svg']).toContain('>Orders<');
     expect(files['weekly-orders.svg']).not.toContain('var(--');
@@ -914,7 +1224,10 @@ test.describe('charts', () => {
 
     await page.goto('/components/pie-chart');
     for (const pie of await page.locator('tx-pie-chart').all()) {
-      const sizes = await pie.evaluate((element) => ({ host: element.getBoundingClientRect().bottom, frame: element.querySelector('tx-chart-frame')?.getBoundingClientRect().bottom ?? 0 }));
+      const sizes = await pie.evaluate((element) => ({
+        host: element.getBoundingClientRect().bottom,
+        frame: element.querySelector('tx-chart-frame')?.getBoundingClientRect().bottom ?? 0,
+      }));
       expect(sizes.frame).toBeLessThanOrEqual(sizes.host + 1);
     }
   });

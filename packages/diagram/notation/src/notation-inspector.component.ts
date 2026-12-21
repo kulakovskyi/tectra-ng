@@ -2,8 +2,8 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { uniqueId } from '@tectra-ng/core/a11y';
-import { injectTranslations } from '@tectra-ng/core/i18n';
-import { TxDiagram } from '@tectra-ng/diagram';
+
+import { TxDiagram, injectDiagramTranslations } from '@tectra-ng/diagram';
 import { TxButton } from '@tectra-ng/ui/button';
 import { TxInput } from '@tectra-ng/ui/input';
 import { TxSelect } from '@tectra-ng/ui/select';
@@ -23,7 +23,10 @@ import { NOTATION_ICON_DEFAULTS } from './notation.icons';
       <div class="tx-diagram-notation-title">{{ form.title }}</div>
       <div class="tx-diagram-notation-fields">
         @for (field of form.fields; track field.key) {
-          <ng-container [ngTemplateOutlet]="editor" [ngTemplateOutletContext]="{ $implicit: field, path: [field.key] }" />
+          <ng-container
+            [ngTemplateOutlet]="editor"
+            [ngTemplateOutletContext]="{ $implicit: field, path: [field.key] }"
+          />
         }
       </div>
       @if (form.warnings.length > 0) {
@@ -44,24 +47,60 @@ import { NOTATION_ICON_DEFAULTS } from './notation.icons';
         @case ('text') {
           <label class="tx-diagram-notation-label" [attr.for]="fieldId">{{ field.label }}</label>
           @if (field.multiline) {
-            <textarea txTextarea rows="3" [id]="fieldId" [value]="field.value" [disabled]="readOnly()" (change)="change(path, $any($event.target).value)"></textarea>
+            <textarea
+              txTextarea
+              rows="3"
+              [id]="fieldId"
+              [value]="field.value"
+              [disabled]="readOnly()"
+              (change)="change(path, $any($event.target).value)"
+            ></textarea>
           } @else {
-            <input txInput size="small" [id]="fieldId" [value]="field.value" [disabled]="readOnly()" (change)="change(path, $any($event.target).value)" />
+            <input
+              txInput
+              size="small"
+              [id]="fieldId"
+              [value]="field.value"
+              [disabled]="readOnly()"
+              (change)="change(path, $any($event.target).value)"
+            />
           }
         }
         @case ('select') {
           <label class="tx-diagram-notation-label" [attr.for]="fieldId">{{ field.label }}</label>
-          <tx-select size="small" [inputId]="fieldId" [options]="field.options" [disabled]="readOnly()" [ngModel]="field.value" (ngModelChange)="change(path, $event)" />
+          <tx-select
+            size="small"
+            [inputId]="fieldId"
+            [options]="field.options"
+            [disabled]="readOnly()"
+            [ngModel]="field.value"
+            (ngModelChange)="change(path, $event)"
+          />
         }
         @case ('toggle') {
           <span></span>
-          <tx-toggle-switch size="small" [label]="field.label" [disabled]="readOnly()" [ngModel]="field.value" (ngModelChange)="change(path, $event)" />
+          <tx-toggle-switch
+            size="small"
+            [label]="field.label"
+            [disabled]="readOnly()"
+            [ngModel]="field.value"
+            (ngModelChange)="change(path, $event)"
+          />
         }
         @case ('list') {
           <div class="tx-diagram-notation-list">
             <div class="tx-diagram-notation-list-head">
               <span class="tx-diagram-notation-label">{{ field.label }}</span>
-              <button txButton size="small" severity="secondary" variant="text" icon="plus" [label]="field.addLabel" [disabled]="readOnly() || !notation().add" (click)="add(field.key)"></button>
+              <button
+                txButton
+                size="small"
+                severity="secondary"
+                variant="text"
+                icon="plus"
+                [label]="field.addLabel"
+                [disabled]="readOnly() || !notation().add"
+                (click)="add(field.key)"
+              ></button>
             </div>
             @for (item of field.items; track item.id; let first = $first; let last = $last) {
               <div class="tx-diagram-notation-item" role="group" [attr.aria-label]="item.label">
@@ -69,15 +108,49 @@ import { NOTATION_ICON_DEFAULTS } from './notation.icons';
                   <span class="tx-diagram-notation-item-label">{{ item.label }}</span>
                   <div class="tx-diagram-notation-item-actions">
                     @if (notation().move) {
-                      <button txButton size="small" severity="secondary" variant="text" icon="arrow-up" [attr.aria-label]="t.diagramNotationMoveUp.replace('{name}', item.label)" [disabled]="readOnly() || first" (click)="move(field.key, item.id, -1)"></button>
-                      <button txButton size="small" severity="secondary" variant="text" icon="arrow-down" [attr.aria-label]="t.diagramNotationMoveDown.replace('{name}', item.label)" [disabled]="readOnly() || last" (click)="move(field.key, item.id, 1)"></button>
+                      <button
+                        txButton
+                        size="small"
+                        severity="secondary"
+                        variant="text"
+                        icon="arrow-up"
+                        [attr.aria-label]="t.diagramNotationMoveUp.replace('{name}', item.label)"
+                        [disabled]="readOnly() || first"
+                        (click)="move(field.key, item.id, -1)"
+                      ></button>
+                      <button
+                        txButton
+                        size="small"
+                        severity="secondary"
+                        variant="text"
+                        icon="arrow-down"
+                        [attr.aria-label]="t.diagramNotationMoveDown.replace('{name}', item.label)"
+                        [disabled]="readOnly() || last"
+                        (click)="move(field.key, item.id, 1)"
+                      ></button>
                     }
-                    <button txButton size="small" severity="danger" variant="text" icon="trash" [attr.aria-label]="t.diagramNotationRemove.replace('{name}', item.label)" [disabled]="readOnly() || !notation().remove" (click)="remove(field.key, item.id)"></button>
+                    <button
+                      txButton
+                      size="small"
+                      severity="danger"
+                      variant="text"
+                      icon="trash"
+                      [attr.aria-label]="t.diagramNotationRemove.replace('{name}', item.label)"
+                      [disabled]="readOnly() || !notation().remove"
+                      (click)="remove(field.key, item.id)"
+                    ></button>
                   </div>
                 </div>
                 <div class="tx-diagram-notation-item-fields">
                   @for (inner of item.fields; track inner.key) {
-                    <ng-container [ngTemplateOutlet]="compact" [ngTemplateOutletContext]="{ $implicit: inner, path: [field.key, item.id, inner.key], owner: item.label }" />
+                    <ng-container
+                      [ngTemplateOutlet]="compact"
+                      [ngTemplateOutletContext]="{
+                        $implicit: inner,
+                        path: [field.key, item.id, inner.key],
+                        owner: item.label,
+                      }"
+                    />
                   }
                 </div>
               </div>
@@ -91,13 +164,34 @@ import { NOTATION_ICON_DEFAULTS } from './notation.icons';
       @let name = field.label + ' · ' + owner;
       @switch (field.kind) {
         @case ('text') {
-          <input txInput size="small" [attr.aria-label]="name" [placeholder]="field.label" [value]="field.value" [disabled]="readOnly()" (change)="change(path, $any($event.target).value)" />
+          <input
+            txInput
+            size="small"
+            [attr.aria-label]="name"
+            [placeholder]="field.label"
+            [value]="field.value"
+            [disabled]="readOnly()"
+            (change)="change(path, $any($event.target).value)"
+          />
         }
         @case ('select') {
-          <tx-select size="small" [ariaLabel]="name" [options]="field.options" [disabled]="readOnly()" [ngModel]="field.value" (ngModelChange)="change(path, $event)" />
+          <tx-select
+            size="small"
+            [ariaLabel]="name"
+            [options]="field.options"
+            [disabled]="readOnly()"
+            [ngModel]="field.value"
+            (ngModelChange)="change(path, $event)"
+          />
         }
         @case ('toggle') {
-          <tx-toggle-switch size="small" [label]="field.label" [disabled]="readOnly()" [ngModel]="field.value" (ngModelChange)="change(path, $event)" />
+          <tx-toggle-switch
+            size="small"
+            [label]="field.label"
+            [disabled]="readOnly()"
+            [ngModel]="field.value"
+            (ngModelChange)="change(path, $event)"
+          />
         }
       }
     </ng-template>
@@ -113,20 +207,27 @@ export class TxDiagramNotationInspector {
   readonly recordId = input<string | undefined>(undefined);
 
   private readonly parent = inject(TxDiagram, { optional: true });
-  private readonly translations = injectTranslations();
+  private readonly translations = injectDiagramTranslations();
   readonly id = uniqueId('tx-diagram-notation');
   readonly texts = computed(() => this.translations());
   readonly message = signal('');
   readonly diagram = computed(() => this.for() ?? this.parent);
   readonly readOnly = computed(() => !!this.diagram()?.editingOptions().readOnly);
-  readonly target = computed(() => this.recordId() ?? this.diagram()?.interaction()?.selectedIds[0] ?? null);
+  readonly target = computed(
+    () => this.recordId() ?? this.diagram()?.interaction()?.selectedIds[0] ?? null,
+  );
   readonly form = computed(() => {
     const model = this.diagram()?.model();
     const target = this.target();
     return model && target ? this.notation().form(model, target) : null;
   });
 
-  private run(edit: (store: NonNullable<ReturnType<TxDiagram['activeStore']>>, id: string) => DiagramNotationEditResult | undefined): void {
+  private run(
+    edit: (
+      store: NonNullable<ReturnType<TxDiagram['activeStore']>>,
+      id: string,
+    ) => DiagramNotationEditResult | undefined,
+  ): void {
     const store = this.diagram()?.activeStore();
     const target = this.target();
     if (!store || !target) {

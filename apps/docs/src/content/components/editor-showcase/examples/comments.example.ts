@@ -53,6 +53,7 @@ const PEOPLE: TxEditorMentionItem[] = [
           emoji
           [(html)]="draft"
           ariaLabel="Reply"
+          (textChange)="text.set($event.text)"
         />
         <div class="actions">
           <button
@@ -60,7 +61,7 @@ const PEOPLE: TxEditorMentionItem[] = [
             size="small"
             label="Post"
             icon="send"
-            [disabled]="!hasText()"
+            [disabled]="!text().trim()"
             (click)="post()"
           ></button>
         </div>
@@ -134,6 +135,7 @@ export default class EditorShowcaseCommentsExample {
   private readonly composer = viewChild.required<TxEditor>('composer');
   private posted = 0;
   readonly draft = signal('');
+  readonly text = signal('');
   readonly comments = signal<Comment[]>([
     {
       id: 1,
@@ -150,14 +152,6 @@ export default class EditorShowcaseCommentsExample {
   ]);
   readonly find = (query: string) =>
     PEOPLE.filter((person) => person.label.toLowerCase().includes(query.toLowerCase()));
-
-  hasText(): boolean {
-    return (
-      this.draft()
-        .replace(/<[^>]+>/g, '')
-        .trim().length > 0
-    );
-  }
 
   initials(name: string): string {
     return name

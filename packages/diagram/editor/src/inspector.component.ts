@@ -1,9 +1,24 @@
-import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, effect, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ViewEncapsulation,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { formatMessage, injectTranslations } from '@tectra-ng/core/i18n';
+import { formatMessage } from '@tectra-ng/core/i18n';
 import { TxStyleLoader } from '@tectra-ng/core/styles';
-import { TxDiagram } from '@tectra-ng/diagram';
-import type { DiagramConnector, DiagramConnectorType, DiagramDecoratorKind, DiagramEditCommand, DiagramNode } from '@tectra-ng/diagram/model';
+import { TxDiagram, injectDiagramTranslations } from '@tectra-ng/diagram';
+import type {
+  DiagramConnector,
+  DiagramConnectorType,
+  DiagramDecoratorKind,
+  DiagramEditCommand,
+  DiagramNode,
+} from '@tectra-ng/diagram/model';
 import { TxButton } from '@tectra-ng/ui/button';
 import { TxInput } from '@tectra-ng/ui/input';
 import { TxInputNumber } from '@tectra-ng/ui/input-number';
@@ -25,7 +40,15 @@ let inspectorCount = 0;
  */
 @Component({
   selector: 'tx-diagram-inspector',
-  imports: [FormsModule, TxInput, TxInputNumber, TxSelect, TxSelectButton, TxButton, TxDiagramCommandGroup],
+  imports: [
+    FormsModule,
+    TxInput,
+    TxInputNumber,
+    TxSelect,
+    TxSelectButton,
+    TxButton,
+    TxDiagramCommandGroup,
+  ],
   template: `
     @let t = texts();
     @switch (view().kind) {
@@ -46,16 +69,35 @@ let inspectorCount = 0;
           }
           <section class="tx-diagram-inspector-section">
             <h4 class="tx-diagram-inspector-title">{{ t.diagramSectionLabel }}</h4>
-            <label class="tx-diagram-inspector-field" [attr.for]="id + '-text'">{{ t.diagramFieldText }}</label>
-            <input txInput size="small" [id]="id + '-text'" [disabled]="labelsLocked()" [ngModel]="node.labels[0]?.text ?? ''" (change)="setText(node.id, node.labels[0]?.id ?? null, $any($event.target).value)" />
+            <label class="tx-diagram-inspector-field" [attr.for]="id + '-text'">{{
+              t.diagramFieldText
+            }}</label>
+            <input
+              txInput
+              size="small"
+              [id]="id + '-text'"
+              [disabled]="labelsLocked()"
+              [ngModel]="node.labels[0]?.text ?? ''"
+              (change)="setText(node.id, node.labels[0]?.id ?? null, $any($event.target).value)"
+            />
           </section>
           <section class="tx-diagram-inspector-section">
             <h4 class="tx-diagram-inspector-title">{{ t.diagramSectionTransform }}</h4>
             <div class="tx-diagram-inspector-grid">
               @for (field of transform(); track field.key) {
                 <span class="tx-diagram-inspector-cell">
-                  <label class="tx-diagram-inspector-field" [attr.for]="id + '-' + field.key">{{ field.label }}</label>
-                  <tx-input-number size="small" [inputId]="id + '-' + field.key" [useGrouping]="false" [maxFractionDigits]="1" [disabled]="field.disabled" [ngModel]="field.value" (changed)="setTransform(node, field.key, $event.value)" />
+                  <label class="tx-diagram-inspector-field" [attr.for]="id + '-' + field.key">{{
+                    field.label
+                  }}</label>
+                  <tx-input-number
+                    size="small"
+                    [inputId]="id + '-' + field.key"
+                    [useGrouping]="false"
+                    [maxFractionDigits]="1"
+                    [disabled]="field.disabled"
+                    [ngModel]="field.value"
+                    (changed)="setTransform(node, field.key, $event.value)"
+                  />
                 </span>
               }
             </div>
@@ -73,19 +115,72 @@ let inspectorCount = 0;
           }
           <section class="tx-diagram-inspector-section">
             <h4 class="tx-diagram-inspector-title">{{ t.diagramSectionConnector }}</h4>
-            <tx-select-button size="small" [ariaLabel]="t.diagramPathType" [options]="paths()" [allowEmpty]="false" [disabled]="locked()" [ngModel]="connector.type" (ngModelChange)="convert(connector.id, $event)" />
-            <label class="tx-diagram-inspector-field" [attr.for]="id + '-start'">{{ t.diagramFieldStartMarker }}</label>
-            <tx-select size="small" [inputId]="id + '-start'" [options]="markers()" [disabled]="locked()" [ngModel]="connector.sourceDecorator?.kind ?? 'none'" (ngModelChange)="mark(connector.id, 'source', $event)" />
-            <label class="tx-diagram-inspector-field" [attr.for]="id + '-end'">{{ t.diagramFieldEndMarker }}</label>
-            <tx-select size="small" [inputId]="id + '-end'" [options]="markers()" [disabled]="locked()" [ngModel]="connector.targetDecorator?.kind ?? 'none'" (ngModelChange)="mark(connector.id, 'target', $event)" />
-            <label class="tx-diagram-inspector-field" [attr.for]="id + '-dash'">{{ t.diagramFieldDash }}</label>
-            <tx-select size="small" [inputId]="id + '-dash'" [options]="dashes()" [disabled]="locked()" [ngModel]="dashOf(connector)" (ngModelChange)="dash(connector, $event)" />
-            <button txButton size="small" severity="secondary" [label]="t.diagramResetPath" [disabled]="locked() || (connector.waypoints.length === 0 && !connector.controls)" (click)="reset(connector.id)"></button>
+            <tx-select-button
+              size="small"
+              [ariaLabel]="t.diagramPathType"
+              [options]="paths()"
+              [allowEmpty]="false"
+              [disabled]="locked()"
+              [ngModel]="connector.type"
+              (ngModelChange)="convert(connector.id, $event)"
+            />
+            <label class="tx-diagram-inspector-field" [attr.for]="id + '-start'">{{
+              t.diagramFieldStartMarker
+            }}</label>
+            <tx-select
+              size="small"
+              [inputId]="id + '-start'"
+              [options]="markers()"
+              [disabled]="locked()"
+              [ngModel]="connector.sourceDecorator?.kind ?? 'none'"
+              (ngModelChange)="mark(connector.id, 'source', $event)"
+            />
+            <label class="tx-diagram-inspector-field" [attr.for]="id + '-end'">{{
+              t.diagramFieldEndMarker
+            }}</label>
+            <tx-select
+              size="small"
+              [inputId]="id + '-end'"
+              [options]="markers()"
+              [disabled]="locked()"
+              [ngModel]="connector.targetDecorator?.kind ?? 'none'"
+              (ngModelChange)="mark(connector.id, 'target', $event)"
+            />
+            <label class="tx-diagram-inspector-field" [attr.for]="id + '-dash'">{{
+              t.diagramFieldDash
+            }}</label>
+            <tx-select
+              size="small"
+              [inputId]="id + '-dash'"
+              [options]="dashes()"
+              [disabled]="locked()"
+              [ngModel]="dashOf(connector)"
+              (ngModelChange)="dash(connector, $event)"
+            />
+            <button
+              txButton
+              size="small"
+              severity="secondary"
+              [label]="t.diagramResetPath"
+              [disabled]="locked() || (connector.waypoints.length === 0 && !connector.controls)"
+              (click)="reset(connector.id)"
+            ></button>
           </section>
           <section class="tx-diagram-inspector-section">
             <h4 class="tx-diagram-inspector-title">{{ t.diagramSectionLabel }}</h4>
-            <label class="tx-diagram-inspector-field" [attr.for]="id + '-connector-text'">{{ t.diagramFieldText }}</label>
-            <input txInput size="small" [id]="id + '-connector-text'" [disabled]="labelsLocked()" [ngModel]="connector.labels[0]?.text ?? ''" (change)="setText(connector.id, connector.labels[0]?.id ?? null, $any($event.target).value)" />
+            <label class="tx-diagram-inspector-field" [attr.for]="id + '-connector-text'">{{
+              t.diagramFieldText
+            }}</label>
+            <input
+              txInput
+              size="small"
+              [id]="id + '-connector-text'"
+              [disabled]="labelsLocked()"
+              [ngModel]="connector.labels[0]?.text ?? ''"
+              (change)="
+                setText(connector.id, connector.labels[0]?.id ?? null, $any($event.target).value)
+              "
+            />
           </section>
           <section class="tx-diagram-inspector-section">
             <h4 class="tx-diagram-inspector-title">{{ t.diagramSectionArrange }}</h4>
@@ -98,19 +193,32 @@ let inspectorCount = 0;
   `,
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'tx-diagram-inspector', role: 'region', '[attr.aria-label]': 'texts().diagramInspector' },
+  host: {
+    class: 'tx-diagram-inspector',
+    role: 'region',
+    '[attr.aria-label]': 'texts().diagramInspector',
+  },
   viewProviders: [provideTxIconDefaults(EDITOR_ICON_DEFAULTS)],
 })
 export class TxDiagramInspector {
   private readonly editorTheme = injectTokens(EDITOR_THEME);
 
-  private readonly translations = injectTranslations();
+  private readonly translations = injectDiagramTranslations();
   readonly for = input<TxDiagram | undefined>(undefined);
   readonly diagram = injectDiagramTarget(this.for);
   readonly id = `tx-diagram-inspector-${(inspectorCount += 1)}`;
   readonly nodeCommands = ['front', 'back', 'rotate', 'duplicate', 'delete'];
   readonly connectorCommands = ['front', 'back', 'duplicate', 'delete'];
-  readonly manyCommands = ['align-left', 'align-x', 'align-top', 'align-y', 'distribute-x', 'distribute-y', 'duplicate', 'delete'];
+  readonly manyCommands = [
+    'align-left',
+    'align-x',
+    'align-top',
+    'align-y',
+    'distribute-x',
+    'distribute-y',
+    'duplicate',
+    'delete',
+  ];
 
   private readonly lastStatus = signal('');
 
@@ -120,15 +228,32 @@ export class TxDiagramInspector {
   readonly node = computed<DiagramNode | null>(() => {
     const ids = this.selection();
     this.diagram()?.model();
-    return ids.length === 1 ? (this.diagram()?.activeStore()?.getRecord('nodes', ids[0]) ?? null) : null;
+    return ids.length === 1
+      ? (this.diagram()?.activeStore()?.getRecord('nodes', ids[0]) ?? null)
+      : null;
   });
   readonly connector = computed<DiagramConnector | null>(() => {
     const ids = this.selection();
     this.diagram()?.model();
-    return ids.length === 1 ? (this.diagram()?.activeStore()?.getRecord('connectors', ids[0]) ?? null) : null;
+    return ids.length === 1
+      ? (this.diagram()?.activeStore()?.getRecord('connectors', ids[0]) ?? null)
+      : null;
   });
-  readonly view = computed(() => ({ kind: this.selection().length === 0 ? 'empty' : this.selection().length > 1 ? 'many' : this.node() ? 'node' : this.connector() ? 'connector' : 'empty' }));
-  readonly count = computed(() => formatMessage(this.texts().diagramInspectorMany, { count: this.selection().length }));
+  readonly view = computed(() => ({
+    kind:
+      this.selection().length === 0
+        ? 'empty'
+        : this.selection().length > 1
+          ? 'many'
+          : this.node()
+            ? 'node'
+            : this.connector()
+              ? 'connector'
+              : 'empty',
+  }));
+  readonly count = computed(() =>
+    formatMessage(this.texts().diagramInspectorMany, { count: this.selection().length }),
+  );
   readonly locked = computed(() => {
     const id = this.selection()[0];
     this.diagram()?.editingOptions();
@@ -151,11 +276,36 @@ export class TxDiagramInspector {
     const sizeLocked = !!editor?.blocked(node.id, 'resize');
     const rotateLocked = !!editor?.blocked(node.id, 'rotate');
     return [
-      { key: 'x' as const, label: t.diagramFieldX, value: round(node.bounds.x), disabled: moveLocked },
-      { key: 'y' as const, label: t.diagramFieldY, value: round(node.bounds.y), disabled: moveLocked },
-      { key: 'width' as const, label: t.diagramFieldWidth, value: round(node.bounds.width), disabled: sizeLocked },
-      { key: 'height' as const, label: t.diagramFieldHeight, value: round(node.bounds.height), disabled: sizeLocked },
-      { key: 'rotation' as const, label: t.diagramFieldRotation, value: round(node.rotation), disabled: rotateLocked },
+      {
+        key: 'x' as const,
+        label: t.diagramFieldX,
+        value: round(node.bounds.x),
+        disabled: moveLocked,
+      },
+      {
+        key: 'y' as const,
+        label: t.diagramFieldY,
+        value: round(node.bounds.y),
+        disabled: moveLocked,
+      },
+      {
+        key: 'width' as const,
+        label: t.diagramFieldWidth,
+        value: round(node.bounds.width),
+        disabled: sizeLocked,
+      },
+      {
+        key: 'height' as const,
+        label: t.diagramFieldHeight,
+        value: round(node.bounds.height),
+        disabled: sizeLocked,
+      },
+      {
+        key: 'rotation' as const,
+        label: t.diagramFieldRotation,
+        value: round(node.rotation),
+        disabled: rotateLocked,
+      },
     ];
   });
   readonly paths = computed<{ label: string; value: DiagramConnectorType }[]>(() => {
@@ -199,17 +349,32 @@ export class TxDiagramInspector {
     this.report(this.diagram()?.editor()?.editLabel(ownerId, labelId, text));
   }
 
-  setTransform(node: DiagramNode, key: 'x' | 'y' | 'width' | 'height' | 'rotation', value: number | null): void {
+  setTransform(
+    node: DiagramNode,
+    key: 'x' | 'y' | 'width' | 'height' | 'rotation',
+    value: number | null,
+  ): void {
     if (value === null || !Number.isFinite(value)) {
       return;
     }
     let command: DiagramEditCommand;
     if (key === 'x' || key === 'y') {
-      command = { kind: 'move', delta: { x: key === 'x' ? value - node.bounds.x : 0, y: key === 'y' ? value - node.bounds.y : 0 } };
+      command = {
+        kind: 'move',
+        delta: {
+          x: key === 'x' ? value - node.bounds.x : 0,
+          y: key === 'y' ? value - node.bounds.y : 0,
+        },
+      };
     } else if (key === 'rotation') {
       command = { kind: 'rotate', degrees: value - node.rotation };
     } else {
-      command = { kind: 'size', width: key === 'width' ? value : node.bounds.width, height: key === 'height' ? value : node.bounds.height, anchor: 'nw' };
+      command = {
+        kind: 'size',
+        width: key === 'width' ? value : node.bounds.width,
+        height: key === 'height' ? value : node.bounds.height,
+        anchor: 'nw',
+      };
     }
     this.report(this.diagram()?.editor()?.edit(command, [node.id]));
   }
@@ -223,7 +388,16 @@ export class TxDiagramInspector {
   }
 
   mark(id: string, end: 'source' | 'target', kind: DiagramDecoratorKind | 'none'): void {
-    this.report(this.diagram()?.connections()?.execute({ kind: 'decorate', id, end, decorator: kind === 'none' ? null : { kind, size: 8 } }));
+    this.report(
+      this.diagram()
+        ?.connections()
+        ?.execute({
+          kind: 'decorate',
+          id,
+          end,
+          decorator: kind === 'none' ? null : { kind, size: 8 },
+        }),
+    );
   }
 
   dashOf(connector: DiagramConnector): string {
@@ -235,9 +409,18 @@ export class TxDiagramInspector {
 
   dash(connector: DiagramConnector, value: string): void {
     const store = this.diagram()?.activeStore();
-    const changes = value === 'solid' ? { strokeDash: undefined, lineCap: undefined } : value === 'dotted' ? { strokeDash: [0, 6], lineCap: 'round' as const } : { strokeDash: [8, 4], lineCap: undefined };
+    const changes =
+      value === 'solid'
+        ? { strokeDash: undefined, lineCap: undefined }
+        : value === 'dotted'
+          ? { strokeDash: [0, 6], lineCap: 'round' as const }
+          : { strokeDash: [8, 4], lineCap: undefined };
     inspectorCount += 1;
-    store?.transact({ id: `tx-diagram-inspector-dash-${inspectorCount}`, origin: { kind: 'user' }, commands: [{ kind: 'update', collection: 'connectors', id: connector.id, changes }] });
+    store?.transact({
+      id: `tx-diagram-inspector-dash-${inspectorCount}`,
+      origin: { kind: 'user' },
+      commands: [{ kind: 'update', collection: 'connectors', id: connector.id, changes }],
+    });
   }
 
   reset(id: string): void {
@@ -248,8 +431,14 @@ export class TxDiagramInspector {
     }
   }
 
-  private report(result: { status: string; diagnostics: readonly { message: string }[] } | undefined): void {
-    this.lastStatus.set(result && result.status !== 'committed' && result.status !== 'noop' ? (result.diagnostics[0]?.message ?? result.status) : '');
+  private report(
+    result: { status: string; diagnostics: readonly { message: string }[] } | undefined,
+  ): void {
+    this.lastStatus.set(
+      result && result.status !== 'committed' && result.status !== 'noop'
+        ? (result.diagnostics[0]?.message ?? result.status)
+        : '',
+    );
   }
 }
 

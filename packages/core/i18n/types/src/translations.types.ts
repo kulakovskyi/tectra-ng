@@ -938,6 +938,79 @@ export interface TxTranslations {
   orgChartCollapse: string;
   /** Accessible name of the org chart toolbar overflow menu. */
   orgChartMore: string;
+  /** Label of the success class of the HTTP status tag (2xx). */
+  httpStatusOk: string;
+  /** Label of the redirect class of the HTTP status tag (3xx). */
+  httpStatusRedirect: string;
+  /** Label of the client error class of the HTTP status tag (4xx). */
+  httpStatusClientError: string;
+  /** Label of the server error class of the HTTP status tag (5xx). */
+  httpStatusServerError: string;
+  /** Label of the warning class of the HTTP status tag. */
+  httpStatusWarning: string;
+  /** Label of the HTTP status tag when there was no response. */
+  httpStatusNoResponse: string;
+  /** Label of the HTTP status tag for an unknown code. */
+  httpStatusUnknown: string;
+  /** Error for a verification code of the wrong length; takes `{length}`. */
+  validationCodeFormat: string;
+  /** Error for an invalid date. */
+  validationDate: string;
+  /** Error for a date that is not in the future. */
+  validationPastDate: string;
+  /** Error for an invalid link. */
+  validationUrl: string;
+  /** Error for a weak password; takes `{minLength}`. */
+  validationWeakPassword: string;
+  /** Error when two fields do not match. */
+  validationMismatch: string;
+  /** Error when the repeated password differs. */
+  validationPasswordMismatch: string;
+  /** Error when two fields must differ but are equal. */
+  validationDistinct: string;
+  /** Error for an invalid IP address. */
+  validationIp: string;
+  /** Error for an invalid domain. */
+  validationDomain: string;
+  /** Error for a value that already exists. */
+  validationDuplicate: string;
+  /** Error for a time that is not in the `HH:mm` format. */
+  validationTime: string;
+  /** Error for text that is not a valid JSON object. */
+  validationJson: string;
+  /** Error of a confirmation field that does not equal the expected text; takes `{expected}`. */
+  validationValueMismatch: string;
+  /** Error when a total goes over its maximum; takes `{max}`. */
+  validationSumExceeded: string;
+  /** Error for a price in the wrong format. */
+  validationPriceFormat: string;
+  /** Error for a price that is not above zero. */
+  validationPricePositive: string;
+  /** Toast shown after text was copied to the clipboard. */
+  copiedToClipboard: string;
+  /** Toast shown when copying to the clipboard failed. */
+  copyToClipboardFailed: string;
+}
+
+/** One locale: its code, `Intl` tag, week start, date format and the translations. */
+export interface TxLocaleDefinition {
+  /** Locale code, e.g. `'us'`. */
+  code: string;
+  /** BCP 47 tag passed to `Intl` for numbers, dates and plurals, e.g. `'en-US'`. */
+  intl: string;
+  /** First day of the week: `0` is Sunday, `1` is Monday. */
+  firstDayOfWeek: 0 | 1;
+  /** Date pattern of the date picker, e.g. `'mm/dd/yy'`. */
+  dateFormat?: string;
+  /** All texts of the locale. */
+  translations: TxTranslations & Partial<TxDiagramTranslations>;
+}
+
+/** Locale code: `'us'` and `'ua'` are built in, any other string is loaded from the locale registry. */
+export type TxLocaleCode = 'us' | 'ua' | (string & {});
+
+/** Texts of `@tectra-ng/diagram`; the package carries the English ones, so other apps do not ship them. */
+export interface TxDiagramTranslations {
   /** Accessible name of a diagram canvas without a label. */
   diagramLabel: string;
   /** Keyboard instructions of a diagram canvas, read as its description. */
@@ -1270,73 +1343,4 @@ export interface TxTranslations {
   diagramBpmnImported: string;
   /** Status of a BPMN import that failed. */
   diagramBpmnFailed: string;
-  /** Label of the success class of the HTTP status tag (2xx). */
-  httpStatusOk: string;
-  /** Label of the redirect class of the HTTP status tag (3xx). */
-  httpStatusRedirect: string;
-  /** Label of the client error class of the HTTP status tag (4xx). */
-  httpStatusClientError: string;
-  /** Label of the server error class of the HTTP status tag (5xx). */
-  httpStatusServerError: string;
-  /** Label of the warning class of the HTTP status tag. */
-  httpStatusWarning: string;
-  /** Label of the HTTP status tag when there was no response. */
-  httpStatusNoResponse: string;
-  /** Label of the HTTP status tag for an unknown code. */
-  httpStatusUnknown: string;
-  /** Error for a verification code of the wrong length; takes `{length}`. */
-  validationCodeFormat: string;
-  /** Error for an invalid date. */
-  validationDate: string;
-  /** Error for a date that is not in the future. */
-  validationPastDate: string;
-  /** Error for an invalid link. */
-  validationUrl: string;
-  /** Error for a weak password; takes `{minLength}`. */
-  validationWeakPassword: string;
-  /** Error when two fields do not match. */
-  validationMismatch: string;
-  /** Error when the repeated password differs. */
-  validationPasswordMismatch: string;
-  /** Error when two fields must differ but are equal. */
-  validationDistinct: string;
-  /** Error for an invalid IP address. */
-  validationIp: string;
-  /** Error for an invalid domain. */
-  validationDomain: string;
-  /** Error for a value that already exists. */
-  validationDuplicate: string;
-  /** Error for a time that is not in the `HH:mm` format. */
-  validationTime: string;
-  /** Error for text that is not a valid JSON object. */
-  validationJson: string;
-  /** Error of a confirmation field that does not equal the expected text; takes `{expected}`. */
-  validationValueMismatch: string;
-  /** Error when a total goes over its maximum; takes `{max}`. */
-  validationSumExceeded: string;
-  /** Error for a price in the wrong format. */
-  validationPriceFormat: string;
-  /** Error for a price that is not above zero. */
-  validationPricePositive: string;
-  /** Toast shown after text was copied to the clipboard. */
-  copiedToClipboard: string;
-  /** Toast shown when copying to the clipboard failed. */
-  copyToClipboardFailed: string;
 }
-
-/** One locale: its code, `Intl` tag, week start, date format and the translations. */
-export interface TxLocaleDefinition {
-  /** Locale code, e.g. `'us'`. */
-  code: string;
-  /** BCP 47 tag passed to `Intl` for numbers, dates and plurals, e.g. `'en-US'`. */
-  intl: string;
-  /** First day of the week: `0` is Sunday, `1` is Monday. */
-  firstDayOfWeek: 0 | 1;
-  /** Date pattern of the date picker, e.g. `'mm/dd/yy'`. */
-  dateFormat?: string;
-  /** All texts of the locale. */
-  translations: TxTranslations;
-}
-
-/** Locale code: `'us'` and `'ua'` are built in, any other string is loaded from the locale registry. */
-export type TxLocaleCode = 'us' | 'ua' | (string & {});

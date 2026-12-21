@@ -1,7 +1,16 @@
+import { injectDiagramTranslations } from '@tectra-ng/diagram';
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ViewEncapsulation, booleanAttribute, computed, inject, input, model } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ViewEncapsulation,
+  booleanAttribute,
+  computed,
+  inject,
+  input,
+  model,
+} from '@angular/core';
 import { TxFocusTrap } from '@tectra-ng/core/a11y';
-import { injectTranslations } from '@tectra-ng/core/i18n';
 import { TxStyleLoader } from '@tectra-ng/core/styles';
 import { TxButton } from '@tectra-ng/ui/button';
 import { TxDiagramEditorStyles } from './editor-styles';
@@ -19,26 +28,78 @@ import { EDITOR_ICON_DEFAULTS } from './editor.icons';
   selector: 'tx-diagram-editor',
   imports: [TxButton, TxFocusTrap],
   template: `
-    <div class="tx-diagram-editor-frame" [txFocusTrap]="fullScreen()" [autoFocus]="false" [restoreFocus]="false">
-    <div class="tx-diagram-editor-toolbar">
-      @if (startToggle()) {
-        <button txButton size="small" severity="secondary" variant="text" icon="bars" [attr.aria-label]="texts().diagramEditorToggleStart" [attr.aria-pressed]="startOpen()" (click)="startOpen.set(!startOpen())"></button>
-      }
-      <div class="tx-diagram-editor-toolbar-content"><ng-content select="[txDiagramEditorToolbar]" /></div>
-      @if (fullScreenToggle()) {
-        <button txButton size="small" severity="secondary" variant="text" [icon]="fullScreen() ? 'window-minimize' : 'window-maximize'" [attr.aria-label]="texts().diagramEditorFullScreen" [attr.aria-pressed]="fullScreen()" (click)="fullScreen.set(!fullScreen())"></button>
-      }
-      @if (endToggle()) {
-        <button txButton size="small" severity="secondary" variant="text" icon="sliders-h" [attr.aria-label]="texts().diagramEditorToggleEnd" [attr.aria-pressed]="endOpen()" (click)="endOpen.set(!endOpen())"></button>
-      }
-    </div>
-    <div class="tx-diagram-editor-utilities"><ng-content select="[txDiagramEditorUtilities]" /></div>
-    <div class="tx-diagram-editor-body">
-      <div class="tx-diagram-editor-canvas" dir="ltr"><ng-content /></div>
-      <aside class="tx-diagram-editor-sidebar" data-side="start" [attr.aria-label]="texts().diagramEditorStart" [hidden]="!startOpen()"><ng-content select="[txDiagramEditorStart]" /></aside>
-      <aside class="tx-diagram-editor-sidebar" data-side="end" [attr.aria-label]="texts().diagramEditorEnd" [hidden]="!endOpen()"><ng-content select="[txDiagramEditorEnd]" /></aside>
-    </div>
-    <div class="tx-diagram-editor-status" role="status"><ng-content select="[txDiagramEditorStatus]" /></div>
+    <div
+      class="tx-diagram-editor-frame"
+      [txFocusTrap]="fullScreen()"
+      [autoFocus]="false"
+      [restoreFocus]="false"
+    >
+      <div class="tx-diagram-editor-toolbar">
+        @if (startToggle()) {
+          <button
+            txButton
+            size="small"
+            severity="secondary"
+            variant="text"
+            icon="bars"
+            [attr.aria-label]="texts().diagramEditorToggleStart"
+            [attr.aria-pressed]="startOpen()"
+            (click)="startOpen.set(!startOpen())"
+          ></button>
+        }
+        <div class="tx-diagram-editor-toolbar-content">
+          <ng-content select="[txDiagramEditorToolbar]" />
+        </div>
+        @if (fullScreenToggle()) {
+          <button
+            txButton
+            size="small"
+            severity="secondary"
+            variant="text"
+            [icon]="fullScreen() ? 'window-minimize' : 'window-maximize'"
+            [attr.aria-label]="texts().diagramEditorFullScreen"
+            [attr.aria-pressed]="fullScreen()"
+            (click)="fullScreen.set(!fullScreen())"
+          ></button>
+        }
+        @if (endToggle()) {
+          <button
+            txButton
+            size="small"
+            severity="secondary"
+            variant="text"
+            icon="sliders-h"
+            [attr.aria-label]="texts().diagramEditorToggleEnd"
+            [attr.aria-pressed]="endOpen()"
+            (click)="endOpen.set(!endOpen())"
+          ></button>
+        }
+      </div>
+      <div class="tx-diagram-editor-utilities">
+        <ng-content select="[txDiagramEditorUtilities]" />
+      </div>
+      <div class="tx-diagram-editor-body">
+        <div class="tx-diagram-editor-canvas" dir="ltr"><ng-content /></div>
+        <aside
+          class="tx-diagram-editor-sidebar"
+          data-side="start"
+          [attr.aria-label]="texts().diagramEditorStart"
+          [hidden]="!startOpen()"
+        >
+          <ng-content select="[txDiagramEditorStart]" />
+        </aside>
+        <aside
+          class="tx-diagram-editor-sidebar"
+          data-side="end"
+          [attr.aria-label]="texts().diagramEditorEnd"
+          [hidden]="!endOpen()"
+        >
+          <ng-content select="[txDiagramEditorEnd]" />
+        </aside>
+      </div>
+      <div class="tx-diagram-editor-status" role="status">
+        <ng-content select="[txDiagramEditorStatus]" />
+      </div>
     </div>
   `,
   encapsulation: ViewEncapsulation.None,
@@ -55,7 +116,7 @@ import { EDITOR_ICON_DEFAULTS } from './editor.icons';
 export class TxDiagramEditor {
   private readonly editorTheme = injectTokens(EDITOR_THEME);
 
-  private readonly translations = injectTranslations();
+  private readonly translations = injectDiagramTranslations();
   private readonly document = inject(DOCUMENT);
 
   readonly dir = input<'ltr' | 'rtl' | 'auto'>('ltr');
