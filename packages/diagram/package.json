@@ -1,6 +1,6 @@
 {
   "name": "@tectra-ng/diagram",
-  "version": "0.4.10",
+  "version": "0.4.11",
   "description": "Angular diagram editor for tectra: a canvas of nodes with your own templates, ports and connectors with obstacle routing, editing with undo, containers, pages, layers and swimlanes, a palette of symbols, layouts, SVG / PNG / print output and ER, UML, sequence, BPMN and activity notations. No dependencies, server rendered, themed by design tokens.",
   "license": "MIT",
   "homepage": "https://tectra-ng.com/components/diagram",
@@ -35,10 +35,10 @@
     "@angular/cdk": "^22.2.0",
     "@angular/common": "^22.2.0",
     "@angular/core": "^22.2.0",
-    "@tectra-ng/core": "^0.4.10",
-    "@tectra-ng/icons": "^0.4.10",
-    "@tectra-ng/themes": "^0.4.10",
-    "@tectra-ng/ui": "^0.4.10"
+    "@tectra-ng/core": "^0.4.11",
+    "@tectra-ng/icons": "^0.4.11",
+    "@tectra-ng/themes": "^0.4.11",
+    "@tectra-ng/ui": "^0.4.11"
   },
   "publishConfig": {
     "access": "public"
