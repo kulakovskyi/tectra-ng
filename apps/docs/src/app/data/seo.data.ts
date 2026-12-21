@@ -38,6 +38,11 @@ export const PAGE_META: Record<string, DocPageMeta> = {
     title: 'Angular overlay: popups, menus and panels — tectra',
     description: 'TxOverlay opens a template or component next to any element: 12 placements with flip, enter and leave motion, scroll strategies, focus return and sticky header insets.',
   },
+  '/diagram': {
+    name: 'Diagram',
+    title: 'Angular diagram editor: BPMN, UML, flowcharts and org charts — tectra',
+    description: 'Angular diagram library, no dependencies: node templates, ports, routed links, undo, swimlanes, 11 layouts, SVG and PNG export, BPMN XML, UML and ER.',
+  },
   '/components': {
     name: 'Components',
     title: `Angular components: ${DOC_COMPONENTS.length} UI components on signals — tectra`,

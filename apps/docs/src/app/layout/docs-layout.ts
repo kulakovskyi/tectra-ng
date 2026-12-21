@@ -9,6 +9,7 @@ import { TxButton } from '@tectra-ng/ui/button';
 import { TxPopover, TxPopoverTrigger } from '@tectra-ng/ui/popover';
 import { TxThemeConfigurator } from '@tectra-ng/blocks/theme-configurator';
 import { HEADER_LINKS } from '../data/header-links.data';
+import { moduleForPath } from '../data/modules.data';
 import { REPOSITORY_URL } from '../data/seo.data';
 import { TECTRA_VERSION } from '../../generated/version';
 import { DocsLogo } from './logo/logo';
@@ -47,7 +48,7 @@ export class DocsLayout {
 
   isSection(sections: readonly string[]): boolean {
     const url = this.currentUrl();
-    return sections.some((section) => url.startsWith(section));
+    return !moduleForPath(url.split(/[?#]/)[0]) && sections.some((section) => url.startsWith(section));
   }
 
   toggleMode(event: MouseEvent): void {

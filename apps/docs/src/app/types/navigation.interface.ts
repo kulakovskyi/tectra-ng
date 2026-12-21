@@ -6,6 +6,7 @@ export interface DocNavLink {
 }
 
 export interface DocNavGroup {
+  id?: string;
   title: string;
   icon: TxIconName;
   links: DocNavLink[];

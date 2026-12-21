@@ -1,0 +1,114 @@
+@if (entry(); as m) {
+  <header class="hero">
+    <p class="hero__eyebrow">
+      <span class="hero__badge"><tx-icon [name]="m.icon" aria-hidden="true" />Module</span>
+      <code>{{ m.packageName }}</code>
+    </p>
+    <h1 class="hero__title">{{ m.title }}</h1>
+    <p class="hero__tagline">{{ m.tagline }}</p>
+    <p class="hero__lead">{{ m.lead }}</p>
+    <div class="hero__actions">
+      <a txButton icon="arrow-right" iconPos="right" label="Get started" href="#get-started"></a>
+      <a txButton severity="secondary" variant="outlined" icon="play" label="Showcase" [routerLink]="pagePath(m.showcase.page)"></a>
+      <span class="install">
+        <code><span class="install__prompt" aria-hidden="true">$</span>{{ m.quickStart.install }}</code>
+        <docs-copy-button [text]="m.quickStart.install" label="Copy the install command" />
+      </span>
+    </div>
+  </header>
+
+  <section class="stage" aria-labelledby="stage-title">
+    <div class="stage__head">
+      <h2 class="stage__title" id="stage-title">Try it here</h2>
+      <p class="stage__text">{{ m.showcase.text }}</p>
+    </div>
+    <div class="stage__bar">
+      <tx-tabs variant="pills" size="small" scrollable ariaLabel="Showcase demos" [tabs]="demoTabs()" [value]="active() ?? undefined" (tabChange)="select($event)" />
+    </div>
+    <div class="stage__frame">
+      @if (component(); as demo) {
+        <ng-container *ngComponentOutlet="demo" />
+      } @else {
+        <tx-skeleton width="100%" height="34rem" borderRadius="14px" />
+      }
+    </div>
+    @if (example(); as current) {
+      <div class="stage__caption">
+        <div class="stage__description" [innerHTML]="current.descriptionHtml"></div>
+        <a class="more" [routerLink]="pagePath(m.showcase.page)" [fragment]="current.id">Open the code<tx-icon name="arrow-right" aria-hidden="true" /></a>
+      </div>
+    }
+  </section>
+
+  @for (section of m.sections; track section.id) {
+    <section class="block" [id]="section.id" [attr.aria-labelledby]="section.id + '-title'">
+      <p class="block__eyebrow">{{ section.eyebrow }}</p>
+      <h2 class="block__title" [id]="section.id + '-title'">{{ section.title }}</h2>
+      <p class="block__text">{{ section.text }}</p>
+      <div class="cards">
+        @for (card of section.cards; track card.title) {
+          <a class="card" [routerLink]="pagePath(card.page)">
+            <span class="card__art"><docs-module-art [art]="card.art" /></span>
+            <span class="card__tag">{{ card.tag }}</span>
+            <span class="card__title">{{ card.title }}</span>
+            <span class="card__text">{{ card.text }}</span>
+            <span class="card__more">{{ pageTitle(card.page) }}<tx-icon name="arrow-right" aria-hidden="true" /></span>
+          </a>
+        }
+      </div>
+    </section>
+  }
+
+  <section class="block start" id="get-started" aria-labelledby="get-started-title">
+    <p class="block__eyebrow">Quick start</p>
+    <h2 class="block__title" id="get-started-title">A canvas on the page in two steps.</h2>
+    <ol class="steps">
+      <li class="step">
+        <span class="step__number" aria-hidden="true">1</span>
+        <div class="step__body">
+          <h3 class="step__title">Install the package</h3>
+          <p class="step__text">Its own package, no other dependencies. Components, tokens and icons come from the kit you already use.</p>
+          <docs-code-block [code]="m.quickStart.install" language="bash" label="Terminal" />
+        </div>
+      </li>
+      <li class="step">
+        <span class="step__number" aria-hidden="true">2</span>
+        <div class="step__body">
+          <h3 class="step__title">Put a diagram on a page</h3>
+          <p class="step__text">Pass a model, add a viewport, and the canvas fits it into view. Every edit can be undone from the start.</p>
+          <docs-code-block [code]="m.quickStart.code" label="flow.ts" />
+        </div>
+      </li>
+    </ol>
+    <div class="next">
+      <span class="next__label">Next</span>
+      @for (link of m.quickStart.next; track link.page) {
+        <a class="next__link" [routerLink]="pagePath(link.page)">{{ link.label }}<tx-icon name="arrow-right" aria-hidden="true" /></a>
+      }
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="pages-title">
+    <p class="block__eyebrow">Documentation</p>
+    <h2 class="block__title" id="pages-title">Every page of the module.</h2>
+    <div class="index">
+      @for (group of pages(); track group.title) {
+        <div class="index__group">
+          <h3 class="index__title">{{ group.title }}</h3>
+          <ul class="index__list">
+            @for (page of group.pages; track page.name) {
+              <li>
+                <a class="index__link" [routerLink]="pagePath(page.name)">
+                  <span class="index__name">{{ page.title }}</span>
+                  <span class="index__summary">{{ page.summary }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+  </section>
+} @else {
+  <h1 class="hero__title">Not found</h1>
+}

@@ -21,6 +21,7 @@ const pages = [
   { title: 'All components', path: '/components', text: 'every component by category, with a link to each category page' },
   { title: 'Theming', path: '/theming', text: 'design tokens, presets, light and dark mode, theme designer' },
   { title: 'Icons', path: '/icons', text: 'the icon set and TxIcon' },
+  { title: 'Diagram', path: '/diagram', text: 'the diagram module: canvas, editing, editor parts, layouts, export and five notations' },
   { title: 'Overlay', path: '/core/overlay', text: 'TxOverlay: placements, motion, scroll strategies, focus' },
   { title: 'Locale', path: '/core/locale', text: 'translations and Intl formatting with TxLocaleService' },
 ];

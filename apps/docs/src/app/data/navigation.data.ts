@@ -1,6 +1,7 @@
 import { TxIconName } from '@tectra-ng/icons';
 import { DOC_COMPONENTS } from '../../generated/registry';
 import { DocNavSection } from '../types/navigation.interface';
+import { MODULE_CATEGORIES } from './modules.data';
 
 export const CATEGORY_ICONS: Record<string, TxIconName> = {
   Actions: 'bolt',
@@ -19,7 +20,7 @@ export const CATEGORY_ICONS: Record<string, TxIconName> = {
   Utilities: 'wrench',
 };
 
-const categories = [...new Set(DOC_COMPONENTS.map((component) => component.category))].sort();
+const categories = [...new Set(DOC_COMPONENTS.map((component) => component.category))].filter((category) => !MODULE_CATEGORIES.has(category)).sort();
 
 export const DOC_NAVIGATION: DocNavSection[] = [
   {

@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { TxOverlayInset } from '@tectra-ng/core/overlay';
 import { TxIcon } from '@tectra-ng/icons';
 import { TxTabItem, TxTabValue, TxTabs } from '@tectra-ng/ui/tabs';
+import { moduleForPath, modulePagePath } from '../../data/modules.data';
 import { DocsClipboard } from '../../doc-ui/copy/clipboard.service';
 import { DocsCopyIcon } from '../../doc-ui/copy/copy-icon';
 import { categoryPath } from '../../data/categories.data';
@@ -26,6 +27,7 @@ export default class ComponentDocPage {
 
   readonly doc = input<DocComponent | null>(null);
   readonly categoryPath = categoryPath;
+  readonly module = computed(() => moduleForPath(modulePagePath(this.name())));
   readonly docTabs = computed<TxTabItem[]>(() =>
     DOC_TABS.map((tab) => ({ value: tab.id, label: tab.label, badge: tab.id === 'features' ? this.doc()?.examples.length : undefined })),
   );
