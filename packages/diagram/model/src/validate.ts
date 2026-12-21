@@ -676,9 +676,10 @@ class ModelValidator {
       this.issue('invalid-schema', path, 'A midpoint adornment must be an object.');
       return;
     }
-    this.allowFields(value, path, ['outline', 'strokes', 'fill']);
+    this.allowFields(value, path, ['outline', 'strokes', 'fill', 'align']);
     this.points(value['outline'], `${path}/outline`, { min: 3, max: 32, limit: 256 });
-    this.choice(value['fill'], `${path}/fill`, ['surface', 'muted'], true);
+    this.choice(value['fill'], `${path}/fill`, ['surface', 'muted', 'line'], true);
+    this.choice(value['align'], `${path}/align`, ['path'], false);
     const strokes = value['strokes'];
     if (strokes === undefined) {
       return;

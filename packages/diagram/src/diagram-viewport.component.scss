@@ -451,6 +451,10 @@
     &[data-fill='muted'] {
       fill: var(--tx-diagram-connector-muted);
     }
+
+    &[data-fill='line'] {
+      fill: var(--tx-diagram-connector-color);
+    }
   }
 
   .tx-diagram-connector[data-hovered] {

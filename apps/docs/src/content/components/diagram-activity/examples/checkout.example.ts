@@ -42,7 +42,7 @@ function createCheckout(): DiagramStore {
   });
   editor.add({ id: 'done', x: 1050, y: 92, data: { kind: 'final' } });
   editor.add({ id: 'cancelled', x: 870, y: 234, data: { kind: 'flow-final' } });
-  editor.add({ id: 'failed', x: 300, y: -70, data: { kind: 'action', name: 'Notify customer' } });
+  editor.add({ id: 'failed', x: 300, y: -150, data: { kind: 'action', name: 'Notify customer' } });
   editor.addPin('ship', 'order', 'output', 'right', 0.5, 'ship-out');
   editor.connect({ id: 'e1', sourceId: 'start', targetId: 'receive' });
   editor.connect({ id: 'e2', sourceId: 'receive', targetId: 'fork' });

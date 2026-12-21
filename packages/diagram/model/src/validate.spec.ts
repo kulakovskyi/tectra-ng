@@ -285,6 +285,8 @@ describe('diagram model validation', () => {
     expect(connector({ targetDecorator: { kind: 'arrow', size: 4, cardinality: '1..1' } })).toEqual(['invalid-value /connectors/0/targetDecorator/cardinality']);
     expect(connector({ sourceDecorator: { kind: 'crow-foot', size: 4 } })).toEqual(['invalid-value /connectors/0/sourceDecorator/cardinality']);
     expect(connector({ midpointAdornment: 'x' })).toEqual(['invalid-schema /connectors/0/midpointAdornment']);
+    expect(connector({ midpointAdornment: { outline: [{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 0, y: 4 }], fill: 'line', align: 'path' } })).toEqual([]);
+    expect(connector({ midpointAdornment: { outline: [{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 0, y: 4 }], fill: 'line', align: 'turn' } })).toHaveLength(1);
     expect(connector({ midpointAdornment: { outline: [{ x: 0, y: 0 }], fill: 'surface' } })).toEqual(['invalid-geometry /connectors/0/midpointAdornment/outline']);
     expect(connector({ midpointAdornment: { outline: [{ x: 0, y: 0 }, { x: 300, y: 0 }, { x: 0, y: 1 }], fill: 'surface' } })).toEqual([
       'invalid-geometry /connectors/0/midpointAdornment/outline/1/x',

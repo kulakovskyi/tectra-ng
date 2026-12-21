@@ -345,8 +345,10 @@ export interface DiagramMidpointAdornment {
   readonly outline: readonly DiagramPoint[];
   /** Open strokes, up to 16 of 2–32 points. */
   readonly strokes?: readonly (readonly DiagramPoint[])[];
-  /** Fill of the outline from the theme. */
-  readonly fill: 'surface' | 'muted';
+  /** Fill of the outline from the theme: the canvas surface, a muted tone or the colour of the line. */
+  readonly fill: 'surface' | 'muted' | 'line';
+  /** `path` turns the outline and strokes with the path at the midpoint: x runs along the path, y across it. */
+  readonly align?: 'path';
 }
 
 /** Cap of the connector stroke. */

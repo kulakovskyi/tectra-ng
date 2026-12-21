@@ -35,6 +35,8 @@ describe('connector graphics', () => {
     expect(result.outline).toBe('M 48 -2 L 52 -2 L 50 2 Z');
     expect(result.strokes).toEqual(['M 50 0 L 51 1']);
     expect(diagramAdornmentPaths(path, { outline: [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 0, y: 1 }], fill: 'muted' }).strokes).toEqual([]);
+    const upward = diagramPolylinePath([{ x: 0, y: 100 }, { x: 0, y: 0 }]);
+    expect(diagramAdornmentPaths(upward, { outline: [{ x: 4, y: 0 }, { x: 0, y: 2 }, { x: -4, y: 0 }], fill: 'line', align: 'path' }).outline).toBe('M 0 46 L 2 50 L 0 54 Z');
   });
 
   it('places labels along the path', () => {

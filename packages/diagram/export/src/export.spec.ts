@@ -2,7 +2,7 @@ import { type DiagramModel, type DiagramModelInput, type DiagramSymbolDefinition
 import type { DiagramExportAdapter, DiagramSvgDocument } from './export.types';
 import { DIAGRAM_PAPER_LETTER, createDiagramPrintPlan, prepareDiagramPrintDocument } from './print';
 import { createDiagramRasterPlan, isBlankDiagramCanvas, renderDiagramRaster } from './raster';
-import { DIAGRAM_EXPORT_DARK_THEME, createDiagramExportScene } from './scene';
+import { DIAGRAM_EXPORT_DARK_THEME, DIAGRAM_EXPORT_LIGHT_THEME, createDiagramExportScene } from './scene';
 import { exportDiagramSvg, serializeDiagramSvg } from './svg';
 
 const SYMBOL: DiagramSymbolDefinition = {
@@ -172,6 +172,27 @@ describe('SVG output', () => {
     expect(svg).toContain('stroke-width="1"');
     expect(svg).toContain('dominant-baseline="text-after-edge"');
     expect(svg).toContain('text-anchor="start" dominant-baseline="alphabetic"');
+  });
+
+  it('draws midpoint adornments in every fill', () => {
+    const outline = [{ x: -4, y: -4 }, { x: 4, y: -4 }, { x: 0, y: 4 }];
+    const scene = createDiagramExportScene(
+      model({
+        nodes: [
+          { id: 'a', type: 'rectangle', bounds: { x: 0, y: 0, width: 40, height: 40 } },
+          { id: 'b', type: 'rectangle', bounds: { x: 200, y: 0, width: 40, height: 40 } },
+        ],
+        connectors: (['line', 'muted', 'surface'] as const).map((fill) => ({
+          id: fill,
+          type: 'straight' as const,
+          source: { kind: 'node' as const, nodeId: 'a' },
+          target: { kind: 'node' as const, nodeId: 'b' },
+          midpointAdornment: { outline, fill, strokes: [[{ x: 0, y: 0 }, { x: 2, y: 2 }]] },
+        })),
+      }),
+    );
+    const fills = scene.ok ? scene.value.pages[0].primitives.filter((primitive) => primitive.kind === 'path' && primitive.d.endsWith('Z')).map((primitive) => (primitive as { fill?: string }).fill) : [];
+    expect(fills).toEqual([DIAGRAM_EXPORT_LIGHT_THEME.connector, DIAGRAM_EXPORT_LIGHT_THEME.nodeStroke, DIAGRAM_EXPORT_LIGHT_THEME.surface]);
   });
 
   it('draws compartments with headings and rows', () => {

@@ -87,8 +87,9 @@ export function diagramMarkerParts(decorator: DiagramDecorator, tip: DiagramPoin
 
 /** The outline and strokes of a midpoint adornment, placed at the middle of the path length and kept upright. */
 export function diagramAdornmentPaths(path: DiagramPath, adornment: DiagramMidpointAdornment): { readonly outline: string; readonly strokes: readonly string[] } {
-  const middle = locateDiagramPath(path, 0.5).point;
-  const move = (points: readonly DiagramPoint[]) => points.map((point) => ({ x: middle.x + point.x, y: middle.y + point.y }));
+  const { point: middle, tangent } = locateDiagramPath(path, 0.5);
+  const [along, across] = adornment.align === 'path' ? [tangent, { x: -tangent.y, y: tangent.x }] : [{ x: 1, y: 0 }, { x: 0, y: 1 }];
+  const move = (points: readonly DiagramPoint[]) => points.map((point) => ({ x: middle.x + along.x * point.x + across.x * point.y, y: middle.y + along.y * point.x + across.y * point.y }));
   return {
     outline: polygon(move(adornment.outline), true),
     strokes: (adornment.strokes ?? []).map((stroke) => polygon(move(stroke), false)),

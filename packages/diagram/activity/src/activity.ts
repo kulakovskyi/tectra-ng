@@ -162,10 +162,10 @@ export function createDiagramActivityEdge(input: { readonly id: string; readonly
     source: { kind: 'node', nodeId: input.sourceId },
     target: { kind: 'node', nodeId: input.targetId },
     waypoints: [],
-    labels: text ? [{ id: `${id}.label`, text, position: { x: 0, y: -10 }, path: { fraction: 0.5 } }] : [],
+    labels: text ? [data.kind === 'exception' ? { id: `${id}.label`, text, position: { x: 0, y: 0 }, path: { fraction: 0.5, offset: -20, rotate: 'upright' } } : { id: `${id}.label`, text, position: { x: 0, y: -10 }, path: { fraction: 0.5 } }] : [],
     targetDecorator: { kind: 'open-arrow', size: 10 },
     ...(data.kind === 'object' ? { strokeDash: [6, 4] } : {}),
-    ...(data.kind === 'exception' ? { midpointAdornment: { outline: [{ x: -9, y: -7 }, { x: 2, y: -1 }, { x: -2, y: 1 }, { x: 9, y: 7 }, { x: -1, y: 2 }, { x: 1, y: -2 }], fill: 'muted' as const } } : {}),
+    ...(data.kind === 'exception' ? { midpointAdornment: { outline: [{ x: -12, y: -10 }, { x: 3, y: -1.5 }, { x: -2.5, y: 1.5 }, { x: 12, y: 10 }, { x: -3, y: 1.5 }, { x: 2.5, y: -1.5 }], fill: 'line' as const, align: 'path' as const } } : {}),
     extensions: withDiagramNotation(input.extensions, DIAGRAM_ACTIVITY_MODULE, 1, data as unknown as DiagramJsonObject),
   };
 }

@@ -12,6 +12,7 @@ import {
   createDiagramScene,
   diagramCompartmentLayout,
   diagramLabelPlacement,
+  diagramAdornmentPaths,
   diagramMarkerParts,
   diagramPathData,
   diagramPathEndTangent,
@@ -205,6 +206,11 @@ function connectorPrimitives(entry: DiagramSceneConnector, theme: DiagramExportT
     ...markers(entry, connector.sourceDecorator, 'source', theme),
     ...markers(entry, connector.targetDecorator, 'target', theme),
   ];
+  if (connector.midpointAdornment) {
+    const adornment = diagramAdornmentPaths(entry.path, connector.midpointAdornment);
+    parts.push({ kind: 'path', d: adornment.outline, fill: connector.midpointAdornment.fill === 'line' ? theme.connector : connector.midpointAdornment.fill === 'muted' ? theme.nodeStroke : theme.surface, stroke: theme.connector, strokeWidth: 1.5 });
+    parts.push(...adornment.strokes.map((d) => ({ kind: 'path' as const, d, fill: 'none', stroke: theme.connector, strokeWidth: 1.5 })));
+  }
   const bounds = [entry.worldBounds];
   for (const label of connector.labels) {
     const placement = diagramLabelPlacement(entry.path, label);

@@ -53,7 +53,7 @@ describe('activity graphics and records', () => {
     const control = createDiagramActivityEdge({ id: 'e', pageId: 'p', layerId: 'l', sourceId: 'a', targetId: 'b', data: { kind: 'control', guard: 'ok', weight: '2' } });
     expect(control.labels[0].text).toBe('[ok] {weight = 2}');
     expect(createDiagramActivityEdge({ id: 'e', pageId: 'p', layerId: 'l', sourceId: 'a', targetId: 'b', data: { kind: 'object' } }).strokeDash).toEqual([6, 4]);
-    expect(createDiagramActivityEdge({ id: 'e', pageId: 'p', layerId: 'l', sourceId: 'a', targetId: 'b', data: { kind: 'exception' } }).midpointAdornment?.fill).toBe('muted');
+    expect(createDiagramActivityEdge({ id: 'e', pageId: 'p', layerId: 'l', sourceId: 'a', targetId: 'b', data: { kind: 'exception' } }).midpointAdornment?.fill).toBe('line');
     expect(readDiagramActivityNode(control)).toBeNull();
     expect(readDiagramActivityEdge(createDiagramActivityNode({ id: 'n', pageId: 'p', layerId: 'l', x: 0, y: 0, data: { kind: 'merge' } }))).toBeNull();
   });
