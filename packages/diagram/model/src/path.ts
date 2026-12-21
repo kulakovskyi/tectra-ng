@@ -177,3 +177,46 @@ export function diagramPolylinePath(points: readonly DiagramPoint[]): DiagramPat
   }
   return { segments };
 }
+
+/** A path through the points whose bends are rounded with `radius`; a radius is shortened to half of the legs it joins. */
+export function diagramRoundedPath(points: readonly DiagramPoint[], radius: number): DiagramPath {
+  if (radius <= 0 || points.length < 3) {
+    return diagramPolylinePath(points);
+  }
+  const segments: DiagramPathSegment[] = [];
+  const line = (from: DiagramPoint, to: DiagramPoint) => {
+    if (from.x !== to.x || from.y !== to.y) {
+      segments.push({ kind: 'line', from, to });
+    }
+  };
+  const toward = (from: DiagramPoint, to: DiagramPoint, distance: number): DiagramPoint => {
+    const length = Math.hypot(to.x - from.x, to.y - from.y);
+    return { x: from.x + ((to.x - from.x) / length) * distance, y: from.y + ((to.y - from.y) / length) * distance };
+  };
+  let current = points[0];
+  for (let index = 1; index < points.length - 1; index += 1) {
+    const corner = points[index];
+    const before = points[index - 1];
+    const after = points[index + 1];
+    const cross = (corner.x - before.x) * (after.y - corner.y) - (corner.y - before.y) * (after.x - corner.x);
+    const reach = Math.min(radius, Math.hypot(corner.x - before.x, corner.y - before.y) / 2, Math.hypot(after.x - corner.x, after.y - corner.y) / 2);
+    if (Math.abs(cross) < 1e-9 || reach < 0.5) {
+      line(current, corner);
+      current = corner;
+      continue;
+    }
+    const start = toward(corner, before, reach);
+    const end = toward(corner, after, reach);
+    line(current, start);
+    segments.push({
+      kind: 'cubic',
+      from: start,
+      control1: { x: start.x + ((corner.x - start.x) * 2) / 3, y: start.y + ((corner.y - start.y) * 2) / 3 },
+      control2: { x: end.x + ((corner.x - end.x) * 2) / 3, y: end.y + ((corner.y - end.y) * 2) / 3 },
+      to: end,
+    });
+    current = end;
+  }
+  line(current, points[points.length - 1]);
+  return { segments };
+}

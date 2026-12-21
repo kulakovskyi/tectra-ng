@@ -14,7 +14,7 @@ import {
   unionDiagramBounds,
 } from './geometry';
 import type { DiagramBounds, DiagramConnector, DiagramConnectorType, DiagramEndpoint, DiagramModel, DiagramNode, DiagramPoint } from './model.types';
-import { type DiagramPath, type DiagramPathSegment, diagramPathBounds, diagramPolylinePath } from './path';
+import { type DiagramPath, type DiagramPathSegment, diagramPathBounds, diagramPolylinePath, diagramRoundedPath } from './path';
 import { DiagramSpatialIndex } from './spatial-index';
 import { type DiagramConnectorRouting, type DiagramRoutingEnd, type DiagramRoutingOptions, type DiagramRoutingRequest, routeDiagramConnectors } from './routing';
 import { type DiagramShape, diagramNodeShape, diagramPortDirection, diagramPortPosition, diagramShapePolygon, dockDiagramShape } from './shapes';
@@ -102,6 +102,8 @@ export interface DiagramSceneConnector {
   readonly hidden: DiagramHiddenReason | null;
   /** How the path was routed; `null` for paths that are never routed (straight, polyline, explicit Bézier controls). */
   readonly routing: DiagramConnectorRouting | null;
+  /** The bends of a path drawn with `cornerRadius`, before rounding; editing handles follow these. */
+  readonly corners?: readonly DiagramPoint[];
 }
 
 /** One page of a model, resolved for drawing, picking and export. */
@@ -475,6 +477,7 @@ function routeConnector(
     default:
       path = diagramPolylinePath(points);
   }
+  const shape = rounded(path, connector.cornerRadius);
   const collapsedInside = source.proxied && target.proxied && source.owner === target.owner;
   const endHidden = [source, target].some((end) => end.missing || end.owner?.hidden === 'layer');
   const hidden: DiagramHiddenReason | null = layerHidden || endHidden || parent?.hidden === 'layer' ? 'layer' : collapsedInside || parent?.hidden === 'collapse' ? 'collapse' : null;
@@ -491,10 +494,11 @@ function routeConnector(
     order,
     source: sceneEnd(source, start),
     target: sceneEnd(target, finish),
-    path,
-    worldBounds: diagramPathBounds(path),
+    path: shape.path,
+    worldBounds: diagramPathBounds(shape.path),
     hidden,
     routing: null,
+    ...(shape.corners ? { corners: shape.corners } : {}),
   };
 }
 
@@ -537,11 +541,20 @@ function overlaps(a: DiagramBounds, b: DiagramBounds): boolean {
   return a.x <= b.x + b.width && b.x <= a.x + a.width && a.y <= b.y + b.height && b.y <= a.y + a.height;
 }
 
+function rounded(path: DiagramPath, radius: number | undefined): { path: DiagramPath; corners?: readonly DiagramPoint[] } {
+  if (!radius || path.segments.length < 2 || path.segments.some((segment) => segment.kind !== 'line')) {
+    return { path };
+  }
+  const corners = [path.segments[0].from, ...path.segments.map((segment) => segment.to)];
+  return { path: diagramRoundedPath(corners, radius), corners };
+}
+
 function withPath(entry: DiagramSceneConnector, path: DiagramPath, routing: DiagramConnectorRouting): DiagramSceneConnector {
   const first = path.segments[0];
   const last = path.segments[path.segments.length - 1];
   const ends = first && last ? { source: { ...entry.source, point: first.from }, target: { ...entry.target, point: last.to } } : {};
-  return { ...entry, ...ends, path, worldBounds: diagramPathBounds(path), routing };
+  const shape = rounded(path, entry.connector.cornerRadius);
+  return { ...entry, ...ends, path: shape.path, corners: shape.corners, worldBounds: diagramPathBounds(shape.path), routing };
 }
 
 function applyRouting(build: Build, connectors: Map<string, DiagramSceneConnector>, previous?: DiagramScene, touched?: ReadonlySet<string>): void {
@@ -605,7 +618,7 @@ function applyRouting(build: Build, connectors: Map<string, DiagramSceneConnecto
     requests.push({
       id: entry.id,
       type: kind,
-      base: entry.path,
+      base: entry.corners ? diagramPolylinePath(entry.corners) : entry.path,
       waypoints: entry.connector.waypoints.map((point) => transformDiagramPoint(frame, point)),
       explicitControls: false,
       source: routingEnd(build, entry.source),
@@ -629,7 +642,7 @@ function applyRouting(build: Build, connectors: Map<string, DiagramSceneConnecto
   for (const [id, result] of results) {
     const entry = connectors.get(id) as DiagramSceneConnector;
     const before = previous?.connectors.get(id);
-    if (before && before.connector === entry.connector && before.routing?.status === result.routing.status && JSON.stringify(before.path) === JSON.stringify(result.path)) {
+    if (before && before.connector === entry.connector && before.routing?.status === result.routing.status && JSON.stringify(before.corners ? diagramPolylinePath(before.corners) : before.path) === JSON.stringify(result.path)) {
       connectors.set(id, before);
     } else {
       const routed = withPath(entry, result.path, result.routing);

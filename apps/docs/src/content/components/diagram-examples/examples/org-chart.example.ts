@@ -66,6 +66,7 @@ const person = (id: string, spot = { x: 0, y: 0 }) => {
 const line = (lead: string, id: string) => ({
   id: `${lead}-${id}`,
   type: 'orthogonal' as const,
+  cornerRadius: 12,
   source: { kind: 'node' as const, nodeId: lead },
   target: { kind: 'node' as const, nodeId: id },
 });

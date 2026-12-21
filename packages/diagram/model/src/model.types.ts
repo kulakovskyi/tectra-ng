@@ -372,6 +372,8 @@ export interface DiagramConnector extends DiagramRecord, DiagramOwnership {
   readonly strokeDash?: readonly number[];
   /** Stroke cap, `butt` when omitted. */
   readonly lineCap?: DiagramLineCap;
+  /** Rounds the bends of polyline and orthogonal paths with this radius, 0–200 world units; square bends when omitted. */
+  readonly cornerRadius?: number;
   /** Marker at the source end. */
   readonly sourceDecorator?: DiagramDecorator;
   /** Marker at the target end. */

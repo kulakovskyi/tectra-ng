@@ -5,6 +5,7 @@ import {
   diagramPathEndTangent,
   diagramPathLength,
   diagramPolylinePath,
+  diagramRoundedPath,
   distanceToDiagramPath,
   distanceToDiagramSegment,
   evaluateDiagramSegment,
@@ -17,6 +18,22 @@ const curve: DiagramPath = {
 };
 
 describe('diagram paths', () => {
+  it('rounds the bends of a polyline', () => {
+    const corner = [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 100 }];
+    expect(diagramRoundedPath(corner, 0)).toEqual(diagramPolylinePath(corner));
+    expect(diagramRoundedPath(corner.slice(0, 2), 10)).toEqual(diagramPolylinePath(corner.slice(0, 2)));
+    const round = diagramRoundedPath(corner, 30);
+    expect(round.segments.map((segment) => segment.kind)).toEqual(['line', 'cubic', 'line']);
+    expect(round.segments[1]).toEqual({ kind: 'cubic', from: { x: 70, y: 0 }, control1: { x: 90, y: 0 }, control2: { x: 100, y: 10 }, to: { x: 100, y: 30 } });
+    expect(diagramRoundedPath(corner, 500).segments.map((segment) => segment.kind)).toEqual(['line', 'cubic', 'line']);
+    const straight = diagramRoundedPath([{ x: 0, y: 0 }, { x: 50, y: 0 }, { x: 100, y: 0 }], 20);
+    expect(straight.segments.every((segment) => segment.kind === 'line')).toBe(true);
+    const tight = diagramRoundedPath([{ x: 0, y: 0 }, { x: 0.4, y: 0 }, { x: 0.4, y: 50 }], 20);
+    expect(tight.segments.every((segment) => segment.kind === 'line')).toBe(true);
+    const full = diagramRoundedPath([{ x: 0, y: 0 }, { x: 40, y: 0 }, { x: 40, y: 40 }, { x: 80, y: 40 }], 20);
+    expect(full.segments.map((segment) => segment.kind)).toEqual(['line', 'cubic', 'cubic', 'line']);
+  });
+
   it('measures and walks a polyline', () => {
     const path = diagramPolylinePath([{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 50 }]);
     expect(diagramPathLength(path)).toBe(150);

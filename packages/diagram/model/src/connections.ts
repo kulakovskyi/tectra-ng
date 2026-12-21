@@ -406,7 +406,7 @@ export class DiagramConnections {
         }
       }
     } else if (connector.type === 'orthogonal') {
-      const points = flattenDiagramPath(entry.path);
+      const points = entry.corners ?? flattenDiagramPath(entry.path);
       for (let index = 1; index < points.length - 2; index += 1) {
         const from = points[index];
         const to = points[index + 1];
@@ -581,7 +581,7 @@ export class DiagramConnections {
   }
 
   private segmentCommand(entry: DiagramSceneConnector, handle: DiagramConnectionHandle, point: DiagramPoint, snap: number): DiagramConnectionCommand {
-    const points = flattenDiagramPath(entry.path).map((current) => ({ ...current }));
+    const points = (entry.corners ?? flattenDiagramPath(entry.path)).map((current) => ({ ...current }));
     const axis = handle.axis as 'x' | 'y';
     let value = point[axis];
     if (snap > 0) {

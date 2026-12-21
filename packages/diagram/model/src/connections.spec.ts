@@ -285,6 +285,22 @@ describe('DiagramConnections', () => {
     expect(connections.begin({ kind: 'handle', id: 'ab', handleId: 'waypoint:0' })).toBe(false);
   });
 
+  it('puts segment handles on the bends of a rounded connector', () => {
+    const created = createDiagramStore({
+      nodes: [box('p', 0, 0), box('q', 300, 200)],
+      connectors: [{ id: 'pq', type: 'orthogonal', cornerRadius: 16, source: { kind: 'node', nodeId: 'p' }, target: { kind: 'node', nodeId: 'q' } }],
+    });
+    const store = created.ok ? created.value : (undefined as never);
+    const cache = new DiagramSceneCache(store, store.getSnapshot().pages[0].id);
+    const connections = new DiagramConnections(cache, new DiagramEditor(store, () => cache.scene));
+    const segment = connections.handles('pq').find((handle) => handle.kind === 'segment');
+    const corners = cache.scene.connectors.get('pq')?.corners ?? [];
+    const index = segment?.index ?? 0;
+    expect(segment?.point).toEqual({ x: (corners[index].x + corners[index + 1].x) / 2, y: (corners[index].y + corners[index + 1].y) / 2 });
+    expect(cache.scene.connectors.get('pq')?.path.segments.some((entry) => entry.kind === 'cubic')).toBe(true);
+    cache.dispose();
+  });
+
   it('lists handles and turns them into edits', () => {
     const { connections, store, cache } = setup();
     expect(connections.handles('missing')).toEqual([]);

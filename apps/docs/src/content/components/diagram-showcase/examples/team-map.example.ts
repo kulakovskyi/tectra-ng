@@ -45,6 +45,7 @@ const TEAM: DiagramModelInput = {
     .map(([id, lead]) => ({
       id: `${lead}-${id}`,
       type: 'orthogonal' as const,
+      cornerRadius: 12,
       source: { kind: 'node' as const, nodeId: lead as string },
       target: { kind: 'node' as const, nodeId: id },
     })),

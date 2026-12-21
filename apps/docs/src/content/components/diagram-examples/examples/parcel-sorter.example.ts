@@ -28,6 +28,7 @@ const station = (id: string, title: string, x: number, y: number, kind: string) 
 const belt = (source: string, target: string) => ({
   id: `${source}-${target}`,
   type: 'orthogonal' as const,
+  cornerRadius: 12,
   source: { kind: 'node' as const, nodeId: source },
   target: { kind: 'node' as const, nodeId: target },
   targetDecorator: { kind: 'arrow' as const, size: 8 },

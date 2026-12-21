@@ -555,7 +555,7 @@ class ModelValidator {
   private connector(connector: Fields, path: string): void {
     this.allowFields(connector, path, [
       'id', 'type', 'pageId', 'layerId', 'parentId', 'source', 'target', 'waypoints', 'labels', 'controls', 'strokeDash',
-      'lineCap', 'sourceDecorator', 'targetDecorator', 'midpointAdornment', 'stacking', 'data', 'extensions',
+      'lineCap', 'cornerRadius', 'sourceDecorator', 'targetDecorator', 'midpointAdornment', 'stacking', 'data', 'extensions',
     ]);
     this.recordId(connector['id'], `${path}/id`);
     this.choice(connector['type'], `${path}/type`, CONNECTOR_TYPES, true);
@@ -584,6 +584,7 @@ class ModelValidator {
       this.dash(connector['strokeDash'], `${path}/strokeDash`);
     }
     this.choice(connector['lineCap'], `${path}/lineCap`, ['butt', 'round', 'square']);
+    this.number(connector['cornerRadius'], `${path}/cornerRadius`, { min: 0, max: 200, code: 'invalid-geometry' });
     this.choice(connector['stacking'], `${path}/stacking`, ['owner', 'layer']);
     for (const key of ['sourceDecorator', 'targetDecorator']) {
       if (connector[key] !== undefined) {

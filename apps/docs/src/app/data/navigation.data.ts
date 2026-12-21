@@ -37,17 +37,17 @@ export const DOC_NAVIGATION: DocNavSection[] = [
         ],
       },
       {
-        title: 'Modules',
-        icon: 'th-large',
-        links: DOC_MODULES.map((module) => ({ label: module.title, path: module.path })),
-      },
-      {
         title: 'Core',
         icon: 'cog',
         links: [
           { label: 'Overlay', path: '/core/overlay' },
           { label: 'Locale', path: '/core/locale' },
         ],
+      },
+      {
+        title: 'Modules',
+        icon: 'th-large',
+        links: DOC_MODULES.map((module) => ({ label: module.title, path: module.path })),
       },
     ],
   },

@@ -27,6 +27,7 @@ const part = (id: string, kind: Part, x: number, y: number, inputs: number) => (
 const wire = (source: string, target: string, slot = 0) => ({
   id: `${source}-${target}-${slot}`,
   type: 'orthogonal' as const,
+  cornerRadius: 8,
   source: { kind: 'node' as const, nodeId: source, portId: `${source}-out` },
   target: { kind: 'node' as const, nodeId: target, portId: `${target}-in-${slot}` },
 });

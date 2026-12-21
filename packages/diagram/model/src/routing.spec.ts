@@ -2,9 +2,9 @@ import { DiagramConnections } from './connections';
 import { DiagramEditor } from './editor';
 import type { DiagramConnectorInput, DiagramModelInput, DiagramNodeInput } from './model.types';
 import { createDiagramModel } from './normalize';
-import { flattenDiagramPath } from './path';
+import { diagramPolylinePath, flattenDiagramPath } from './path';
 import { routeDiagramConnectors } from './routing';
-import { type DiagramSceneOptions, createDiagramScene } from './scene';
+import { type DiagramSceneOptions, createDiagramScene, updateDiagramScene } from './scene';
 import { DiagramSceneCache } from './scene-cache';
 import { createDiagramStore } from './store';
 
@@ -62,6 +62,21 @@ describe('connector routing', () => {
     expect(list[0]).toEqual({ x: 100, y: 30 });
     expect(list[list.length - 1]).toEqual({ x: 300, y: 30 });
     expect(list.every((point, index) => index === 0 || point.x === list[index - 1].x || point.y === list[index - 1].y)).toBe(true);
+  });
+
+  it('rounds routed paths and keeps their bends for editing', () => {
+    const input = { nodes: [node('a', 0, 0), node('wall', 160, -40, { bounds: { x: 160, y: -40, width: 60, height: 140 } }), node('b', 300, 0)], connectors: [link('ab', 'a', 'b', { cornerRadius: 12 })] };
+    const created = createDiagramModel(input);
+    const model = created.ok ? created.value : (undefined as never);
+    const first = createDiagramScene(model, model.pages[0].id);
+    const entry = first.connectors.get('ab');
+    expect(entry?.path.segments.some((segment) => segment.kind === 'cubic')).toBe(true);
+    expect(entry?.corners?.[0]).toEqual({ x: 100, y: 30 });
+    expect(entry?.corners?.every((point, index, list) => index === 0 || point.x === list[index - 1].x || point.y === list[index - 1].y)).toBe(true);
+    const again = updateDiagramScene(first, model, new Set(['wall']));
+    expect(again.connectors.get('ab')).toBe(entry);
+    const external = scene(input, { routes: new Map([['ab', diagramPolylinePath([{ x: 100, y: 30 }, { x: 130, y: 30 }, { x: 130, y: 120 }, { x: 300, y: 120 }])]]) });
+    expect(external.connectors.get('ab')?.corners).toHaveLength(4);
   });
 
   it('leaves ports on their side and keeps manual bends as anchors', () => {

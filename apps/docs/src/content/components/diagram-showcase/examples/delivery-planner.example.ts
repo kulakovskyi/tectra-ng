@@ -119,6 +119,7 @@ function createPlan(): DiagramStore {
     connectors: LINKS.map(([source, target]) => ({
       id: `${source}-${target}`,
       type: 'orthogonal' as const,
+      cornerRadius: 8,
       source: { kind: 'node' as const, nodeId: source, portId: `${source}-finish` },
       target: { kind: 'node' as const, nodeId: target, portId: `${target}-start` },
       targetDecorator: { kind: 'arrow' as const, size: 7 },

@@ -26,6 +26,7 @@ const step = (id: string, text: string, x: number, y: number, type = 'rectangle'
 const flow = (source: string, target: string, text?: string) => ({
   id: `${source}-${target}`,
   type: 'orthogonal' as const,
+  cornerRadius: 12,
   source: { kind: 'node' as const, nodeId: source },
   target: { kind: 'node' as const, nodeId: target },
   targetDecorator: { kind: 'arrow' as const, size: 8 },

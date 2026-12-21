@@ -174,6 +174,20 @@ describe('SVG output', () => {
     expect(svg).toContain('text-anchor="start" dominant-baseline="alphabetic"');
   });
 
+  it('draws rounded bends as curves', () => {
+    const scene = createDiagramExportScene(
+      model({
+        nodes: [
+          { id: 'a', type: 'rectangle', bounds: { x: 0, y: 0, width: 40, height: 40 } },
+          { id: 'b', type: 'rectangle', bounds: { x: 200, y: 160, width: 40, height: 40 } },
+        ],
+        connectors: [{ id: 'ab', type: 'orthogonal', cornerRadius: 12, source: { kind: 'node', nodeId: 'a' }, target: { kind: 'node', nodeId: 'b' } }],
+      }),
+    );
+    const text = scene.ok ? JSON.stringify(scene.value.pages[0].primitives) : '';
+    expect(text).toMatch(/"d":"M [^"]* C /);
+  });
+
   it('draws midpoint adornments in every fill', () => {
     const outline = [{ x: -4, y: -4 }, { x: 4, y: -4 }, { x: 0, y: 4 }];
     const scene = createDiagramExportScene(

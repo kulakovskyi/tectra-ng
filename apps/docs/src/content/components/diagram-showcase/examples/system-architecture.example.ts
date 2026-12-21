@@ -74,6 +74,7 @@ function createSystem(): DiagramStore {
     connectors: calls.map(([source, target]) => ({
       id: `${source}-${target}`,
       type: 'orthogonal' as const,
+      cornerRadius: 10,
       source: { kind: 'node' as const, nodeId: source },
       target: { kind: 'node' as const, nodeId: target },
       targetDecorator: { kind: 'arrow' as const, size: 8 },
