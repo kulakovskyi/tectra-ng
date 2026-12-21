@@ -4,6 +4,10 @@
   gap: 48px;
 }
 
+:host(.features-host--wide) .features {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .features__list {
   min-height: 60vh;
 }

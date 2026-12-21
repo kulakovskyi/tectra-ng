@@ -139,7 +139,7 @@ function createCheckout(): DiagramStore {
       align-content: start;
     }
     .canvas {
-      height: 26rem;
+      height: 34rem;
     }
     .status {
       margin: 0;

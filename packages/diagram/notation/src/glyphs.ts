@@ -13,6 +13,8 @@ function paint(kind: DiagramGlyphPaint, width = 1.5): { fill: string; stroke: st
 }
 
 /** A path through points, closed or open. */
+const KAPPA = 0.5523;
+
 export function glyphPath(points: readonly DiagramPoint[], closed: boolean, kind: DiagramGlyphPaint = 'line', width = 1.5): DiagramSymbolGraphic {
   return { kind: 'path', d: `${points.map((point, index) => `${index === 0 ? 'M' : 'L'} ${n(point.x)} ${n(point.y)}`).join(' ')}${closed ? ' Z' : ''}`, ...paint(kind, width) };
 }
@@ -76,10 +78,14 @@ export const DIAGRAM_GLYPHS: Readonly<Record<string, DiagramGlyph>> = {
     const rx = box.width / 2;
     const ry = box.height * 0.12;
     const cx = box.x + rx;
+    const lower = (y: number) =>
+      `C ${n(box.x)} ${n(y + ry * KAPPA)} ${n(cx - rx * KAPPA)} ${n(y + ry)} ${n(cx)} ${n(y + ry)} C ${n(cx + rx * KAPPA)} ${n(y + ry)} ${n(box.x + box.width)} ${n(y + ry * KAPPA)} ${n(box.x + box.width)} ${n(y)}`;
+    const bottom = box.y + box.height - ry;
+    const rim = box.y + ry * 1.7;
     return [
-      { kind: 'path', d: `M ${n(box.x)} ${n(box.y + ry)} L ${n(box.x)} ${n(box.y + box.height - ry)} Q ${n(cx)} ${n(box.y + box.height + ry)} ${n(box.x + box.width)} ${n(box.y + box.height - ry)} L ${n(box.x + box.width)} ${n(box.y + ry)} Z`, fill: 'nodeFill', stroke: 'currentColor', strokeWidth: 1.5 },
+      { kind: 'path', d: `M ${n(box.x)} ${n(box.y + ry)} L ${n(box.x)} ${n(bottom)} ${lower(bottom)} L ${n(box.x + box.width)} ${n(box.y + ry)} Z`, fill: 'nodeFill', stroke: 'currentColor', strokeWidth: 1.5 },
       { kind: 'ellipse', cx, cy: box.y + ry, rx, ry, fill: 'nodeFill', stroke: 'currentColor', strokeWidth: 1.5 },
-      { kind: 'path', d: `M ${n(box.x)} ${n(box.y + ry * 2)} Q ${n(cx)} ${n(box.y + ry * 4)} ${n(box.x + box.width)} ${n(box.y + ry * 2)}`, fill: 'none', stroke: 'currentColor', strokeWidth: 1 },
+      { kind: 'path', d: `M ${n(box.x)} ${n(rim)} ${lower(rim)}`, fill: 'none', stroke: 'currentColor', strokeWidth: 1 },
     ];
   },
 };

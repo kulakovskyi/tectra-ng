@@ -167,7 +167,7 @@ const BOARD: DiagramModelInput = {
       gap: var(--tx-space-3);
     }
     .canvas {
-      height: 28rem;
+      height: 34rem;
     }
     .hint {
       flex: 1;

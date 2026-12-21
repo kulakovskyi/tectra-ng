@@ -6,6 +6,7 @@
       }
     }
   </div>
+  @if (toc()) {
   <nav class="toc" aria-label="On this page">
     <span class="toc__title">On this page</span>
     @for (example of doc().examples; track example.id) {
@@ -19,4 +20,5 @@
       >
     }
   </nav>
+  }
 </div>

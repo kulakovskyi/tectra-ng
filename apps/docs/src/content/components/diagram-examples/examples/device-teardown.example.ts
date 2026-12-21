@@ -136,7 +136,7 @@ const DEVICE: DiagramModelInput = {
       gap: var(--tx-space-3);
     }
     .canvas {
-      height: 24rem;
+      height: 28rem;
     }
     .part {
       box-sizing: border-box;

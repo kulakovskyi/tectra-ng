@@ -176,7 +176,7 @@ function free(model: DiagramModel | null, units: number, ignore?: string): numbe
       gap: var(--tx-space-2);
     }
     .canvas {
-      height: 26rem;
+      height: 30rem;
     }
     .rack {
       box-sizing: border-box;

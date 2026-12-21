@@ -120,7 +120,7 @@ const LEADS = new Map(people.map(([id, lead]) => [id, lead]));
       gap: var(--tx-space-3);
     }
     .canvas {
-      height: 26rem;
+      height: 32rem;
     }
     .card {
       box-sizing: border-box;

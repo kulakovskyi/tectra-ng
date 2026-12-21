@@ -6,6 +6,11 @@
 import { TxDiagramOutput, captureDiagramViewport, exportDiagramSvg, renderDiagramRaster } from '@tectra-ng/diagram/export';
 ```
 
+
+## Headless export
+
+`captureDiagramViewport` needs a browser. On a server, open a page of your app that keeps the diagram mounted at a real size in Playwright, call a function of that page that runs the capture and returns `result.value.svg`, and write the file. `exportDiagramSvg` needs no browser at all.
+
 ## Inputs — tx-diagram-output
 | Name | Description |
 |---|---|

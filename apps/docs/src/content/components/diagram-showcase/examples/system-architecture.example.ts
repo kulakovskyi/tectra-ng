@@ -188,7 +188,7 @@ function dependents(id: string): Set<string> {
       gap: var(--tx-space-3);
     }
     .canvas {
-      height: 30rem;
+      height: 36rem;
     }
     .card {
       box-sizing: border-box;

@@ -13,4 +13,4 @@ Automatic layouts for `tx-diagram`. Put `[txDiagramLayout]="options"` on the dia
 - **Safe.** The controller checks every result on its own — fixed and locked nodes unmoved, no overlaps, inside a fixed container — and a newer edit makes a running layout stale instead of overwriting it.
 - **Off the main thread.** The engine has no Angular: the default executor runs in short slices, `createDiagramLayoutWorkerExecutor` runs the built-in layouts in a worker with a fallback and a timeout.
 
-Part of `@tectra-ng/diagram` (`npm install @tectra-ng/diagram`) — its own package, `tectra-ng` does not include it yet.
+Part of `@tectra-ng/diagram`.

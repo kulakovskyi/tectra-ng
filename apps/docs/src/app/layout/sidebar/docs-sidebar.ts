@@ -36,7 +36,6 @@ export class DocsSidebar {
   readonly query = signal('');
   readonly collapsed = signal<ReadonlySet<string>>(this.readCollapsed());
 
-  readonly modules = DOC_MODULES;
   readonly activePath = computed(() => this.currentUrl().split(/[?#]/)[0]);
   readonly module = computed(() => moduleForPath(this.activePath()));
   private readonly everything: DocNavSection[] = [...DOC_NAVIGATION, ...DOC_MODULES.map((module) => ({ title: module.title, groups: moduleNavigation(module) }))];

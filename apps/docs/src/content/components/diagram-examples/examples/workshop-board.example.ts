@@ -155,7 +155,7 @@ const BOARD: DiagramModelInput = {
       width: 20rem;
     }
     .canvas {
-      height: 26rem;
+      height: 30rem;
     }
     .sticky {
       box-sizing: border-box;

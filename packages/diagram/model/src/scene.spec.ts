@@ -75,6 +75,32 @@ describe('createDiagramScene', () => {
     expect(points('fork')).toEqual([{ x: 8, y: 365 }, { x: 100, y: 365 }]);
   });
 
+  it('steps out of a port and back in when the ports face the same way', () => {
+    const out = (id: string, x: number, y: number) => ({ id: `${id}-out`, position: { x, y } });
+    const model = build({
+      nodes: [
+        box('a', 0, 0, { ports: [out('a', 100, 25)] }),
+        box('below', 100, 100, { ports: [out('below', 0, 25)] }),
+        box('beside', 90, 0, { ports: [out('beside', 0, 25)] }),
+        box('c', 300, 0, { ports: [out('c', 50, 50)] }),
+        box('d', 400, 60, { ports: [out('d', 50, 0)] }),
+        box('far', 700, 200, { ports: [out('far', 50, 0)] }),
+      ],
+      connectors: [
+        link('down', 'orthogonal', 'a', 'below', { source: { kind: 'node', nodeId: 'a', portId: 'a-out' }, target: { kind: 'node', nodeId: 'below', portId: 'below-out' } }),
+        link('level', 'orthogonal', 'a', 'beside', { source: { kind: 'node', nodeId: 'a', portId: 'a-out' }, target: { kind: 'node', nodeId: 'beside', portId: 'beside-out' } }),
+        link('vertical', 'orthogonal', 'c', 'd', { source: { kind: 'node', nodeId: 'c', portId: 'c-out' }, target: { kind: 'node', nodeId: 'd', portId: 'd-out' } }),
+        link('corner', 'orthogonal', 'a', 'far', { source: { kind: 'node', nodeId: 'a', portId: 'a-out' }, target: { kind: 'node', nodeId: 'far', portId: 'far-out' } }),
+      ],
+    });
+    const scene = createDiagramScene(model, model.pages[0].id, { routing: { enabled: false } });
+    const points = (id: string) => (scene.connectors.get(id)?.path.segments ?? []).flatMap((segment, index) => (index === 0 ? [segment.from, segment.to] : [segment.to]));
+    expect(points('down')).toEqual([{ x: 100, y: 25 }, { x: 116, y: 25 }, { x: 116, y: 75 }, { x: 84, y: 75 }, { x: 84, y: 125 }, { x: 100, y: 125 }]);
+    expect(points('level')).toEqual([{ x: 100, y: 25 }, { x: 116, y: 25 }, { x: 116, y: 57 }, { x: 74, y: 57 }, { x: 74, y: 25 }, { x: 90, y: 25 }]);
+    expect(points('vertical')).toEqual([{ x: 350, y: 50 }, { x: 350, y: 66 }, { x: 400, y: 66 }, { x: 400, y: 44 }, { x: 450, y: 44 }, { x: 450, y: 60 }]);
+    expect(points('corner')).toEqual([{ x: 100, y: 25 }, { x: 750, y: 25 }, { x: 750, y: 200 }]);
+  });
+
   it('draws orthogonal legs and Bézier spans', () => {
     const model = build({
       nodes: [box('a', 0, 0, { ports: [{ id: 'down', position: { x: 50, y: 50 }, direction: 'output' }] }), box('b', 300, 200)],

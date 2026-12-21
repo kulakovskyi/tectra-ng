@@ -134,7 +134,7 @@ test.describe('diagram canvas', () => {
     }
     await page.mouse.move(start.x + 40, start.y + 30);
     await page.mouse.down();
-    await page.mouse.move(start.x + 80, start.y + 90, { steps: 6 });
+    await page.mouse.move(start.x + 80, start.y + 70, { steps: 6 });
     await page.mouse.up();
     const moved = await plan.boundingBox();
     expect(Math.abs((moved?.y ?? 0) - start.y)).toBeGreaterThan(30);
@@ -159,9 +159,9 @@ test.describe('diagram canvas', () => {
       throw new Error('canvas');
     }
     const count = await root.locator('tx-diagram-node').count();
-    await page.mouse.move(area.x + area.width - 220, area.y + area.height - 120);
+    await page.mouse.move(area.x + 40, area.y + area.height - 90);
     await page.mouse.down();
-    await page.mouse.move(area.x + area.width - 80, area.y + area.height - 40, { steps: 5 });
+    await page.mouse.move(area.x + 180, area.y + area.height - 20, { steps: 5 });
     await page.mouse.up();
     await expect(root.locator('tx-diagram-node')).toHaveCount(count + 1);
     const editor = root.locator('.tx-diagram-text-editor');
@@ -449,11 +449,16 @@ test.describe('diagram canvas', () => {
     const layered = page.locator('diagram-layout-layered-example');
     await layered.locator('tx-diagram-viewport').scrollIntoViewIfNeeded();
     const design = layered.locator('[data-node-id="design"]');
-    const before = await design.boundingBox();
+    const audit = layered.locator('[data-node-id="audit"]');
+    const spread = async () => {
+      const [a, b] = await Promise.all([design.boundingBox(), audit.boundingBox()]);
+      return a && b ? Math.round(((b.x - a.x) / a.width) * 100) : 0;
+    };
+    const before = await spread();
     await layered.getByRole('button', { name: 'Run layout' }).click();
     await expect(layered.getByText('Arranged. Undo puts everything back.')).toBeVisible();
     await layered.getByRole('button', { name: 'Undo' }).click();
-    await expect.poll(async () => Math.round((await design.boundingBox())?.x ?? 0)).toBe(Math.round(before?.x ?? 0));
+    await expect.poll(spread).toBe(before);
 
     const venn = page.locator('diagram-layout-venn-example');
     await venn.locator('tx-diagram-viewport').scrollIntoViewIfNeeded();

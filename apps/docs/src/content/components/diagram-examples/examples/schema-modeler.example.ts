@@ -156,7 +156,7 @@ function createLibrary(): DiagramStore {
       font-size: var(--tx-font-size-sm);
     }
     .canvas {
-      height: 26rem;
+      height: 30rem;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

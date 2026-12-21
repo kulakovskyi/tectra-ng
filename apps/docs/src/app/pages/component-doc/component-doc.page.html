@@ -33,7 +33,7 @@
   <div class="tab-panel">
     @switch (activeTab()) {
       @case ('features') {
-        <docs-features-tab [doc]="doc" />
+        <docs-features-tab [doc]="doc" [toc]="!module()" />
       }
       @case ('api') {
         <docs-api-tab [doc]="doc" />

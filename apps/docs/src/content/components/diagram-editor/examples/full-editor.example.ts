@@ -101,7 +101,7 @@ const step = (
       width: 100%;
     }
     .editor {
-      height: 40rem;
+      height: 44rem;
     }
     .toolbar {
       display: contents;

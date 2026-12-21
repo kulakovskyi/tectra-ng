@@ -121,7 +121,7 @@ interface Tool {
       font-size: var(--tx-font-size-sm);
     }
     .canvas {
-      height: 24rem;
+      height: 28rem;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

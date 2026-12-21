@@ -201,7 +201,7 @@ function run(model: DiagramModel): Run {
       gap: var(--tx-space-2);
     }
     .canvas {
-      height: 22rem;
+      height: 26rem;
     }
     .card {
       box-sizing: border-box;

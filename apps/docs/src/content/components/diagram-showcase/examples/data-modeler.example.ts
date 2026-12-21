@@ -203,7 +203,7 @@ function createSchema(): DiagramStore {
       align-content: start;
     }
     .canvas {
-      height: 26rem;
+      height: 32rem;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -132,7 +132,7 @@ function seats(): DiagramModelInput {
       gap: var(--tx-space-2);
     }
     .canvas {
-      height: 26rem;
+      height: 30rem;
     }
     .seat {
       width: 100%;

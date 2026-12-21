@@ -221,7 +221,7 @@ function level(): DiagramModelInput {
       font-size: var(--tx-font-size-sm);
     }
     .canvas {
-      height: 26rem;
+      height: 30rem;
     }
     .piece {
       display: grid;

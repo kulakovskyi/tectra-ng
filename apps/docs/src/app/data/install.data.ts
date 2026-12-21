@@ -67,7 +67,7 @@ export const INSTALL_PACKAGES: InstallPackage[] = [
   { name: '@tectra-ng/qr', title: 'QR codes', text: 'Own encoder in plain TypeScript, no dependencies.' },
   { name: '@tectra-ng/editor', title: 'Rich text editor', text: 'Its own package — tectra-ng does not include it.', separate: true },
   { name: '@tectra-ng/code-editor', title: 'Code editor', text: 'Code editor, diff and highlighted code. Its own package — tectra-ng does not include it.', separate: true },
-  { name: '@tectra-ng/diagram', title: 'Diagram editor', text: 'Diagram document model and store today; the canvas, editing, layouts, output and notations come in stages. Its own package — tectra-ng does not include it yet.', separate: true },
+  { name: '@tectra-ng/diagram', title: 'Diagram editor', text: 'A diagram editor: canvas, editing, editor parts, layouts, SVG and PNG export, BPMN, UML, sequence, activity and ER. Its own package — tectra-ng does not include it yet.', separate: true },
 ];
 
 export const INSTALL_REQUIREMENTS: InstallNote[] = [

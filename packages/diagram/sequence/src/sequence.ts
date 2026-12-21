@@ -136,7 +136,7 @@ function head(kind: DiagramSequenceParticipantKind, width: number): DiagramSymbo
     case 'boundary':
       return [glyphPath([{ x: width / 2 - 22, y: 8 }, { x: width / 2 - 22, y: 36 }], false), glyphPath([{ x: width / 2 - 22, y: 22 }, { x: width / 2 - 12, y: 22 }], false), glyphCircle(width / 2 + 4, 22, 15, 'body')];
     case 'control':
-      return [glyphCircle(width / 2, 22, 16, 'body'), glyphPath([{ x: width / 2 + 2, y: 2 }, { x: width / 2 - 5, y: 6 }, { x: width / 2 + 2, y: 10 }], false)];
+      return [glyphCircle(width / 2, 22, 16, 'body'), glyphPath([{ x: width / 2 - 5, y: 6 }, { x: width / 2 + 3, y: 1.5 }, { x: width / 2 + 3, y: 10.5 }], true, 'solid', 1)];
     case 'entity':
       return [glyphCircle(width / 2, 20, 15, 'body'), glyphPath([{ x: width / 2 - 15, y: 39 }, { x: width / 2 + 15, y: 39 }], false)];
     default:

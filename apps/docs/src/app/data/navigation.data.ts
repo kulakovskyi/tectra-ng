@@ -1,7 +1,7 @@
 import { TxIconName } from '@tectra-ng/icons';
 import { DOC_COMPONENTS } from '../../generated/registry';
 import { DocNavSection } from '../types/navigation.interface';
-import { MODULE_CATEGORIES } from './modules.data';
+import { DOC_MODULES, MODULE_CATEGORIES } from './modules.data';
 
 export const CATEGORY_ICONS: Record<string, TxIconName> = {
   Actions: 'bolt',
@@ -35,6 +35,11 @@ export const DOC_NAVIGATION: DocNavSection[] = [
           { label: 'Theming', path: '/theming' },
           { label: 'Icons', path: '/icons' },
         ],
+      },
+      {
+        title: 'Modules',
+        icon: 'th-large',
+        links: DOC_MODULES.map((module) => ({ label: module.title, path: module.path })),
       },
       {
         title: 'Core',

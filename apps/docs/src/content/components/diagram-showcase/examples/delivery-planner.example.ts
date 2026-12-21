@@ -237,7 +237,7 @@ const FIXED: DiagramEditConstraints = {
       font-weight: 600;
     }
     .canvas {
-      height: 26rem;
+      height: 32rem;
     }
     .header {
       display: flex;

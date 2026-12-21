@@ -344,9 +344,38 @@ function axisDirection(from: DiagramPoint, to: DiagramPoint): DiagramPoint {
   return { x: 0, y: dy >= 0 ? 1 : -1 };
 }
 
+const STUB = 16;
+
+function axis(vector: DiagramPoint): DiagramPoint {
+  return Math.abs(vector.x) >= Math.abs(vector.y) ? { x: Math.sign(vector.x) || 1, y: 0 } : { x: 0, y: Math.sign(vector.y) || 1 };
+}
+
+function detour(from: DiagramPoint, to: DiagramPoint, exit: DiagramPoint, arrival: DiagramPoint): DiagramPoint[] | null {
+  if (exit.x !== arrival.x || exit.y !== arrival.y) {
+    return null;
+  }
+  const along = exit.x !== 0 ? 'x' : 'y';
+  const across = along === 'x' ? 'y' : 'x';
+  const sign = exit[along];
+  if ((to[along] - from[along]) * sign >= 2 * STUB) {
+    return null;
+  }
+  const out = from[along] + sign * STUB;
+  const back = to[along] - sign * STUB;
+  const middle = Math.abs(to[across] - from[across]) < 2 * STUB ? Math.max(from[across], to[across]) + 2 * STUB : (from[across] + to[across]) / 2;
+  const point = (a: number, b: number): DiagramPoint => (along === 'x' ? { x: a, y: b } : { x: b, y: a });
+  return [from, point(out, from[across]), point(out, middle), point(back, middle), point(back, to[across]), to];
+}
+
 function orthogonalPoints(points: readonly DiagramPoint[], firstDirection: DiagramPoint, lastDirection?: DiagramPoint): DiagramPoint[] {
   const result: DiagramPoint[] = [points[0]];
   let horizontal = firstDirection.x !== 0;
+  if (points.length === 2 && lastDirection) {
+    const around = detour(points[0], points[1], axis(firstDirection), axis(lastDirection));
+    if (around) {
+      return around;
+    }
+  }
   if (points.length === 2 && lastDirection && horizontal !== (lastDirection.x !== 0)) {
     const [from, to] = points;
     const corner = horizontal ? { x: to.x, y: from.y } : { x: from.x, y: to.y };
@@ -421,7 +450,8 @@ function routeConnector(
   let path: DiagramPath;
   switch (kind) {
     case 'orthogonal': {
-      const arrival = target.port?.direction ?? (targetSide ? { x: -targetSide.normal.x, y: -targetSide.normal.y } : undefined);
+      const facing = target.port?.direction ?? targetSide?.normal;
+      const arrival = facing ? { x: -facing.x, y: -facing.y } : undefined;
       path = diagramPolylinePath(orthogonalPoints(points, source.port?.direction ?? sourceSide?.normal ?? axisDirection(start, points[1]), arrival));
       break;
     }

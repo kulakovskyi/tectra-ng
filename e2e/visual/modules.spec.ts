@@ -4,10 +4,10 @@ test.describe('module pages', () => {
   test('the diagram module has its own page, sidebar and live demos', async ({ page }) => {
     await page.goto('/components/button');
     const modules = page.getByRole('list', { name: 'Modules' });
-    await expect(modules.getByRole('link', { name: /Diagram/ })).toBeVisible();
+    await expect(modules.getByRole('link', { name: 'Diagram', exact: true })).toBeVisible();
     await expect(page.locator('.docs-nav__group', { hasText: 'BPMN diagram' })).toHaveCount(0);
 
-    await modules.getByRole('link', { name: /Diagram/ }).click();
+    await modules.getByRole('link', { name: 'Diagram', exact: true }).click();
     await expect(page).toHaveURL(/\/diagram$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Diagram' })).toBeVisible();
     await expect(page.locator('.docs-nav__module-head')).toHaveAttribute('aria-current', 'page');

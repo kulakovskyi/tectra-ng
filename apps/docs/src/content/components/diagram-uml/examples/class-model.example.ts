@@ -155,7 +155,7 @@ function createModel(): DiagramStore {
       align-content: start;
     }
     .canvas {
-      height: 28rem;
+      height: 36rem;
     }
     .status {
       margin: 0;

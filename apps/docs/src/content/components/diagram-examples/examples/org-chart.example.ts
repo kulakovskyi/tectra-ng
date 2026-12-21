@@ -170,7 +170,7 @@ function createOrg(): DiagramStore {
       gap: var(--tx-space-2);
     }
     .canvas {
-      height: 26rem;
+      height: 30rem;
     }
     .person {
       box-sizing: border-box;

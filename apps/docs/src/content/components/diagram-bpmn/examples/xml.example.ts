@@ -121,7 +121,7 @@ function createProcess(): DiagramStore {
       align-content: start;
     }
     .canvas {
-      height: 22rem;
+      height: 28rem;
     }
     @media (max-width: 860px) {
       .layout {

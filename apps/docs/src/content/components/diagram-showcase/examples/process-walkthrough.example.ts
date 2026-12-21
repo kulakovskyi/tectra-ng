@@ -236,7 +236,7 @@ const NAMES: Record<string, string> = {
       list-style: none;
     }
     .canvas {
-      height: 30rem;
+      height: 36rem;
     }
     .status {
       margin: 0;

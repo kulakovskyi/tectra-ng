@@ -32,16 +32,22 @@ const links: [string, string][] = [
   ['Metrics', 'Batch'],
 ];
 
+const START = [
+  { x: 0, y: 60 },
+  { x: 520, y: 0 },
+  { x: 260, y: 170 },
+  { x: 620, y: 230 },
+  { x: 100, y: 250 },
+  { x: 360, y: 20 },
+  { x: 760, y: 110 },
+  { x: 900, y: 10 },
+];
+
 const MODEL: DiagramModelInput = {
   nodes: services.map((name, index) => ({
     id: name.toLowerCase(),
     type: 'ellipse',
-    bounds: {
-      x: 200 + (index % 3) * 40,
-      y: 120 + Math.floor(index / 3) * 30,
-      width: 112,
-      height: 48,
-    },
+    bounds: { ...START[index], width: 112, height: 48 },
     labels: [
       {
         id: `${name.toLowerCase()}-label`,

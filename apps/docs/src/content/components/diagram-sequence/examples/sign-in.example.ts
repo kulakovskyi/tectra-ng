@@ -141,7 +141,7 @@ function createSignIn(): DiagramStore {
       align-content: start;
     }
     .canvas {
-      height: 30rem;
+      height: 36rem;
     }
     .status {
       margin: 0;

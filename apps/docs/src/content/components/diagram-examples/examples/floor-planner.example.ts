@@ -108,7 +108,7 @@ const PLAN: DiagramModelInput = {
       font-variant-numeric: tabular-nums;
     }
     .canvas {
-      height: 28rem;
+      height: 32rem;
     }
     .room {
       box-sizing: border-box;

@@ -193,7 +193,7 @@ const JOURNEYS: Record<string, readonly string[]> = {
       font-size: var(--tx-font-size-sm);
     }
     .canvas {
-      height: 28rem;
+      height: 34rem;
     }
     .card {
       box-sizing: border-box;

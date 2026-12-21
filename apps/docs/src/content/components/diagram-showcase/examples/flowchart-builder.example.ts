@@ -197,7 +197,7 @@ const APPROVAL: DiagramModelInput = {
       gap: var(--tx-space-3);
     }
     .canvas {
-      height: 28rem;
+      height: 34rem;
     }
     @media (max-width: 760px) {
       .layout {

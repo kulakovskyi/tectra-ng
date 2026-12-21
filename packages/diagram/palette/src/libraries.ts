@@ -13,6 +13,7 @@ export interface DiagramSymbolLibrary {
 const BODY: DiagramSymbolPaint = { fill: 'nodeFill', stroke: 'currentColor', strokeWidth: 2 };
 const LINE: DiagramSymbolPaint = { fill: 'none', stroke: 'currentColor', strokeWidth: 2 };
 const INK: DiagramSymbolPaint = { fill: 'currentColor', stroke: 'none' };
+const THIN: DiagramSymbolPaint = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.5 };
 
 const path = (d: string, paint: DiagramSymbolPaint = BODY): DiagramSymbolGraphic => ({ kind: 'path', d, ...paint });
 const rect = (x: number, y: number, width: number, height: number, radius?: number, paint: DiagramSymbolPaint = BODY): DiagramSymbolGraphic => ({
@@ -100,13 +101,13 @@ export function createDiagramNetworkLibrary(): DiagramSymbolLibrary {
     name: 'Network and infrastructure',
     symbols: [
       n('server', 'Server', [rect(16, 2, 48, 76, 4), path('M24 18 L56 18 M24 30 L56 30 M24 42 L56 42', LINE), ellipse(28, 64, 3, 3, INK), ellipse(40, 64, 3, 3, INK)], ['host', 'machine', 'rack']),
-      n('router', 'Router', [path('M4 34 C4 22 76 22 76 34 L76 50 C76 62 4 62 4 50 Z'), path('M4 34 C4 46 76 46 76 34', LINE), path('M28 30 L40 26 L52 30 M40 26 L40 40 M28 50 L40 54 L52 50', LINE)], ['gateway', 'route']),
+      n('router', 'Router', [path('M4 34 C4 22 76 22 76 34 L76 50 C76 62 4 62 4 50 Z'), path('M4 34 C4 46 76 46 76 34', LINE), path('M12 34 L30 34 M26 31 L30 34 L26 37 M68 34 L50 34 M54 31 L50 34 L54 37 M40 31 L40 24 M37 26.5 L40 24 L43 26.5 M40 37 L40 44 M37 41.5 L40 44 L43 41.5', THIN)], ['gateway', 'route']),
       n('switch', 'Network switch', [rect(2, 26, 76, 28, 4), path('M14 35 L54 35 M46 31 L54 35 L46 39 M66 45 L26 45 M34 41 L26 45 L34 49', LINE)], ['hub', 'lan']),
       n('firewall', 'Firewall', [rect(4, 10, 72, 60, 2), path('M4 25 L76 25 M4 40 L76 40 M4 55 L76 55 M28 10 L28 25 M52 10 L52 25 M16 25 L16 40 M40 25 L40 40 M64 25 L64 40 M28 40 L28 55 M52 40 L52 55 M16 55 L16 70 M40 55 L40 70 M64 55 L64 70', LINE)], ['security', 'wall', 'filter']),
       n('cloud', 'Cloud service', [path('M20 62 C6 62 2 46 14 40 C10 26 28 18 36 26 C42 12 64 14 64 30 C78 30 80 50 70 56 C70 62 64 62 60 62 Z')], ['internet', 'saas', 'hosting']),
       n('workstation', 'Workstation', [rect(6, 8, 68, 46, 4), rect(12, 14, 56, 34, 1, { fill: 'none', stroke: 'currentColor', strokeWidth: 1.5 }), path('M32 54 L28 68 L52 68 L48 54 M20 72 L60 72', LINE)], ['computer', 'desktop', 'pc']),
       n('storage', 'Storage array', [rect(8, 8, 64, 20, 3), rect(8, 30, 64, 20, 3), rect(8, 52, 64, 20, 3), ellipse(62, 18, 3, 3, INK), ellipse(62, 40, 3, 3, INK), ellipse(62, 62, 3, 3, INK)], ['disk', 'san', 'nas']),
-      n('balancer', 'Load balancer', [ellipse(40, 40, 36, 36), path('M16 40 L34 40 M34 40 L60 24 M34 40 L60 40 M34 40 L60 56 M54 20 L60 24 L54 29 M54 36 L60 40 L54 44 M54 51 L60 56 L54 60', LINE)], ['balance', 'proxy', 'traffic']),
+      n('balancer', 'Load balancer', [ellipse(40, 40, 36, 36), path('M16 40 L34 40 M34 40 L60 24 M34 40 L60 40 M34 40 L60 56 M51.9 24.3 L60 24 L56.1 31.1 M53 36 L60 40 L53 44 M51.9 55.7 L60 56 L56.1 48.9', LINE)], ['balance', 'proxy', 'traffic']),
     ].map((definition) => (definition.id === 'tectra.network.balancer' ? { ...definition, boundary: 'ellipse' as const } : definition)),
   };
 }
