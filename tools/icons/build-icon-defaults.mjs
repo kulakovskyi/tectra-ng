@@ -4,10 +4,23 @@ import { iconConstant } from './icon-constant.mjs';
 
 const root = join(new URL('.', import.meta.url).pathname, '../..');
 const check = process.argv.includes('--check');
-const PACKAGES = ['ui', 'blocks', 'charts', 'utils', 'editor', 'code-editor'];
+const PACKAGES = ['ui', 'blocks', 'charts', 'utils', 'editor', 'code-editor', 'diagram'];
 const NOT_ICONS = {
   'packages/charts/line': ['brush'],
   'packages/code-editor': ['redo'],
+  'packages/diagram': ['redo', 'text', 'undo', 'user'],
+  'packages/diagram/editor': ['circle', 'file', 'text', 'user'],
+  'packages/diagram/activity': ['send', 'text'],
+  'packages/diagram/bpmn-xml': ['file', 'plane', 'text'],
+  'packages/diagram/bpmn': ['asterisk', 'bars', 'clock', 'envelope', 'link', 'plus', 'send', 'slash', 'table', 'text', 'user'],
+  'packages/diagram/er': ['key', 'list', 'text'],
+  'packages/diagram/export': ['image', 'italic', 'link', 'square', 'sync', 'text'],
+  'packages/diagram/notation': ['list', 'text', 'user'],
+  'packages/diagram/sequence': ['circle', 'database', 'list', 'reply', 'sort', 'text'],
+  'packages/diagram/uml': ['list', 'text'],
+  'packages/diagram/layout-engine': ['user'],
+  'packages/diagram/palette': ['check', 'clock', 'cloud', 'database', 'desktop', 'filter', 'gauge', 'pause', 'search', 'server', 'text', 'user'],
+  'packages/diagram/model': ['align-left', 'align-right', 'backward', 'bold', 'circle', 'copy', 'forward', 'image', 'italic', 'key', 'layers', 'link', 'redo', 'slash', 'square', 'text', 'underline', 'undo', 'user'],
   'packages/editor': ['bug', 'cake', 'coffee', 'fire', 'redo', 'rocket'],
   'packages/ui/breadcrumb': ['command'],
   'packages/ui/file-upload': ['archive'],

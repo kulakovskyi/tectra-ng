@@ -1,0 +1,263 @@
+.tx-diagram-editor {
+  display: block;
+  min-width: 0;
+  border: 1px solid var(--tx-diagram-editor-border);
+  border-radius: var(--tx-diagram-editor-radius);
+  background: var(--tx-diagram-editor-background);
+  overflow: hidden;
+
+  &[data-full-screen] {
+    position: fixed;
+    inset: 0;
+    z-index: var(--tx-diagram-editor-full-screen-layer);
+    border-radius: 0;
+  }
+}
+
+.tx-diagram-editor-frame {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: var(--tx-diagram-editor-min-height);
+}
+
+.tx-diagram-editor-toolbar,
+.tx-diagram-editor-utilities,
+.tx-diagram-editor-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tx-diagram-editor-gap);
+  padding: var(--tx-diagram-editor-padding);
+}
+
+.tx-diagram-editor-toolbar {
+  border-bottom: 1px solid var(--tx-diagram-editor-border);
+}
+
+.tx-diagram-editor-toolbar-content {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tx-diagram-editor-gap);
+  min-width: 0;
+}
+
+.tx-diagram-editor-utilities:empty,
+.tx-diagram-editor-status:empty {
+  display: none;
+}
+
+.tx-diagram-editor-status {
+  border-top: 1px solid var(--tx-diagram-editor-border);
+  color: var(--tx-diagram-editor-muted);
+  font-size: var(--tx-diagram-editor-status-font-size);
+}
+
+.tx-diagram-editor-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.tx-diagram-editor-canvas {
+  position: absolute;
+  inset: 0;
+
+  > tx-diagram,
+  tx-diagram-viewport {
+    height: 100%;
+  }
+}
+
+.tx-diagram-editor-sidebar {
+  position: absolute;
+  inset-block: var(--tx-diagram-editor-padding);
+  z-index: 2;
+  display: grid;
+  align-content: start;
+  gap: var(--tx-diagram-editor-gap);
+  width: var(--tx-diagram-editor-sidebar-width);
+  max-width: calc(100% - var(--tx-diagram-editor-padding) * 2);
+  padding: var(--tx-diagram-editor-padding);
+  overflow: auto;
+  border: 1px solid var(--tx-diagram-editor-border);
+  border-radius: var(--tx-diagram-editor-panel-radius);
+  background: var(--tx-diagram-editor-panel-background);
+  box-shadow: var(--tx-diagram-editor-panel-shadow);
+
+  &[data-side='start'] {
+    inset-inline-start: var(--tx-diagram-editor-padding);
+  }
+
+  &[data-side='end'] {
+    inset-inline-end: var(--tx-diagram-editor-padding);
+  }
+
+  &[hidden] {
+    display: none;
+  }
+
+  &:empty {
+    display: none;
+  }
+}
+
+.tx-diagram-editor[data-density='compact'] {
+  --tx-diagram-editor-padding: var(--tx-diagram-editor-compact-padding);
+  --tx-diagram-editor-gap: var(--tx-diagram-editor-compact-gap);
+}
+
+.tx-diagram-tools,
+.tx-diagram-zoom-controls,
+.tx-diagram-command-group,
+.tx-diagram-view-controls,
+.tx-diagram-pages,
+.tx-diagram-connection-path {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tx-diagram-editor-control-gap);
+}
+
+.tx-diagram-zoom-level {
+  min-width: 3.5em;
+  text-align: center;
+  font-size: var(--tx-diagram-editor-status-font-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.tx-diagram-inspector,
+.tx-diagram-layers,
+.tx-diagram-swimlane-properties,
+.tx-diagram-persistence {
+  display: grid;
+  align-content: start;
+  gap: var(--tx-diagram-editor-gap);
+}
+
+.tx-diagram-inspector-section {
+  display: grid;
+  gap: var(--tx-diagram-editor-control-gap);
+}
+
+.tx-diagram-inspector-heading,
+.tx-diagram-inspector-title {
+  margin: 0;
+  color: var(--tx-diagram-editor-text);
+  font-size: var(--tx-diagram-editor-title-font-size);
+  font-weight: var(--tx-diagram-editor-title-font-weight);
+}
+
+.tx-diagram-inspector-hint,
+.tx-diagram-inspector-status {
+  margin: 0;
+  color: var(--tx-diagram-editor-muted);
+  font-size: var(--tx-diagram-editor-status-font-size);
+}
+
+.tx-diagram-inspector-status:empty {
+  display: none;
+}
+
+.tx-diagram-inspector-field {
+  color: var(--tx-diagram-editor-muted);
+  font-size: var(--tx-diagram-editor-status-font-size);
+}
+
+.tx-diagram-inspector-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--tx-diagram-editor-control-gap);
+}
+
+.tx-diagram-inspector-cell {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tx-diagram-layer-row {
+  display: flex;
+  align-items: center;
+  gap: var(--tx-diagram-editor-control-gap);
+}
+
+.tx-diagram-layer-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tx-diagram-persistence-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tx-diagram-editor-control-gap);
+}
+
+.tx-diagram-overview {
+  display: block;
+}
+
+.tx-diagram-overview-map {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--tx-diagram-editor-border);
+  border-radius: var(--tx-diagram-editor-panel-radius);
+  background: var(--tx-diagram-background);
+  cursor: pointer;
+}
+
+.tx-diagram-overview-node {
+  fill: var(--tx-diagram-editor-muted);
+  opacity: 0.45;
+}
+
+.tx-diagram-overview-view {
+  fill: var(--tx-diagram-marquee-fill);
+  stroke: var(--tx-diagram-selection-color);
+}
+
+.tx-diagram-selection-actions,
+.tx-diagram-tooltip,
+.tx-diagram-user-handle {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tx-diagram-floating {
+  position: absolute;
+  z-index: 3;
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--tx-diagram-editor-border);
+  border-radius: var(--tx-diagram-editor-panel-radius);
+  background: var(--tx-diagram-editor-panel-background);
+  box-shadow: var(--tx-diagram-editor-panel-shadow);
+  transform: translate(-50%, -100%);
+  pointer-events: auto;
+}
+
+.tx-diagram-tooltip-text {
+  position: absolute;
+  z-index: 3;
+  max-width: 16rem;
+  padding: 4px 8px;
+  border-radius: var(--tx-diagram-editor-control-radius);
+  background: var(--tx-diagram-editor-tooltip-background);
+  color: var(--tx-diagram-editor-tooltip-color);
+  font-size: var(--tx-diagram-editor-status-font-size);
+  transform: translateX(-50%);
+}
+
+.tx-diagram-user-handle-button {
+  position: absolute;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}

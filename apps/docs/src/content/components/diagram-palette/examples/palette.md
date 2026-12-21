@@ -1,0 +1,1 @@
+`tx-diagram-palette` lists the items of a palette by category: search them (every word, case and accent insensitive), click or press Enter to place one in the middle of the canvas, or drag it where it should go. `createDiagramLibraryPalette` turns libraries into a palette; `captureDiagramPaletteItem` saves a selection as an item of your own.

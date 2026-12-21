@@ -1,0 +1,1 @@
+Built-in types draw a rectangle, an ellipse, a diamond, plain text, a sticky note, a dashed frame or a container. Labels sit inside the shape (`centered-inside`) or at any node-local point, aligned and rotated.

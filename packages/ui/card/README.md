@@ -28,3 +28,7 @@ A box for one piece of content — media on top, a title, text and actions at th
 | txCardHeader | Full-width media on top, e.g. an image |
 | txCardTitle | Own title markup instead of `title` |
 | txCardFooter | Actions at the bottom |
+
+## Accessibility
+
+The title is a heading with the level from `headingLevel`, so cards show up in a screen reader's list of headings. Make only one element of a clickable card the link, and put other actions in their own buttons.

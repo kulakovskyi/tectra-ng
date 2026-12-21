@@ -1,0 +1,1 @@
+Explicit placement. A grid puts every card in its cell (holes stay), a timeline maps years to positions at 140 units per year and stacks clashes on tracks, a serpentine path turns at every row, and neural layers stay centred. Every card must be named exactly once.

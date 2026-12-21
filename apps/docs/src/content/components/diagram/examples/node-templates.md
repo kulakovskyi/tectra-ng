@@ -1,0 +1,1 @@
+`txDiagramNode="type"` renders the nodes of a type with your template; the context gives the saved node, its geometry, whether it is selected and the zoom. A template without a type renders every other node.

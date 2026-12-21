@@ -1,0 +1,1 @@
+Hidden layers and collapsed containers hide their content; connectors to collapsed content dock on the container. A container sized by its children grows around them, and one that clips keeps its children inside.

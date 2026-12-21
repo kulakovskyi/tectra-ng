@@ -1,0 +1,1 @@
+A delivery plan on a day grid: tasks are bars, dependencies run from the end of one task to the start of the next. Change a duration and everything after it moves; the critical path stays highlighted, and every change can be undone.

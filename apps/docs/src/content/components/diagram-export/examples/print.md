@@ -1,0 +1,1 @@
+Print lays the diagram on paper in an isolated frame: fitted onto one sheet per page, or at actual size over as many sheets as it needs. Preparing makes the sheets; the browser dialog opens only from your click, and "Save as PDF" there gives a PDF.

@@ -1,0 +1,1 @@
+Click to select, Shift / Ctrl / ⌘ + click to add or remove, drag on empty canvas for a selection rectangle. From the keyboard: arrows move the focus, Space selects, Shift + Space adds, Ctrl / ⌘ + A selects everything. `interaction()` reads the selection and the focus.

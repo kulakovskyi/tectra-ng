@@ -1,0 +1,1 @@
+Pages switch through `pageId`; a node with a `link` shows an open button, and `navigatePage` tells the host where to go — the canvas reveals the target once the page shows. Layers hide or lock what they hold; `structure()` adds pages and layers and moves content between them.

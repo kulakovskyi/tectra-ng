@@ -1,0 +1,1 @@
+A small light puzzle: turn the mirrors so the beam from the lamp reaches the sensor. The beam is an ordinary connector whose bend points are recomputed after every turn — and every turn can be undone.

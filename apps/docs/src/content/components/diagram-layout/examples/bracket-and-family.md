@@ -1,0 +1,1 @@
+Two domain layouts. The bracket advances entrants through matches to the final, with `bracket.leafOrder` as the seed slots (Falcons have a bye into the semi-final). The family layout keeps partners side by side with their union between them and children one generation further; Riley has two unions.

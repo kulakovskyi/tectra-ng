@@ -1,0 +1,1 @@
+`exportDiagramSvg` draws from the model alone — no DOM, so it runs on the server too. Built-in shapes, labels and connectors come from a portable theme; the `card` type has its own template, so it needs an adapter. Turn the adapter off to see the export refuse instead of dropping the cards.

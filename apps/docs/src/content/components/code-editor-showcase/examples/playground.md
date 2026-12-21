@@ -1,0 +1,1 @@
+An HTML and CSS playground: edit either file and the page on the right updates as you type. The preview lives in a shadow root, so its styles stay inside it, and the HTML is sanitized — no scripts run.

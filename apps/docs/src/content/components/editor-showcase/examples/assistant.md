@@ -1,0 +1,1 @@
+A writing assistant: select a sentence and pick an action from the menu over it. The answer streams into the text word by word, then Keep or Undo decide. Here the answers are made up in the page; in an app they come from your model.

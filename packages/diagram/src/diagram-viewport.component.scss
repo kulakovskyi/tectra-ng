@@ -1,0 +1,906 @@
+.tx-diagram-viewport {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  contain: layout paint;
+  outline: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+
+  :is(input, textarea, [contenteditable='true']) {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+}
+
+.tx-diagram-viewport[data-styled] {
+  .tx-diagram-compartment-header {
+    background: var(--tx-diagram-compartment-header-fill);
+    border-bottom: 1px solid var(--tx-diagram-compartment-divider);
+  }
+
+  .tx-diagram-compartment-header--first {
+    border-top-left-radius: inherit;
+    border-top-right-radius: inherit;
+  }
+
+  .tx-diagram-compartment-title {
+    font-size: var(--tx-diagram-compartment-title-font-size);
+    font-weight: var(--tx-diagram-compartment-title-font-weight);
+  }
+
+  .tx-diagram-compartment-header[data-emphasis] .tx-diagram-compartment-title {
+    font-weight: var(--tx-font-weight-bold);
+  }
+
+  .tx-diagram-compartment-subtitle {
+    color: var(--tx-diagram-compartment-subtitle-color);
+    font-size: var(--tx-diagram-compartment-subtitle-font-size);
+  }
+
+  .tx-diagram-compartment-divider {
+    border-top: 1px solid var(--tx-diagram-compartment-divider);
+  }
+
+  .tx-diagram-compartment-row {
+    padding: 0 var(--tx-diagram-compartment-row-padding-x);
+    color: var(--tx-diagram-compartment-row-color);
+    font-size: var(--tx-diagram-compartment-row-font-size);
+  }
+
+  .tx-diagram-compartment-row--bold {
+    font-weight: var(--tx-font-weight-semibold);
+  }
+
+  .tx-diagram-compartment-row--italic {
+    font-style: italic;
+  }
+
+  .tx-diagram-compartment-row--underline {
+    text-decoration: underline;
+  }
+
+  background: var(--tx-diagram-background);
+  color: var(--tx-diagram-color);
+  font-family: var(--tx-diagram-font-family);
+  font-size: var(--tx-diagram-font-size);
+  line-height: var(--tx-diagram-line-height);
+  border-radius: var(--tx-diagram-border-radius);
+
+  &:focus-visible {
+    box-shadow: var(--tx-diagram-focus-ring);
+  }
+
+  .tx-diagram-ruler,
+  .tx-diagram-ruler-corner {
+    background: var(--tx-diagram-ruler-background);
+  }
+
+  .tx-diagram-ruler[data-axis='x'] {
+    border-bottom: 1px solid var(--tx-diagram-ruler-border);
+  }
+
+  .tx-diagram-ruler[data-axis='y'] {
+    border-right: 1px solid var(--tx-diagram-ruler-border);
+  }
+
+  .tx-diagram-ruler-corner {
+    border-right: 1px solid var(--tx-diagram-ruler-border);
+    border-bottom: 1px solid var(--tx-diagram-ruler-border);
+  }
+
+  .tx-diagram-ruler line {
+    stroke: var(--tx-diagram-ruler-tick);
+    stroke-width: 1;
+  }
+
+  .tx-diagram-ruler text {
+    fill: var(--tx-diagram-ruler-color);
+    font-size: var(--tx-diagram-ruler-font-size);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tx-diagram-grid path {
+    fill: none;
+    stroke: var(--tx-diagram-grid-color);
+    stroke-width: var(--tx-diagram-grid-width);
+  }
+
+  .tx-diagram-node {
+    color: var(--tx-diagram-node-color);
+    border-radius: var(--tx-diagram-node-radius);
+
+    &[data-shape='ellipse'] {
+      border-radius: 50%;
+    }
+
+    &[data-templated] {
+      border-radius: var(--tx-diagram-node-card-radius);
+    }
+
+    &[data-selected='true'] {
+      outline: var(--tx-diagram-selection-width) solid var(--tx-diagram-selection-color);
+      outline-offset: var(--tx-diagram-selection-offset);
+    }
+
+    &[data-focused]:not([data-selected='true']) {
+      outline: var(--tx-diagram-selection-width) dashed var(--tx-diagram-selection-color);
+      outline-offset: var(--tx-diagram-selection-offset);
+    }
+
+    &[data-shape='diamond']:not([data-templated]) {
+      outline: none;
+    }
+  }
+
+  .tx-diagram-node[data-shape='diamond']:not([data-templated]):is([data-selected='true'], [data-focused]) .tx-diagram-node-shape polygon {
+    stroke: var(--tx-diagram-selection-color);
+    stroke-width: var(--tx-diagram-selection-width);
+  }
+
+  .tx-diagram-node[data-shape='diamond'][data-focused]:not([data-selected='true']) .tx-diagram-node-shape polygon {
+    stroke-dasharray: 4 3;
+  }
+
+  .tx-diagram-node-shape {
+    rect,
+    ellipse,
+    polygon {
+      fill: var(--tx-diagram-node-fill);
+      stroke: var(--tx-diagram-node-stroke);
+      stroke-width: var(--tx-diagram-node-stroke-width);
+      transition:
+        stroke var(--tx-diagram-motion-duration) var(--tx-diagram-motion-easing),
+        fill var(--tx-diagram-motion-duration) var(--tx-diagram-motion-easing);
+    }
+
+    rect {
+      rx: var(--tx-diagram-node-radius);
+    }
+  }
+
+  .tx-diagram-symbol {
+    color: var(--tx-diagram-symbol-color);
+    transition: color var(--tx-diagram-motion-duration) var(--tx-diagram-motion-easing);
+  }
+
+  .tx-diagram-aggregate-nodes {
+    fill: var(--tx-diagram-node-fill);
+    stroke: var(--tx-diagram-node-stroke);
+    stroke-width: var(--tx-diagram-node-stroke-width);
+  }
+
+  .tx-diagram-aggregate-connectors {
+    fill: none;
+    stroke: var(--tx-diagram-connector-color);
+    stroke-width: var(--tx-diagram-connector-width);
+  }
+
+  .tx-diagram-node[data-hovered] .tx-diagram-symbol {
+    color: var(--tx-diagram-symbol-hover-color);
+  }
+
+  .tx-diagram-node[data-hovered] .tx-diagram-node-shape :is(rect, ellipse, polygon) {
+    stroke: var(--tx-diagram-node-hover-stroke);
+  }
+
+  .tx-diagram-node[data-node-type='note'] .tx-diagram-node-shape rect {
+    fill: var(--tx-diagram-note-fill);
+    stroke: var(--tx-diagram-note-stroke);
+    rx: 2px;
+  }
+
+  .tx-diagram-node[data-node-type='note'] {
+    color: var(--tx-diagram-note-color);
+    border-radius: 2px;
+  }
+
+  .tx-diagram-node[data-container] .tx-diagram-node-shape rect {
+    fill: var(--tx-diagram-container-fill);
+    stroke: var(--tx-diagram-container-stroke);
+  }
+
+  .tx-diagram-node[data-frame] .tx-diagram-node-shape rect {
+    fill: none;
+    stroke: var(--tx-diagram-frame-stroke);
+    stroke-width: var(--tx-diagram-frame-stroke-width);
+    stroke-dasharray: var(--tx-diagram-frame-dash);
+  }
+
+  .tx-diagram-node[data-frame] .tx-diagram-label {
+    color: var(--tx-diagram-frame-label-color);
+  }
+
+  .tx-diagram-label {
+    font-size: var(--tx-diagram-label-node-font-size);
+    font-weight: var(--tx-diagram-label-node-font-weight);
+  }
+
+  .tx-diagram-label--inside {
+    padding: var(--tx-diagram-node-padding);
+  }
+
+  .tx-diagram-node-unavailable {
+    color: var(--tx-diagram-placeholder-color);
+    font-size: var(--tx-diagram-label-font-size);
+  }
+
+  .tx-diagram-node:has(.tx-diagram-node-unavailable) .tx-diagram-node-shape rect {
+    fill: var(--tx-diagram-placeholder-fill);
+    stroke: var(--tx-diagram-placeholder-stroke);
+    stroke-dasharray: 4 3;
+  }
+
+  .tx-diagram-port {
+    width: var(--tx-diagram-port-size);
+    height: var(--tx-diagram-port-size);
+    background: var(--tx-diagram-port-fill);
+    border: var(--tx-diagram-port-stroke-width) solid var(--tx-diagram-port-stroke);
+    border-radius: 50%;
+    opacity: 0;
+    transition: opacity var(--tx-diagram-motion-duration) var(--tx-diagram-motion-easing);
+  }
+
+  .tx-diagram-node:is([data-hovered], [data-selected='true'], [data-focused], [data-ports-active]) .tx-diagram-port {
+    opacity: 1;
+  }
+
+  &[data-tool='connect'] {
+    cursor: crosshair;
+  }
+
+  .tx-diagram-connector[data-replaced] {
+    opacity: 0.35;
+  }
+
+  .tx-diagram-connector--preview {
+    --tx-diagram-connector-color: var(--tx-diagram-selection-color);
+
+    .tx-diagram-connector-path {
+      stroke-dasharray: 6 4;
+    }
+
+    &[data-valid='false'] {
+      --tx-diagram-connector-color: var(--tx-diagram-connector-invalid-color);
+    }
+  }
+
+  .tx-diagram-tangents line {
+    stroke: var(--tx-diagram-selection-color);
+    stroke-width: 1px;
+    stroke-dasharray: 3 3;
+  }
+
+  .tx-diagram-connector-handle {
+    cursor: move;
+
+    &:is([data-handle='source'], [data-handle='target'], [data-handle='control1'], [data-handle='control2'])::after {
+      border-radius: 50%;
+    }
+
+    &[data-handle='insert']::after {
+      inset: calc((var(--tx-diagram-handle-hit) - var(--tx-diagram-handle-insert-size)) / 2);
+      border-radius: 50%;
+      background: var(--tx-diagram-selection-color);
+      border-color: var(--tx-diagram-handle-fill);
+      opacity: 0.55;
+      transition: opacity var(--tx-diagram-motion-duration) var(--tx-diagram-motion-easing);
+    }
+
+    &[data-handle='insert']:is(:hover, :focus-visible)::after {
+      opacity: 1;
+    }
+
+    &[data-handle='insert'] {
+      cursor: copy;
+    }
+
+    &[data-axis='x'] {
+      cursor: ew-resize;
+    }
+
+    &[data-axis='y'] {
+      cursor: ns-resize;
+    }
+
+    &[data-handle='segment'][data-axis='x']::after {
+      inset: calc((var(--tx-diagram-handle-hit) - var(--tx-diagram-handle-segment-length)) / 2) calc((var(--tx-diagram-handle-hit) - var(--tx-diagram-handle-size)) / 2);
+      border-radius: var(--tx-diagram-handle-size);
+    }
+
+    &[data-handle='segment'][data-axis='y']::after {
+      inset: calc((var(--tx-diagram-handle-hit) - var(--tx-diagram-handle-size)) / 2) calc((var(--tx-diagram-handle-hit) - var(--tx-diagram-handle-segment-length)) / 2);
+      border-radius: var(--tx-diagram-handle-size);
+    }
+  }
+
+  .tx-diagram-node[data-band] {
+    --tx-diagram-node-fill: var(--tx-diagram-band-fill);
+  }
+
+  .tx-diagram-node[data-band='lane'] .tx-diagram-node-shape rect {
+    stroke: var(--tx-diagram-band-border);
+  }
+
+  .tx-diagram-band-header {
+    background: var(--tx-diagram-band-header-fill);
+    border: 1px solid var(--tx-diagram-band-border);
+    color: var(--tx-diagram-band-header-color);
+    font-size: var(--tx-diagram-band-header-font-size);
+    font-weight: var(--tx-diagram-band-header-font-weight);
+  }
+
+  .tx-diagram-lane-divider {
+    width: var(--tx-diagram-handle-hit);
+    height: var(--tx-diagram-handle-hit);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: ns-resize;
+
+    &[data-horizontal='false'] {
+      cursor: ew-resize;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: calc((var(--tx-diagram-handle-hit) - var(--tx-diagram-handle-size)) / 2) 2px;
+      background: var(--tx-diagram-handle-fill);
+      border: 1px solid var(--tx-diagram-selection-color);
+      border-radius: var(--tx-diagram-handle-size);
+    }
+
+    &[data-horizontal='false']::after {
+      inset: 2px calc((var(--tx-diagram-handle-hit) - var(--tx-diagram-handle-size)) / 2);
+    }
+  }
+
+  .tx-diagram-lane-grip,
+  .tx-diagram-link-button {
+    width: var(--tx-diagram-handle-hit);
+    height: var(--tx-diagram-handle-hit);
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--tx-diagram-band-border);
+    border-radius: var(--tx-diagram-handle-radius);
+    background: var(--tx-diagram-handle-fill);
+    color: var(--tx-diagram-band-header-color);
+    cursor: grab;
+  }
+
+  .tx-diagram-link-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .tx-diagram-lane-grip::after {
+    content: '';
+    position: absolute;
+    inset: 7px 6px;
+    border-block: 2px solid currentColor;
+    opacity: 0.6;
+  }
+
+  .tx-diagram-lane-divider,
+  .tx-diagram-lane-grip,
+  .tx-diagram-link-button {
+    &:focus-visible {
+      outline: 2px solid var(--tx-focus-ring-color);
+      outline-offset: 1px;
+    }
+  }
+
+  .tx-diagram-port-button {
+    width: var(--tx-diagram-handle-hit);
+    height: var(--tx-diagram-handle-hit);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: crosshair;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: calc((var(--tx-diagram-handle-hit) - var(--tx-diagram-port-size)) / 2);
+      background: var(--tx-diagram-port-fill);
+      border: var(--tx-diagram-port-stroke-width) solid var(--tx-diagram-selection-color);
+      border-radius: 50%;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--tx-focus-ring-color);
+      outline-offset: 1px;
+      border-radius: 50%;
+    }
+  }
+
+  .tx-diagram-connector-path {
+    fill: none;
+    stroke: var(--tx-diagram-connector-color);
+    stroke-width: var(--tx-diagram-connector-width);
+    transition: stroke var(--tx-diagram-motion-duration) var(--tx-diagram-motion-easing);
+  }
+
+  .tx-diagram-connector-marker {
+    stroke: var(--tx-diagram-connector-color);
+    stroke-width: var(--tx-diagram-connector-width);
+    stroke-linejoin: round;
+    fill: none;
+
+    &[data-paint='fill'] {
+      fill: var(--tx-diagram-connector-color);
+    }
+
+    &[data-paint='surface'] {
+      fill: var(--tx-diagram-connector-surface);
+    }
+  }
+
+  .tx-diagram-connector-adornment {
+    stroke: var(--tx-diagram-connector-color);
+    stroke-width: var(--tx-diagram-connector-width);
+    fill: var(--tx-diagram-connector-surface);
+    fill-rule: evenodd;
+
+    &[data-fill='muted'] {
+      fill: var(--tx-diagram-connector-muted);
+    }
+
+    &[data-fill='line'] {
+      fill: var(--tx-diagram-connector-color);
+    }
+  }
+
+  .tx-diagram-connector[data-hovered] {
+    --tx-diagram-connector-color: var(--tx-diagram-connector-hover-color);
+  }
+
+  .tx-diagram-connector[data-selected='true'],
+  .tx-diagram-connector[data-focused] {
+    --tx-diagram-connector-color: var(--tx-diagram-connector-selected-color);
+  }
+
+  .tx-diagram-guide {
+    stroke: var(--tx-diagram-guide-color);
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+
+    &[data-kind='port'] {
+      stroke-dasharray: 3 3;
+    }
+  }
+
+  .tx-diagram-draft {
+    fill: var(--tx-diagram-marquee-fill);
+    stroke: var(--tx-diagram-marquee-stroke);
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .tx-diagram-frame-outline polygon {
+    fill: none;
+    stroke: var(--tx-diagram-selection-color);
+    stroke-width: 1px;
+    stroke-dasharray: 4 3;
+  }
+
+  .tx-diagram-handle {
+    width: var(--tx-diagram-handle-hit);
+    height: var(--tx-diagram-handle-hit);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: nwse-resize;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: calc((var(--tx-diagram-handle-hit) - var(--tx-diagram-handle-size)) / 2);
+      background: var(--tx-diagram-handle-fill);
+      border: 1px solid var(--tx-diagram-selection-color);
+      border-radius: var(--tx-diagram-handle-radius);
+    }
+
+    &[data-handle='ne'],
+    &[data-handle='sw'] {
+      cursor: nesw-resize;
+    }
+
+    &[data-handle='rotate'] {
+      cursor: grab;
+
+      &::after {
+        border-radius: 50%;
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--tx-focus-ring-color);
+      outline-offset: 1px;
+      border-radius: var(--tx-diagram-handle-radius);
+    }
+  }
+
+  .tx-diagram-text-editor {
+    padding: var(--tx-diagram-node-padding);
+    border: var(--tx-diagram-selection-width) solid var(--tx-diagram-selection-color);
+    border-radius: var(--tx-diagram-node-radius);
+    background: var(--tx-diagram-node-fill);
+    color: var(--tx-diagram-node-color);
+    font: inherit;
+    font-size: var(--tx-diagram-label-node-font-size);
+    text-align: center;
+    resize: none;
+    outline: none;
+  }
+
+  .tx-diagram-marquee {
+    background: var(--tx-diagram-marquee-fill);
+    border: 1px solid var(--tx-diagram-marquee-stroke);
+    border-radius: var(--tx-diagram-marquee-radius);
+  }
+
+  &[data-tool='pan'] {
+    cursor: grab;
+  }
+
+  .tx-diagram-connector-label {
+    padding: var(--tx-diagram-label-padding-y) var(--tx-diagram-label-padding-x);
+    background: var(--tx-diagram-label-background);
+    color: var(--tx-diagram-label-color);
+    font-size: var(--tx-diagram-label-font-size);
+    font-weight: var(--tx-diagram-label-font-weight);
+    border-radius: var(--tx-diagram-label-radius);
+  }
+}
+
+.tx-diagram-grid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.tx-diagram-world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+
+.tx-diagram-node {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  transform-origin: 0 0;
+}
+
+.tx-diagram-node-shape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.tx-diagram-node-content {
+  position: absolute;
+  inset: 0;
+  min-width: 0;
+}
+
+.tx-diagram-label {
+  position: absolute;
+  white-space: pre;
+}
+
+.tx-diagram-compartment-header,
+.tx-diagram-compartment-row,
+.tx-diagram-compartment-divider {
+  position: absolute;
+  left: 0;
+  right: 0;
+  box-sizing: border-box;
+}
+
+.tx-diagram-compartment-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.tx-diagram-compartment-row {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  white-space: pre;
+  text-overflow: ellipsis;
+}
+
+.tx-diagram-compartment-divider {
+  height: 0;
+}
+
+.tx-diagram-label--inside {
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.tx-diagram-node-unavailable {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.tx-diagram-port {
+  position: absolute;
+  box-sizing: border-box;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.tx-diagram-connector {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+}
+
+.tx-diagram-connector-svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+}
+
+.tx-diagram-connector-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 12px;
+}
+
+.tx-diagram-connector-label {
+  position: absolute;
+  white-space: pre;
+  pointer-events: none;
+}
+
+.tx-diagram-marquee {
+  position: absolute;
+  pointer-events: none;
+}
+
+.tx-diagram-aids {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 2147483000;
+}
+
+.tx-diagram-frame {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tx-diagram-frame-outline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.tx-diagram-tangents {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.tx-diagram-node-ports {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
+}
+
+.tx-diagram-aggregate {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.tx-diagram-node[data-measure] {
+  .tx-diagram-node-content {
+    right: auto;
+    bottom: auto;
+    width: max-content;
+    height: max-content;
+  }
+}
+
+.tx-diagram-symbol {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+
+.tx-diagram-symbol-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.tx-diagram-band-header {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.tx-diagram-band-header--vertical .tx-diagram-band-title {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.tx-diagram-band-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.tx-diagram-handle,
+.tx-diagram-port-button,
+.tx-diagram-lane-divider,
+.tx-diagram-lane-grip,
+.tx-diagram-link-button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.tx-diagram-text-editor {
+  position: absolute;
+  box-sizing: border-box;
+  z-index: 1;
+}
+
+.tx-diagram-ruler,
+.tx-diagram-ruler-corner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.tx-diagram-ruler {
+  box-sizing: border-box;
+  overflow: hidden;
+
+  &[data-axis='x'] {
+    width: 100%;
+    height: var(--tx-diagram-ruler-size);
+  }
+
+  &[data-axis='y'] {
+    width: var(--tx-diagram-ruler-size);
+    height: 100%;
+  }
+}
+
+.tx-diagram-ruler-corner {
+  box-sizing: border-box;
+  width: var(--tx-diagram-ruler-size);
+  height: var(--tx-diagram-ruler-size);
+}
+
+.tx-diagram-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tx-diagram-viewport * {
+    transition: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .tx-diagram-viewport[data-styled] {
+    .tx-diagram-node-shape :is(rect, ellipse, polygon) {
+      fill: Canvas;
+      stroke: CanvasText;
+    }
+
+    .tx-diagram-symbol {
+      color: CanvasText;
+    }
+
+    .tx-diagram-connector-path,
+    .tx-diagram-connector-marker {
+      stroke: CanvasText;
+    }
+
+    .tx-diagram-connector-marker[data-paint='fill'] {
+      fill: CanvasText;
+    }
+
+    .tx-diagram-connector[data-selected='true'] .tx-diagram-connector-path,
+    .tx-diagram-node[data-selected='true'] .tx-diagram-node-shape :is(rect, ellipse, polygon) {
+      stroke: Highlight;
+    }
+
+    .tx-diagram-label,
+    .tx-diagram-connector-label,
+    .tx-diagram-compartment-row,
+    .tx-diagram-compartment-title {
+      color: CanvasText;
+      forced-color-adjust: none;
+    }
+
+    .tx-diagram-frame-outline polygon {
+      stroke: Highlight;
+    }
+
+    .tx-diagram-handle {
+      border-color: Highlight;
+      background: Canvas;
+    }
+
+    &:focus-visible,
+    .tx-diagram-node[data-focused],
+    .tx-diagram-connector[data-focused] {
+      outline: 2px solid Highlight;
+    }
+  }
+}
+

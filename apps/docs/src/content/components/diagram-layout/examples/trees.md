@@ -1,0 +1,1 @@
+One parent per node: the tree centres every parent over its subtrees, the mind map puts the root's branches on two sides (Design on the opposite side here), and the radial layout puts every generation on its own ring. Drag a card and turn on "Keep the current order" to keep siblings where you put them.

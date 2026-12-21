@@ -1,0 +1,1 @@
+`queryDiagramSemanticPage` searches a page without rendering it — names, labels, ports, layers, containers and connected items, every word, case and accent insensitive — and says why a result cannot be shown. Choose a result to select and reveal it.

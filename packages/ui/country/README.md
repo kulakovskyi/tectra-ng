@@ -44,3 +44,7 @@ While an async flag loads, its box is already there (the `loading-background` to
 | countryName(code, locale) | Localized name (`PL` → `Poland`); other text comes back as it is; a locale `Intl` does not accept falls back to `en-US` |
 | countryEmoji(code) | Emoji flag of a two-letter code, an empty string otherwise |
 | isCountryCode(code) | Whether the text is two letters, as a country code looks |
+
+## Accessibility
+
+With the name shown the flag is decorative and hidden; a flag on its own becomes an `img` named after the country, so it is never silent.

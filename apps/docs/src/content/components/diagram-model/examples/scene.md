@@ -1,0 +1,1 @@
+`DiagramSceneCache` resolves a page for drawing — boxes, rotation, docking points and paths of the four connector types — and keeps it up to date with the store. Click the drawing or move the probe with the arrow keys: `pick` finds what is under it through an R-tree.

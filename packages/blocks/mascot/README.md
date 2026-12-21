@@ -24,3 +24,7 @@ The figure is `TX_MASCOT_SPRITE`, rows of characters on a 15 × 12 grid; `txMasc
 ## Notes
 - The animations step pixel by pixel and stop under `prefers-reduced-motion`.
 - The first paint is always the given `state`, also on the server; tricks start in the browser.
+
+## Accessibility
+
+With `label` the mascot is an `img` with that name; without one it is decoration and `aria-hidden`. Its motion stops when the system asks for reduced motion.

@@ -24,6 +24,26 @@
 
 <div #results class="docs-nav__results" id="docs-nav-results">
   <p class="docs-nav__status" aria-live="polite">{{ query().trim() ? (matchCount() ? matchCount() + ' results' : 'Nothing found') : '' }}</p>
+  @if (!query().trim()) {
+    @if (module(); as current) {
+      <div class="docs-nav__module">
+        <a class="docs-nav__back" routerLink="/docs" (click)="navigate.emit()"><tx-icon name="arrow-left" aria-hidden="true" />All docs</a>
+        <a
+          class="docs-nav__module-head"
+          [class.docs-nav__module-head--active]="activePath() === current.path"
+          [attr.aria-current]="activePath() === current.path ? 'page' : null"
+          [routerLink]="current.path"
+          (click)="navigate.emit()"
+        >
+          <span class="docs-nav__module-icon" aria-hidden="true"><tx-icon [name]="current.icon" /></span>
+          <span class="docs-nav__module-text">
+            <span class="docs-nav__module-title">{{ current.title }}</span>
+            <span class="docs-nav__module-package">{{ current.packageName }}</span>
+          </span>
+        </a>
+      </div>
+    }
+  }
   @for (section of sections(); track section.title ?? 'guides') {
     @if (section.title) {
       <div class="docs-nav__section">
@@ -31,8 +51,8 @@
         <span class="docs-nav__section-count">{{ linkCount(section) }}</span>
       </div>
     }
-    @for (group of section.groups; track group.title) {
-      <section class="docs-nav__group" [class.docs-nav__group--open]="isOpen(group)" [class.docs-nav__group--current]="activeGroup() === group.title">
+    @for (group of section.groups; track key(group)) {
+      <section class="docs-nav__group" [class.docs-nav__group--open]="isOpen(group)" [class.docs-nav__group--current]="activeGroup() === key(group)">
         <button type="button" class="docs-nav__header" [attr.aria-expanded]="isOpen(group)" [attr.aria-controls]="groupId(group)" (click)="toggle(group)">
           <span class="docs-nav__icon" aria-hidden="true"><tx-icon [name]="group.icon" /></span>
           <span class="docs-nav__title">{{ group.title }}</span>

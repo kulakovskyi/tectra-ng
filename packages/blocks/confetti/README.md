@@ -32,3 +32,7 @@ The burst plays once when it appears; `play()` plays it again. Ten pieces fly ou
 | Name | Description |
 |---|---|
 | play() | Plays the burst again |
+
+## Accessibility
+
+The burst is decoration: its canvas is `aria-hidden` and takes no focus, so screen readers and the keyboard never meet it. Announce the success itself in text — a toast or a status message.

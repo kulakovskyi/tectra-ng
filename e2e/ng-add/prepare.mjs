@@ -36,9 +36,9 @@ run(process.execPath, [ng, 'new', appName, '--defaults', '--skip-git', '--skip-i
 
 const manifestPath = join(appDir, 'package.json');
 const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
-manifest.overrides = Object.fromEntries(Object.entries(packed).filter(([name]) => !['tectra-ng', '@tectra-ng/editor', '@tectra-ng/code-editor'].includes(name)).map(([name, file]) => [name, `file:${file}`]));
+manifest.overrides = Object.fromEntries(Object.entries(packed).filter(([name]) => !['tectra-ng', '@tectra-ng/editor', '@tectra-ng/code-editor', '@tectra-ng/diagram'].includes(name)).map(([name, file]) => [name, `file:${file}`]));
 writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
-run('npm', ['install', '--no-audit', '--no-fund', packed['tectra-ng'], packed['@tectra-ng/editor'], packed['@tectra-ng/code-editor']], appDir);
+run('npm', ['install', '--no-audit', '--no-fund', packed['tectra-ng'], packed['@tectra-ng/editor'], packed['@tectra-ng/code-editor'], packed['@tectra-ng/diagram']], appDir);
 
 const { version } = JSON.parse(readFileSync(join(dist, 'tectra-ng/package.json'), 'utf8'));
 const options = Object.entries(answers).map(([key, value]) => `--${key}=${value}`);

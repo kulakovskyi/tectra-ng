@@ -74,6 +74,10 @@
   ::ng-deep p {
     margin: 0;
   }
+
+  ::ng-deep code {
+    overflow-wrap: anywhere;
+  }
 }
 
 .import {

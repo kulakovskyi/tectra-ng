@@ -1,0 +1,1 @@
+`DiagramPersistenceController` saves, loads and imports through your own storage, one operation at a time. The store is marked saved only after the saver confirms the exact bytes; a failed save keeps its bytes for `retry`. Here a fake server waits a second and fails when asked.

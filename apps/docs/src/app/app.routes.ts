@@ -1,5 +1,6 @@
 import { isDevMode } from '@angular/core';
 import { Routes } from '@angular/router';
+import { DOC_MODULES } from './data/modules.data';
 import { docResolver } from './doc-ui/doc.resolver';
 
 export const routes: Routes = [
@@ -16,6 +17,7 @@ export const routes: Routes = [
       { path: 'core/locale', loadComponent: () => import('./pages/core-locale/core-locale.page') },
       { path: 'components', loadComponent: () => import('./pages/category/category.page') },
       { path: 'categories/:category', loadComponent: () => import('./pages/category/category.page') },
+      ...DOC_MODULES.map((module) => ({ path: module.path.slice(1), loadComponent: () => import('./pages/module/module.page'), data: { module: module.id } })),
       {
         path: 'components/:name',
         loadComponent: () => import('./pages/component-doc/component-doc.page'),

@@ -24,6 +24,19 @@ const SCENARIOS = [
   { name: 'line-chart', what: 'TxLineChart', provider: true, components: [['TxLineChart', '@tectra-ng/charts/line']] },
   { name: 'editor', what: 'TxEditor (rich text)', provider: true, components: [['TxEditor', '@tectra-ng/editor']] },
   { name: 'code-editor', what: 'TxCodeEditor', provider: true, components: [['TxCodeEditor', '@tectra-ng/code-editor']] },
+  { name: 'diagram', what: 'TxDiagram with its canvas', provider: true, components: [['TxDiagram', '@tectra-ng/diagram'], ['TxDiagramViewport', '@tectra-ng/diagram']] },
+  {
+    name: 'diagram-editor',
+    what: 'TxDiagram with the editor shell, inspector and pages',
+    provider: true,
+    components: [
+      ['TxDiagram', '@tectra-ng/diagram'],
+      ['TxDiagramViewport', '@tectra-ng/diagram'],
+      ['TxDiagramEditor', '@tectra-ng/diagram/editor'],
+      ['TxDiagramInspector', '@tectra-ng/diagram/editor'],
+      ['TxDiagramPages', '@tectra-ng/diagram/editor'],
+    ],
+  },
 ];
 
 const ANGULAR_JSON = {
@@ -52,7 +65,7 @@ const TSCONFIG = {
 };
 
 function sources({ provider, components }) {
-  const imports = components.map(([symbol, from]) => `import { ${symbol} } from '${from}';`);
+  const imports = [...new Set(components.map(([, from]) => from))].map((from) => `import { ${components.filter(([, source]) => source === from).map(([symbol]) => symbol).join(', ')} } from '${from}';`);
   const providers = provider ? `[${PROVIDER[0]}({ preset: ${PROVIDER[2]}() })]` : '[]';
   const providerImports = provider ? [`import { ${PROVIDER[0]} } from '${PROVIDER[1]}';`, `import { ${PROVIDER[2]} } from '${PROVIDER[3]}';`] : [];
   return {

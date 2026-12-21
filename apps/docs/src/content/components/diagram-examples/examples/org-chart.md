@@ -1,0 +1,1 @@
+An org chart laid out as a tree: collapse a team to hide its people, expand it again, and switch the tree between top-down and left-to-right — the layout runs again after each change and can be undone.

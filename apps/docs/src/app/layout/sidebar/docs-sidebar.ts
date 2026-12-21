@@ -5,6 +5,7 @@ import { TxIcon } from '@tectra-ng/icons';
 import { TxHighlightText } from '@tectra-ng/ui/highlight-text';
 import { TxIconField, TxInputClear, TxInputIcon } from '@tectra-ng/ui/icon-field';
 import { TxInput } from '@tectra-ng/ui/input';
+import { DOC_MODULES, moduleForPath, moduleNavigation } from '../../data/modules.data';
 import { DOC_NAVIGATION } from '../../data/navigation.data';
 import { DocNavGroup, DocNavSection } from '../../types/navigation.interface';
 
@@ -22,6 +23,7 @@ function fold(value: string): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '(document:keydown)': 'onDocumentKeydown($event)',
+    '[class.docs-nav--instant]': 'instant()',
   },
 })
 export class DocsSidebar {
@@ -34,13 +36,22 @@ export class DocsSidebar {
   readonly results = viewChild.required<ElementRef<HTMLElement>>('results');
   readonly query = signal('');
   readonly collapsed = signal<ReadonlySet<string>>(this.readCollapsed());
+  readonly instant = signal(false);
+
+  readonly activePath = computed(() => this.currentUrl().split(/[?#]/)[0]);
+  readonly module = computed(() => moduleForPath(this.activePath()));
+  private readonly everything: DocNavSection[] = [...DOC_NAVIGATION, ...DOC_MODULES.map((module) => ({ title: module.title, groups: moduleNavigation(module) }))];
+  private readonly navigation = computed<DocNavSection[]>(() => {
+    const module = this.module();
+    return module ? [{ groups: moduleNavigation(module) }] : DOC_NAVIGATION;
+  });
 
   readonly sections = computed<DocNavSection[]>(() => {
     const query = fold(this.query().trim());
     if (!query) {
-      return DOC_NAVIGATION;
+      return this.navigation();
     }
-    return DOC_NAVIGATION.map((section) => ({
+    return this.everything.map((section) => ({
       ...section,
       groups: section.groups
         .map((group) => ({ ...group, links: group.links.filter((link) => fold(link.label).includes(query)) }))
@@ -48,10 +59,24 @@ export class DocsSidebar {
     })).filter((section) => section.groups.length);
   });
   readonly matchCount = computed(() => this.sections().reduce((count, section) => count + this.linkCount(section), 0));
-  readonly activePath = computed(() => this.currentUrl().split(/[?#]/)[0]);
-  readonly activeGroup = computed(() => DOC_NAVIGATION.flatMap((section) => section.groups).find((group) => group.links.some((link) => link.path === this.activePath()))?.title ?? null);
+  readonly activeGroup = computed(() => {
+    const group = this.navigation()
+      .flatMap((section) => section.groups)
+      .find((entry) => entry.links.some((link) => link.path === this.activePath()));
+    return group ? this.key(group) : null;
+  });
 
   constructor() {
+    let shown: DocNavSection[] | null = null;
+    effect(() => {
+      const navigation = this.navigation();
+      const view = this.document.defaultView;
+      if (shown && shown !== navigation && view?.requestAnimationFrame) {
+        this.instant.set(true);
+        view.requestAnimationFrame(() => view.requestAnimationFrame(() => this.instant.set(false)));
+      }
+      shown = navigation;
+    });
     effect(() => {
       const active = this.activeGroup();
       if (active && untracked(this.collapsed).has(active)) {
@@ -68,16 +93,20 @@ export class DocsSidebar {
     return section.groups.reduce((count, group) => count + group.links.length, 0);
   }
 
+  key(group: DocNavGroup): string {
+    return group.id ?? group.title;
+  }
+
   isOpen(group: DocNavGroup): boolean {
-    return !!this.query().trim() || !this.collapsed().has(group.title);
+    return !!this.query().trim() || !this.collapsed().has(this.key(group));
   }
 
   toggle(group: DocNavGroup): void {
-    this.setCollapsed(group.title, this.isOpen(group));
+    this.setCollapsed(this.key(group), this.isOpen(group));
   }
 
   groupId(group: DocNavGroup): string {
-    return `docs-nav-${group.title.toLowerCase().replace(/\s+/g, '-')}`;
+    return `docs-nav-${this.key(group).toLowerCase().replace(/\s+/g, '-')}`;
   }
 
   onSearch(event: Event): void {

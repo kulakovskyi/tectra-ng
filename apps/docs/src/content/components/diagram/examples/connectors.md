@@ -1,0 +1,1 @@
+Straight, polyline, orthogonal and Bézier paths dock on the outline of a node or start at a port. Ends take markers — arrows, diamonds, circles, a slash or crow's feet with cardinality — lines take dash patterns, a midpoint graphic and labels along the path.

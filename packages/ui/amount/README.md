@@ -44,3 +44,7 @@ provideTxAmount({ locale: 'uk-UA', symbolPosition: 'after', symbols: { USDT: 'US
 | Name | Description |
 |---|---|
 | formatAmount(value, options) | The formatted parts `{ text, currency }` for own markup; options: `locale`, `currency`, `format`, `notation`, `currencyDisplay`, `showSign`, `symbolPosition`, `symbols` |
+
+## Accessibility
+
+The value is plain text formatted for the locale — the sign, the digits and the currency symbol are read as written. Colour is never the only signal: the sign stays in the text when `signColor` tints it.

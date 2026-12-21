@@ -39,3 +39,7 @@ import { TxGauge } from '@tectra-ng/charts/gauge';
 ## Notes
 
 The gauge is read as one image: "Gauge, CPU: 72% of 0% to 100%", plus the band label when the value is in a band. The progress arc draws in and the needle swings from the start of the scale once; both follow new values smoothly and are off with reduced motion.
+
+## Accessibility
+
+The plot is named with a spoken summary — `ariaLabel`, the gauge, the value with its range and the label of its band — so a screen reader hears the reading without seeing the arc.

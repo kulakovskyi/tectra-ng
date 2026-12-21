@@ -1,0 +1,1 @@
+A store schema as an ER model: tables with typed fields and a port on every row, relationships from field to field. Filter the schema to one area, browse a table to bring it into view, and edit it in the inspector.

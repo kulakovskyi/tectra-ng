@@ -114,6 +114,12 @@ The code editor is not part of `tectra-ng` either — it carries the CodeMirror 
 npm i @tectra-ng/code-editor
 ```
 
+The diagram editor is not part of `tectra-ng` yet — it is published on its own while it is being built:
+
+```bash
+npm i @tectra-ng/diagram
+```
+
 Upgrading from 0.2: [UPGRADING.md](https://github.com/kulakovskyi/tectra-ng/blob/main/UPGRADING.md).
 
 Docs and examples: [tectra-ng.com](https://tectra-ng.com) · MIT license.

@@ -118,11 +118,18 @@ Try before installing: the bolt button on every example of [tectra-ng.com](https
 | [`@tectra-ng/flags`](packages/flags) | country flags, rectangle and circle, loaded one by one | ✓ |
 | [`@tectra-ng/editor`](packages/editor) | rich text editor on the ProseMirror core and a renderer for saved text | — |
 | [`@tectra-ng/code-editor`](packages/code-editor) | code editor on the CodeMirror core: search, inline and side by side diff, static highlighter | — |
+| [`@tectra-ng/diagram`](packages/diagram) | diagram editor without a diagram library, built in stages: the document model and store today, the canvas, editing, layouts, output and notations next | — |
 
 The two editors are installed next to `tectra-ng` on their own, so apps without an editor do not carry its engine:
 
 ```bash
 npm install @tectra-ng/editor @tectra-ng/code-editor
+```
+
+The diagram editor is installed on its own while it is being built:
+
+```bash
+npm install @tectra-ng/diagram
 ```
 
 ## Development
@@ -140,7 +147,7 @@ npm run e2e                # Playwright checks of the docs site
 Packages depend on each other in one direction; a package never imports anything to its right, and packages never import apps:
 
 ```
-tokens → themes → core → ui → editor, code-editor, charts, utils → blocks ← qr
+tokens → themes → core → ui → editor, code-editor, diagram, charts, utils → blocks ← qr
 ```
 
 Every docs example is rendered live on its page, shown as source and checked by the Playwright suite — in light and dark, with axe.

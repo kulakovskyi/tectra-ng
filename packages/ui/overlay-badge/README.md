@@ -28,3 +28,7 @@ Puts a badge on the corner of anything — an icon, a button, an avatar. A numbe
 | Name | Description |
 |---|---|
 | default | The content the badge sits on |
+
+## Accessibility
+
+Name the badge with `ariaLabel` ("3 unread messages") when its number alone would not make sense; the anchor element keeps its own name and focus.

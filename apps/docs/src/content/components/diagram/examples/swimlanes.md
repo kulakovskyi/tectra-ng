@@ -1,0 +1,1 @@
+A pool lays out its lanes and phases with `layoutDiagramPool`. Select the pool or a lane to drag a lane divider (arrow keys ±5, Shift ±20) or a lane grip (arrow keys move it). `swimlanes()` inserts, collapses, reorders and removes lanes and phases and moves content between lanes; content that would not fit is refused.

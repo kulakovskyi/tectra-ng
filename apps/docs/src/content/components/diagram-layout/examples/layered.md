@@ -1,0 +1,1 @@
+Ranks follow the connectors, crossings are reduced, and the disconnected Audit card is packed beside the graph. Turn on the return edge to add a cycle — the layout reverses it for ranking only and the saved direction stays. Undo puts every card back in one step.

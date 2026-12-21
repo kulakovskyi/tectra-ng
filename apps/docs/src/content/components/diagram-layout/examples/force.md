@@ -1,0 +1,1 @@
+Springs on the connectors, repulsion between the cards, then exact separation. The same seed always gives the same picture; "Next seed" tries another start, "Use current positions" starts from where the cards are, and pinning keeps the Gateway exactly where it is.

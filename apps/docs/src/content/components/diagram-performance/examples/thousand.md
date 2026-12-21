@@ -1,0 +1,1 @@
+1,000 nodes and 1,935 connectors. Only the views near the visible area are mounted (at most 160 nodes and 300 connectors); the rest is one light SVG, and below 35% zoom everything but the selection is drawn that way. Pan, zoom and drag to feel it.

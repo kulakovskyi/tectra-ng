@@ -204,6 +204,18 @@ describe('more Quill markup', () => {
   });
 });
 
+describe('task items', () => {
+  it('gives task items without a box a disabled checkbox that follows data-checked', () => {
+    const html = sanitizeEditorHtml('<ul data-type="taskList"><li data-type="taskItem" data-checked="true"><div><p>Done</p></div></li><li data-type="taskItem" data-checked="false"><div><p>Todo</p></div></li></ul>');
+    expect(html).toBe(
+      '<ul data-type="taskList"><li data-type="taskItem" data-checked="true"><label><input type="checkbox" checked="" disabled="" aria-label="Done"><span></span></label><div><p>Done</p></div></li><li data-type="taskItem" data-checked="false"><label><input type="checkbox" disabled="" aria-label="Todo"><span></span></label><div><p>Todo</p></div></li></ul>',
+    );
+    const kept = sanitizeEditorHtml('<ul data-type="taskList"><li data-type="taskItem" data-checked="true"><label><input type="checkbox" checked></label><div><p>Once</p></div></li></ul>');
+    expect(kept.match(/<input/g)).toHaveLength(1);
+    expect(sanitizeEditorHtml('<ul data-type="taskList"><li data-type="taskItem" data-checked="false"></li></ul>')).not.toContain('aria-label');
+  });
+});
+
 describe('more sanitizing', () => {
   it('drops comments, unsafe classes, targets and input types and disables checkboxes', () => {
     const html = sanitizeEditorHtml(

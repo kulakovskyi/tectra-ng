@@ -1,8 +1,13 @@
 import { TectraCssOptions, TectraDeepPartial, TectraPreset, TectraStyle } from '@tectra-ng/themes';
-import { TxLocaleCode, TxLocaleDefinition, TxTranslations } from '@tectra-ng/core/i18n/types';
+import {
+  TxDiagramTranslations,
+  TxLocaleCode,
+  TxLocaleDefinition,
+  TxTranslations,
+} from '@tectra-ng/core/i18n/types';
 import { TxGlobalPassThrough, TxPassThroughOptions } from './pass-through.interface';
 
-export type { TxLocaleCode, TxLocaleDefinition, TxTranslations };
+export type { TxDiagramTranslations, TxLocaleCode, TxLocaleDefinition, TxTranslations };
 
 /** Color scheme of the app. */
 export type TxThemeMode = 'light' | 'dark';
@@ -27,7 +32,8 @@ export interface TxOverlayConfig {
 }
 
 /** Overrides merged into the preset with `definePreset`, or a function that builds them from the preset. */
-export type TxPresetOverrides = TectraDeepPartial<TectraPreset> | ((preset: TectraPreset) => TectraDeepPartial<TectraPreset>);
+export type TxPresetOverrides =
+  TectraDeepPartial<TectraPreset> | ((preset: TectraPreset) => TectraDeepPartial<TectraPreset>);
 
 /**
  * Config passed to `provideTectra`: theme, locale, ripple, pass-through and validation texts; `palettes`, `units` and
@@ -59,7 +65,7 @@ export interface TectraConfig extends TectraCssOptions {
   /** Extra locale definitions to register. */
   locales?: TxLocaleDefinition[];
   /** Texts that override the ones of the current locale. */
-  translations?: Partial<TxTranslations>;
+  translations?: Partial<TxTranslations & TxDiagramTranslations>;
   /**
    * Local storage key that remembers the locale chosen with `TxLocaleService.setLocale` and restores it before the
    * first render; nothing is read on the server.

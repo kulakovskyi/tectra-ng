@@ -60,6 +60,35 @@ function cleanAttribute(element: Element, name: string, value: string): string |
   }
 }
 
+function addTaskBox(item: Element): void {
+  if (Array.from(item.children).some((child) => child.tagName.toLowerCase() === 'label' && child.querySelector('input[type="checkbox"]'))) {
+    return;
+  }
+  const document = item.ownerDocument;
+  const label = document.createElement('label');
+  const box = document.createElement('input');
+  box.setAttribute('type', 'checkbox');
+  if (item.getAttribute('data-checked') === 'true') {
+    box.setAttribute('checked', '');
+  }
+  label.appendChild(box);
+  label.appendChild(document.createElement('span'));
+  item.insertBefore(label, item.firstChild);
+}
+
+function nameTaskBox(item: Element): void {
+  const box = item.querySelector(':scope > label > input[type="checkbox"]');
+  const text = Array.from(item.childNodes)
+    .filter((child) => !(child.nodeType === 1 && (child as Element).tagName.toLowerCase() === 'label'))
+    .map((child) => child.textContent ?? '')
+    .join(' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (box && text) {
+    box.setAttribute('aria-label', text);
+  }
+}
+
 function cleanNode(node: Node): void {
   for (const child of Array.from(node.childNodes)) {
     if (child.nodeType === 3) {
@@ -95,6 +124,9 @@ function cleanNode(node: Node): void {
     if (tag === 'input') {
       element.setAttribute('disabled', '');
     }
+    if (tag === 'li' && element.getAttribute('data-type') === 'taskItem') {
+      addTaskBox(element);
+    }
     if (tag === 'iframe') {
       if (!element.getAttribute('src')) {
         element.remove();
@@ -104,6 +136,9 @@ function cleanNode(node: Node): void {
       element.setAttribute('loading', 'lazy');
     }
     cleanNode(element);
+    if (tag === 'li' && element.getAttribute('data-type') === 'taskItem') {
+      nameTaskBox(element);
+    }
   }
 }
 

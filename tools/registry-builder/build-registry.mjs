@@ -218,7 +218,9 @@ async function buildComponent(name) {
   const title = body.match(/^#\s+(.+)/m)?.[1] ?? titleCase(name);
   const packageDir = meta.source ? join(root, meta.source) : join(root, 'packages/ui', name);
   const readmePath = meta.readme ? join(root, meta.readme) : join(packageDir, 'README.md');
-  const tables = parseReadmeTables(read(readmePath));
+  const readmeText = read(readmePath);
+  const tables = parseReadmeTables(readmeText);
+  const accessibility = readmeText.match(/^## Accessibility\n([\s\S]*?)(?=^## |(?![\s\S]))/m)?.[1].replace(/^\|.*$/gm, '').trim() ?? '';
   const { members: ownMembers, tokens, selector: firstSelector, selectors } = readSource(packageDir);
   const selector = (meta.import && selectors[meta.import]) || firstSelector;
   const members = { ...coreMembers, ...ownMembers };
@@ -257,6 +259,7 @@ async function buildComponent(name) {
       })),
     },
     keyboard: (tables.keyboard ?? []).map(([key, action]) => ({ key, action: marked.parseInline(action ?? '') })),
+    accessibilityHtml: accessibility ? marked.parse(accessibility) : '',
     tokens: presetTokens(name, meta.tokens?.split(',').map((key) => key.trim())) ?? tokens,
     examples: await Promise.all(
       exampleIds.map(async (id) => ({

@@ -62,6 +62,7 @@ export interface DocComponent {
   descriptionHtml: string;
   api: { inputs: DocApiMember[]; outputs: DocApiMember[]; slots: DocSlot[]; sections: DocApiSection[] };
   keyboard: DocKeyboardRow[];
+  accessibilityHtml: string;
   tokens: DocToken[];
   examples: DocExample[];
 }

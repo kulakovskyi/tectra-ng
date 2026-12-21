@@ -1,0 +1,1 @@
+An order process in a pool with two lanes: a message start, a user task with a timer boundary event, an exclusive gateway with a condition and a default flow, a parallel split, a data store and a text annotation. Select an element to change its type, trigger or markers.

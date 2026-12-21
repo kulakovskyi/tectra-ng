@@ -1,0 +1,1 @@
+A checkout: payment and stock checks run in parallel between a fork and a join, a decision chooses between shipping and refunding, the order moves as an object through pins, and a failed payment is caught by an exception handler. Select a node or an edge to change its name, guard or kind.

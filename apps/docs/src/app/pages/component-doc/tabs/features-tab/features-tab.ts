@@ -14,7 +14,7 @@ const ACTIVE_OFFSET = 160;
   templateUrl: './features-tab.html',
   styleUrl: './features-tab.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(window:scroll)': 'scheduleActiveUpdate()' },
+  host: { '(window:scroll)': 'scheduleActiveUpdate()', '[class.features-host--wide]': '!toc()' },
 })
 export class FeaturesTab {
   private exampleLoader = inject(ExampleLoader);
@@ -23,6 +23,7 @@ export class FeaturesTab {
   private frame = 0;
 
   doc = input.required<DocComponent>();
+  toc = input(true);
   components = signal<Map<string, Type<unknown>> | null>(null);
   activeId = signal<string | null>(null);
 

@@ -84,6 +84,7 @@ import { confettiTokens } from './confetti.tokens';
 import { hoverEffectTokens } from './hover-effect.tokens';
 import { mascotTokens } from './mascot.tokens';
 import { chartTokens } from './chart.tokens';
+import { diagramTokens } from './diagram.tokens';
 
 /** Default component tokens of every tectra component, by component name; presets override parts of it. */
 export const COMPONENT_TOKENS = {
@@ -206,6 +207,7 @@ export const COMPONENT_TOKENS = {
   hoverEffect: hoverEffectTokens,
   mascot: mascotTokens,
   chart: chartTokens,
+  diagram: diagramTokens,
 };
 
 type ComponentTokensShape = typeof COMPONENT_TOKENS;

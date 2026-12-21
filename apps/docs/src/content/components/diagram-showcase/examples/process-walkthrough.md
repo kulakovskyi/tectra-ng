@@ -1,0 +1,1 @@
+A BPMN process you can play: pick a scenario and press Play to walk through the steps at normal or double speed, or step through them one by one. The steps stay editable — move or resize them at any time.

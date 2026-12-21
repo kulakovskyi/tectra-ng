@@ -1,0 +1,1 @@
+A release roadmap on a calendar: groups, progress, milestones and dependencies, with a today line. Zoom from days to quarters with the chart's own scale, and hover a task to light up the chain behind it.

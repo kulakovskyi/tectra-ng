@@ -22,3 +22,7 @@ A line between groups of content — horizontal or vertical, solid, dashed or do
 | Name | Description |
 |---|---|
 | default | Text or an icon inside the line |
+
+## Accessibility
+
+The divider is a `separator` with its orientation; a divider with text keeps the text readable.

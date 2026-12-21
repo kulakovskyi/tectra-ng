@@ -22,3 +22,7 @@ A small coloured icon for a yes / no or a severity state in tables and lists —
 | pt | Classes and styles of the parts: `root`, `icon` |
 | ptOptions | How `pt` merges with the global pass-through |
 | unstyled | Removes the tectra styles |
+
+## Accessibility
+
+With a label the icon is an `img` with that name; without one it is decorative and `aria-hidden`. Pair a status that matters with text — colour alone is not enough.

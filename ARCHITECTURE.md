@@ -16,6 +16,7 @@ tectra ships Angular libraries to npm. They run inside the application that inst
 | `@tectra-ng/charts`, `utils` | SVG charts; pipes, directives, validators, helpers | ui and below |
 | `@tectra-ng/editor` | Rich text editor and HTML renderer | ui and below, ProseMirror core |
 | `@tectra-ng/code-editor` | Code editor, diff, highlighter | ui and below, CodeMirror core |
+| `@tectra-ng/diagram` | Diagram editor: model and store (`/model`, no Angular), canvas, editor parts, layouts, output, notations | ui and below, no dependencies |
 | `@tectra-ng/qr` | QR encoder, SVG and PNG output, framework-free | — |
 | `@tectra-ng/blocks` | Page blocks composed from the above | utils, code-editor, ui and below, qr |
 | `tectra-ng` | Meta package that installs the kit at one version | all except the editors |

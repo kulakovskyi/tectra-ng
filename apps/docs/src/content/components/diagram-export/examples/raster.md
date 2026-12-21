@@ -1,0 +1,1 @@
+PNG and JPEG from a captured canvas: PNG may keep a transparent background, JPEG needs an opaque one and takes a quality. Tiles split a large image into separate images the consumer receives one by one — the next tile is drawn only after the last one was handled.

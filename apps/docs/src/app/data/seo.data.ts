@@ -38,6 +38,41 @@ export const PAGE_META: Record<string, DocPageMeta> = {
     title: 'Angular overlay: popups, menus and panels — tectra',
     description: 'TxOverlay opens a template or component next to any element: 12 placements with flip, enter and leave motion, scroll strategies, focus return and sticky header insets.',
   },
+  '/diagram': {
+    name: 'Diagram',
+    title: 'Angular diagram editor: BPMN, UML, flowcharts and org charts — tectra',
+    description: 'Angular diagram library, no dependencies: node templates, ports, routed links, undo, swimlanes, 11 layouts, SVG and PNG export, BPMN XML, UML and ER.',
+  },
+  '/utilities': {
+    name: 'Utilities',
+    title: 'Angular utilities: pipes, directives, validators and helpers — tectra',
+    description: 'Angular pipes, directives and helpers on signals: dates, money, plurals, validators, filter state in the URL, HTTP, polling, a shared clock and the clipboard.',
+  },
+  '/blocks': {
+    name: 'Blocks',
+    title: 'Angular page blocks: layouts, command palette, kanban — tectra',
+    description: 'Ready Angular page blocks: app and console layouts, headers, a command palette, filters, a wizard, a kanban board, empty states and theme switchers.',
+  },
+  '/qr': {
+    name: 'QR codes',
+    title: 'Angular QR code generator with logos and styles — tectra',
+    description: 'QR codes for Angular and plain TypeScript with no dependency: the full standard, shaped dots and eyes, colours, gradients, a logo, PNG and SVG.',
+  },
+  '/code-editor': {
+    name: 'Code editor',
+    title: 'Angular code editor, diff and syntax highlight — tectra',
+    description: 'An Angular code editor for HTML, CSS, TypeScript, JSON and Markdown: token colours, search and replace, a diff view and server-rendered highlight.',
+  },
+  '/editor': {
+    name: 'Text editor',
+    title: 'Angular rich text editor: tables, mentions, AI actions — tectra',
+    description: 'A rich text editor for Angular forms: toolbars, tables, callouts, images, mentions, a slash menu, drafts and AI actions; writes clean HTML or Quill markup.',
+  },
+  '/charts': {
+    name: 'Charts',
+    title: 'Angular charts without a chart library: 23 SVG charts — tectra',
+    description: 'Angular charts on signals, no dependencies: line, column, pie, candlestick, heatmap, sankey, Gantt and more — server rendered, themed by tokens, accessible.',
+  },
   '/components': {
     name: 'Components',
     title: `Angular components: ${DOC_COMPONENTS.length} UI components on signals — tectra`,

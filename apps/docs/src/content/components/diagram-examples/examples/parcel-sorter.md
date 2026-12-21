@@ -1,0 +1,1 @@
+A parcel sorting line: every parcel is scanned and sent along the belts to the bin of its region. Sort one parcel to watch its route light up, sort the whole queue, or close a bin to send its parcels to the overflow chute.

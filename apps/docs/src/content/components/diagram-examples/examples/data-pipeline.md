@@ -1,0 +1,1 @@
+A data pipeline you can rewire: orders flow through a filter, a validation step and a grouping into a report. Run it to see the row counts on every step; disconnect or reconnect steps and the run tells you what is missing.

@@ -1,0 +1,1 @@
+`structure()` groups, ungroups and reparents nodes keeping their place in the world, even through a rotated container, and changes container behaviour: fixed size, sized by children, clipping, keeping children inside, collapsing (connectors to hidden children dock on the container).

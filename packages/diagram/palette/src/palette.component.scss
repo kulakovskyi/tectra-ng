@@ -1,0 +1,129 @@
+.tx-diagram-palette {
+  display: grid;
+  align-content: start;
+  gap: var(--tx-diagram-palette-gap);
+  min-width: 0;
+}
+
+.tx-diagram-palette-filters {
+  display: grid;
+  gap: var(--tx-diagram-palette-gap);
+}
+
+.tx-diagram-palette-count,
+.tx-diagram-palette-empty {
+  margin: 0;
+  color: var(--tx-diagram-palette-heading-color);
+  font-size: var(--tx-diagram-palette-heading-font-size);
+}
+
+.tx-diagram-palette-group {
+  display: grid;
+  gap: var(--tx-diagram-palette-gap);
+}
+
+.tx-diagram-palette-heading {
+  margin: 0;
+  color: var(--tx-diagram-palette-heading-color);
+  font-size: var(--tx-diagram-palette-heading-font-size);
+  font-weight: var(--tx-diagram-palette-heading-font-weight);
+}
+
+.tx-diagram-palette-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: var(--tx-diagram-palette-gap);
+}
+
+.tx-diagram-palette-item {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--tx-diagram-palette-gap);
+  padding: var(--tx-diagram-palette-item-padding);
+  border: 0;
+  border-radius: var(--tx-diagram-palette-item-radius);
+  background: transparent;
+  color: var(--tx-diagram-palette-item-color);
+  font: inherit;
+  font-size: var(--tx-diagram-palette-item-font-size);
+  cursor: grab;
+  touch-action: none;
+  transition: background-color var(--tx-diagram-motion-duration) var(--tx-diagram-motion-easing);
+
+  &:hover:not([aria-disabled]) {
+    background: var(--tx-diagram-palette-item-hover-background);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--tx-focus-ring-color);
+    outline-offset: 1px;
+  }
+
+  &[aria-disabled] {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+.tx-diagram-palette-thumbnail {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tx-diagram-palette-thumbnail-size);
+  height: var(--tx-diagram-palette-thumbnail-size);
+  color: var(--tx-diagram-node-stroke);
+
+  .tx-diagram-symbol {
+    position: relative;
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    width: 100%;
+  }
+}
+
+.tx-diagram-palette-fragment {
+  width: 100%;
+
+  rect,
+  path {
+    fill: var(--tx-diagram-node-fill);
+    stroke: currentColor;
+    stroke-width: 1.5;
+  }
+
+  path {
+    fill: none;
+  }
+}
+
+.tx-diagram-palette-name {
+  text-align: center;
+  line-height: 1.2;
+}
+
+.tx-diagram-palette-pager {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--tx-diagram-palette-gap);
+}
+
+.tx-diagram-palette-ghost {
+  position: fixed;
+  z-index: 2147483000;
+  padding: var(--tx-diagram-palette-item-padding);
+  border-radius: var(--tx-diagram-palette-item-radius);
+  background: var(--tx-diagram-palette-drag-background);
+  box-shadow: var(--tx-diagram-palette-drag-shadow);
+  color: var(--tx-diagram-palette-item-color);
+  font-size: var(--tx-diagram-palette-item-font-size);
+  pointer-events: none;
+  transform: translate(8px, 8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tx-diagram-palette-item {
+    transition: none;
+  }
+}

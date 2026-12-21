@@ -20,27 +20,63 @@ test('select panel is opaque and selects with the keyboard', async ({ page }) =>
 });
 
 test('example anchors stay on the page and put the example in the address', async ({ page }) => {
-  await page.goto('/components/code-editor');
-  const title = page.locator('#form .example__anchor');
-  await expect(title).toHaveAttribute('href', '/components/code-editor#form');
-  await expect(page.locator('.toc__link', { hasText: 'Search' })).toHaveAttribute('href', '/components/code-editor#search');
+  await page.goto('/components/select');
+  const title = page.locator('#filter .example__anchor');
+  await expect(title).toHaveAttribute('href', '/components/select#filter');
+  await expect(page.locator('.toc__link', { hasText: 'Virtual scroll' })).toHaveAttribute(
+    'href',
+    '/components/select#virtual-scroll',
+  );
   await title.click();
-  await expect(page).toHaveURL(/\/components\/code-editor#form$/);
-  await expect(page.locator('main h1').first()).toHaveText('Code editor');
-  await page.locator('.toc__link', { hasText: 'Search' }).click();
-  await expect(page).toHaveURL(/\/components\/code-editor#search$/);
-  await expect.poll(() => page.locator('#search').evaluate((element) => Math.round(element.getBoundingClientRect().top))).toBe(116);
-  await expect(page.locator('.toc__link', { hasText: 'Search' })).toHaveAttribute('aria-current', 'location');
+  await expect(page).toHaveURL(/\/components\/select#filter$/);
+  await expect(page.locator('main h1').first()).toHaveText('Select');
+  await page.locator('.toc__link', { hasText: 'Virtual scroll' }).click();
+  await expect(page).toHaveURL(/\/components\/select#virtual-scroll$/);
+  await expect
+    .poll(() =>
+      page
+        .locator('#virtual-scroll')
+        .evaluate((element) => Math.round(element.getBoundingClientRect().top)),
+    )
+    .toBe(116);
+  await expect(page.locator('.toc__link', { hasText: 'Virtual scroll' })).toHaveAttribute(
+    'aria-current',
+    'location',
+  );
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
   await page.reload();
-  await expect(page.locator('main h1').first()).toHaveText('Code editor');
+  await expect(page.locator('main h1').first()).toHaveText('Select');
 });
 
-test('a link with an example anchor opens the page at that example below the header', async ({ page }) => {
+test('a link with an example anchor opens the page at that example below the header', async ({
+  page,
+}) => {
+  await page.goto('/components/select#virtual-scroll');
+  await expect(page.locator('main h1').first()).toHaveText('Select');
+  await expect
+    .poll(() =>
+      page
+        .locator('#virtual-scroll')
+        .evaluate((element) => Math.round(element.getBoundingClientRect().top)),
+    )
+    .toBe(116);
+  await expect(page.locator('.toc__link', { hasText: 'Virtual scroll' })).toHaveAttribute(
+    'aria-current',
+    'location',
+  );
+});
+
+test('a module page opens at an example anchor below the header', async ({ page }) => {
   await page.goto('/components/code-editor#search');
   await expect(page.locator('main h1').first()).toHaveText('Code editor');
-  await expect.poll(() => page.locator('#search').evaluate((element) => Math.round(element.getBoundingClientRect().top))).toBe(116);
-  await expect(page.locator('.toc__link', { hasText: 'Search' })).toHaveAttribute('aria-current', 'location');
+  await expect(page.locator('.toc__link')).toHaveCount(0);
+  await expect
+    .poll(() =>
+      page
+        .locator('#search')
+        .evaluate((element) => Math.round(element.getBoundingClientRect().top)),
+    )
+    .toBe(116);
 });
 
 test('example code opens without moving the preview', async ({ page }) => {
@@ -90,9 +126,14 @@ test('navigation keeps the page heading in place', async ({ page }) => {
 
 test('icon-only buttons are square', async ({ page }) => {
   await page.goto('/components/button');
-  const sizes = await page.locator('.tx-button--icon-only').evaluateAll((buttons) =>
-    buttons.map((button) => ({ width: Math.round(button.getBoundingClientRect().width), height: Math.round(button.getBoundingClientRect().height) })),
-  );
+  const sizes = await page
+    .locator('.tx-button--icon-only')
+    .evaluateAll((buttons) =>
+      buttons.map((button) => ({
+        width: Math.round(button.getBoundingClientRect().width),
+        height: Math.round(button.getBoundingClientRect().height),
+      })),
+    );
   expect(sizes.length).toBeGreaterThan(0);
   for (const size of sizes) {
     expect(size.width).toBe(size.height);
@@ -123,8 +164,14 @@ test('overlay flips when there is no room', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 520 });
   await page.goto('/core/overlay');
   const origin = page.getByRole('button', { name: 'top', exact: true });
-  const headerBottom = await page.locator('.header').evaluate((header) => header.getBoundingClientRect().bottom);
-  await origin.evaluate((element, top) => window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY - top), headerBottom + 16);
+  const headerBottom = await page
+    .locator('.header')
+    .evaluate((header) => header.getBoundingClientRect().bottom);
+  await origin.evaluate(
+    (element, top) =>
+      window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY - top),
+    headerBottom + 16,
+  );
   await origin.dispatchEvent('click');
   await expect(page.locator('.tx-overlay-pane .panel')).toHaveAttribute('data-placement', 'bottom');
 });
@@ -138,28 +185,45 @@ test('locale switches built-in texts at runtime', async ({ page }) => {
   await expect(page.locator('.tx-select__empty')).toHaveText('Нічого не знайдено');
 });
 
-test('select panel opens clear of the sticky header, rides with its field and slides under the header', async ({ page }) => {
+test('select panel opens clear of the sticky header, rides with its field and slides under the header', async ({
+  page,
+}) => {
   await page.goto('/core/locale');
   const trigger = page.locator('tx-select .tx-select__trigger').first();
   const panel = page.locator('.tx-select__panel');
-  const headerBottom = await page.locator('.header').evaluate((header) => header.getBoundingClientRect().bottom);
+  const headerBottom = await page
+    .locator('.header')
+    .evaluate((header) => header.getBoundingClientRect().bottom);
   const scrollTriggerTo = (top: number) =>
-    trigger.evaluate((element, target) => window.scrollBy(0, element.getBoundingClientRect().top - target), top);
+    trigger.evaluate(
+      (element, target) => window.scrollBy(0, element.getBoundingClientRect().top - target),
+      top,
+    );
 
   await scrollTriggerTo(headerBottom + 8);
   await trigger.click();
   await expect(panel).toBeVisible();
-  expect(await panel.evaluate((element) => element.getBoundingClientRect().top)).toBeGreaterThanOrEqual(headerBottom);
+  expect(
+    await panel.evaluate((element) => element.getBoundingClientRect().top),
+  ).toBeGreaterThanOrEqual(headerBottom);
 
   const field = await trigger.elementHandle();
-  const gap = () => panel.evaluate((element, origin) => element.getBoundingClientRect().top - (origin as Element).getBoundingClientRect().bottom, field);
+  const gap = () =>
+    panel.evaluate(
+      (element, origin) =>
+        element.getBoundingClientRect().top - (origin as Element).getBoundingClientRect().bottom,
+      field,
+    );
   const opened = await gap();
   await scrollTriggerTo(headerBottom - 60);
   await expect.poll(gap).toBeCloseTo(opened, 0);
   await expect(trigger).toHaveAttribute('aria-expanded', 'true');
   const clipTop = await panel.evaluate((element) => {
     const layer = element.closest('.cdk-overlay-pane')?.parentElement as Element;
-    return parseFloat(getComputedStyle(layer).clipPath.replace('inset(', '')) + layer.getBoundingClientRect().top;
+    return (
+      parseFloat(getComputedStyle(layer).clipPath.replace('inset(', '')) +
+      layer.getBoundingClientRect().top
+    );
   });
   expect(Math.abs(clipTop - headerBottom)).toBeLessThan(1);
 });
@@ -171,14 +235,21 @@ test('select panel opens clear of the stuck tab bar', async ({ page }) => {
   await page.mouse.move((main?.x ?? 400) + 200, 400);
   await page.mouse.wheel(0, 700);
   const tabsBar = page.locator('.tabs-bar');
-  await expect.poll(() => tabsBar.evaluate((bar) => Math.round(bar.getBoundingClientRect().top))).toBe(56);
+  await expect
+    .poll(() => tabsBar.evaluate((bar) => Math.round(bar.getBoundingClientRect().top)))
+    .toBe(56);
   const chromeBottom = await tabsBar.evaluate((bar) => bar.getBoundingClientRect().bottom);
   const trigger = page.locator('docs-example-frame').nth(1).locator('.tx-select__trigger').first();
   const panel = page.locator('.tx-select__panel');
-  await trigger.evaluate((element, target) => window.scrollBy(0, element.getBoundingClientRect().top - target), chromeBottom + 8);
+  await trigger.evaluate(
+    (element, target) => window.scrollBy(0, element.getBoundingClientRect().top - target),
+    chromeBottom + 8,
+  );
   await trigger.click();
   await expect(panel).toBeVisible();
-  expect(await panel.evaluate((element) => element.getBoundingClientRect().top)).toBeGreaterThanOrEqual(chromeBottom);
+  expect(
+    await panel.evaluate((element) => element.getBoundingClientRect().top),
+  ).toBeGreaterThanOrEqual(chromeBottom);
 });
 
 test('message closes and field errors are linked to their fields', async ({ page }) => {
@@ -205,8 +276,13 @@ test('field wires label, hint and error to the control it contains', async ({ pa
   const horizontal = page.locator('field-horizontal-example');
   await horizontal.getByText('Display name').click();
   await expect(horizontal.locator('input')).toBeFocused();
-  const labelRight = await horizontal.locator('tx-label').first().evaluate((element) => element.getBoundingClientRect().right);
-  const inputLeft = await horizontal.locator('input').evaluate((element) => element.getBoundingClientRect().left);
+  const labelRight = await horizontal
+    .locator('tx-label')
+    .first()
+    .evaluate((element) => element.getBoundingClientRect().right);
+  const inputLeft = await horizontal
+    .locator('input')
+    .evaluate((element) => element.getBoundingClientRect().left);
   expect(labelRight).toBeLessThanOrEqual(inputLeft);
 
   const form = page.locator('field-validation-example');
@@ -223,9 +299,13 @@ test('textarea grows with the text, stops at its limit and counts characters', a
   const field = page.locator('textarea-auto-resize-example textarea');
   const start = await field.evaluate((element) => element.getBoundingClientRect().height);
   await field.fill('one\ntwo\nthree\nfour');
-  await expect.poll(() => field.evaluate((element) => element.getBoundingClientRect().height)).toBeGreaterThan(start);
+  await expect
+    .poll(() => field.evaluate((element) => element.getBoundingClientRect().height))
+    .toBeGreaterThan(start);
   await field.fill(Array.from({ length: 30 }, (_, index) => `line ${index}`).join('\n'));
-  await expect.poll(() => field.evaluate((element) => Math.round(element.getBoundingClientRect().height))).toBe(220);
+  await expect
+    .poll(() => field.evaluate((element) => Math.round(element.getBoundingClientRect().height)))
+    .toBe(220);
   await expect(field).toHaveCSS('overflow-y', 'auto');
 
   const counter = page.locator('textarea-counter-example');
@@ -245,7 +325,9 @@ test('textarea follows the resize handle smoothly', async ({ page }) => {
   const heights: number[] = [];
   for (let step = 1; step <= 8; step += 1) {
     await page.mouse.move(x, y + step * 10);
-    heights.push(await field.evaluate((element) => Math.round(element.getBoundingClientRect().height)));
+    heights.push(
+      await field.evaluate((element) => Math.round(element.getBoundingClientRect().height)),
+    );
   }
   await page.mouse.up();
   for (let index = 1; index < heights.length; index += 1) {
@@ -313,7 +395,9 @@ test('toggle switch is a switch that toggles with Space and its label', async ({
   expect(trackRight - handleRight).toBeLessThan(4);
 });
 
-test('password shows the text, grades it under the field and floats its label', async ({ page }) => {
+test('password shows the text, grades it under the field and floats its label', async ({
+  page,
+}) => {
   await page.goto('/components/password');
   const meter = page.locator('password-meter-example');
   const input = meter.getByLabel('New password');
@@ -337,7 +421,9 @@ test('password shows the text, grades it under the field and floats its label', 
   const restTop = await label.evaluate((element) => element.getBoundingClientRect().top);
   await float.locator('input').fill('secret');
   await float.locator('input').blur();
-  await expect.poll(() => label.evaluate((element) => element.getBoundingClientRect().top)).toBeLessThan(restTop);
+  await expect
+    .poll(() => label.evaluate((element) => element.getBoundingClientRect().top))
+    .toBeLessThan(restTop);
 });
 
 test('otp moves between cells while typing, deleting and pasting', async ({ page }) => {
@@ -353,13 +439,17 @@ test('otp moves between cells while typing, deleting and pasting', async ({ page
   await page.evaluate(() => {
     const data = new DataTransfer();
     data.setData('text/plain', '3 4 5 6');
-    document.activeElement?.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+    document.activeElement?.dispatchEvent(
+      new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }),
+    );
   });
   await expect(otp.locator('.hint')).toHaveText('Completed: 123456');
   await expect(cells.nth(5)).toBeFocused();
 });
 
-test('input mask formats typing, skips literals on Backspace and clears incomplete values', async ({ page }) => {
+test('input mask formats typing, skips literals on Backspace and clears incomplete values', async ({
+  page,
+}) => {
   await page.goto('/components/input-mask');
   const phone = page.locator('input-mask-phone-example');
   const input = phone.getByLabel('Phone');
@@ -387,7 +477,9 @@ test('input mask formats typing, skips literals on Backspace and clears incomple
   await expect(keeping).toHaveValue('12');
 });
 
-test('input number groups while typing, keeps the caret and repeats a held button', async ({ page }) => {
+test('input number groups while typing, keeps the caret and repeats a held button', async ({
+  page,
+}) => {
   await page.goto('/components/input-number');
   const basic = page.locator('input-number-basic-example');
   const visitors = basic.getByRole('spinbutton', { name: 'Visitors' });
@@ -403,8 +495,13 @@ test('input number groups while typing, keeps the caret and repeats a held butto
   await visitors.press('ArrowUp');
   await expect(basic.locator('.hint')).toHaveText('Model: 19234568');
 
-  const stacked = page.locator('input-number-buttons-example').getByRole('spinbutton', { name: 'Stacked' });
-  const increase = page.locator('input-number-buttons-example tx-input-number').first().getByRole('button', { name: 'Increase' });
+  const stacked = page
+    .locator('input-number-buttons-example')
+    .getByRole('spinbutton', { name: 'Stacked' });
+  const increase = page
+    .locator('input-number-buttons-example tx-input-number')
+    .first()
+    .getByRole('button', { name: 'Increase' });
   await increase.hover();
   await page.mouse.down();
   await page.waitForTimeout(800);
@@ -442,10 +539,14 @@ test('rating previews on hover, rates with keys and is named by its field', asyn
   await page.mouse.click(box.x + box.width * 0.25, box.y + box.height / 2);
   await expect(half.locator('.hint')).toHaveText('Value: 2.5');
 
-  await expect(page.locator('rating-form-example').getByRole('slider', { name: 'How was your support chat?' })).toBeVisible();
+  await expect(
+    page.locator('rating-form-example').getByRole('slider', { name: 'How was your support chat?' }),
+  ).toBeVisible();
 });
 
-test('knob follows a drag along the dial, steps with keys and stops at its limit', async ({ page }) => {
+test('knob follows a drag along the dial, steps with keys and stops at its limit', async ({
+  page,
+}) => {
   await page.goto('/components/knob');
   const basic = page.locator('knob-basic-example');
   const knob = basic.getByRole('slider', { name: 'Volume' });
@@ -468,7 +569,9 @@ test('knob follows a drag along the dial, steps with keys and stops at its limit
   await expect(limit).toHaveAttribute('aria-valuenow', '20');
 });
 
-test('slider follows a drag, jumps to a track click and keeps a range in order', async ({ page }) => {
+test('slider follows a drag, jumps to a track click and keeps a range in order', async ({
+  page,
+}) => {
   await page.goto('/components/slider');
   await page.locator('main h1').first().waitFor();
   await page.waitForLoadState('networkidle');
@@ -521,7 +624,11 @@ test('overlay badge sits on the corner and is read with its button', async ({ pa
   const inbox = example.getByRole('button', { name: 'Inbox' });
   await expect(inbox).toHaveAccessibleDescription('unread messages');
   const badge = example.locator('tx-badge').first();
-  const [button, mark] = await Promise.all([inbox, badge].map((locator) => locator.evaluate((element) => element.getBoundingClientRect().toJSON())));
+  const [button, mark] = await Promise.all(
+    [inbox, badge].map((locator) =>
+      locator.evaluate((element) => element.getBoundingClientRect().toJSON()),
+    ),
+  );
   expect(Math.abs(mark.x + mark.width / 2 - (button.x + button.width))).toBeLessThan(2);
   expect(Math.abs(mark.y + mark.height / 2 - button.y)).toBeLessThan(2);
   await example.getByRole('button', { name: 'Add message' }).click();
@@ -565,21 +672,33 @@ test('progress bar grows with the value and reports it', async ({ page }) => {
   await live.getByRole('button', { name: 'Upload' }).click();
   await expect(bar).toHaveAttribute('aria-valuenow', '100', { timeout: 5000 });
   await expect(bar).toHaveAttribute('data-severity', 'success');
-  await expect.poll(() => bar.evaluate((element) => {
-    const track = element.querySelector('.tx-progress-bar__track') as HTMLElement;
-    const value = element.querySelector('.tx-progress-bar__value') as HTMLElement;
-    return Math.round((value.getBoundingClientRect().width / track.getBoundingClientRect().width) * 100);
-  })).toBe(100);
-  await expect(page.locator('progress-bar-indeterminate-example').getByRole('progressbar')).toHaveAttribute('aria-busy', 'true');
+  await expect
+    .poll(() =>
+      bar.evaluate((element) => {
+        const track = element.querySelector('.tx-progress-bar__track') as HTMLElement;
+        const value = element.querySelector('.tx-progress-bar__value') as HTMLElement;
+        return Math.round(
+          (value.getBoundingClientRect().width / track.getBoundingClientRect().width) * 100,
+        );
+      }),
+    )
+    .toBe(100);
+  await expect(
+    page.locator('progress-bar-indeterminate-example').getByRole('progressbar'),
+  ).toHaveAttribute('aria-busy', 'true');
 });
 
-test('skeleton stands in while content loads and is hidden from screen readers', async ({ page }) => {
+test('skeleton stands in while content loads and is hidden from screen readers', async ({
+  page,
+}) => {
   await page.goto('/components/skeleton');
   const example = page.locator('skeleton-loading-example');
   await example.getByRole('button', { name: 'Reload' }).click();
   await expect(example.locator('.box')).toHaveAttribute('aria-busy', 'true');
   await expect(example.locator('tx-skeleton').first()).toHaveAttribute('aria-hidden', 'true');
-  await expect(example.getByRole('heading', { name: 'Quarterly report' })).toBeVisible({ timeout: 4000 });
+  await expect(example.getByRole('heading', { name: 'Quarterly report' })).toBeVisible({
+    timeout: 4000,
+  });
   await expect(example.locator('tx-skeleton')).toHaveCount(0);
 });
 
@@ -588,7 +707,9 @@ test('avatar falls back to initials and a group shows +N', async ({ page }) => {
   const fallback = page.locator('avatar-fallback-example');
   await expect(fallback.locator('.hint')).toHaveText('The photo failed — initials instead');
   await expect(fallback.getByRole('img', { name: 'Kateryna Moroz' })).toHaveText('KM');
-  const group = page.locator('avatar-group-example').getByRole('group', { name: 'Project members' });
+  const group = page
+    .locator('avatar-group-example')
+    .getByRole('group', { name: 'Project members' });
   await expect(group.getByRole('img')).toHaveCount(4);
   const more = group.getByRole('button', { name: '3 more' });
   await expect(more).toHaveText('+3');
@@ -599,8 +720,16 @@ test('avatar falls back to initials and a group shows +N', async ({ page }) => {
 
   await more.click();
   const list = page.getByRole('dialog', { name: '3 more' });
-  await expect(list.getByRole('listitem')).toContainText(['Sofia Melnyk', 'Andrii Koval', 'Daria Lysenko']);
-  const [origin, panel] = await Promise.all([more, list].map((locator) => locator.evaluate((element) => element.getBoundingClientRect().toJSON())));
+  await expect(list.getByRole('listitem')).toContainText([
+    'Sofia Melnyk',
+    'Andrii Koval',
+    'Daria Lysenko',
+  ]);
+  const [origin, panel] = await Promise.all(
+    [more, list].map((locator) =>
+      locator.evaluate((element) => element.getBoundingClientRect().toJSON()),
+    ),
+  );
   expect(panel.top).toBeGreaterThanOrEqual(origin.bottom);
   await page.keyboard.press('Escape');
   await expect(list).toHaveCount(0);
@@ -626,7 +755,11 @@ test('panel collapses by click and keyboard and hides its content', async ({ pag
   await expect(example.locator('.status')).toHaveText('Expanded');
   await toggle.press('Enter');
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  await expect.poll(() => region.locator(`#${controls}`).evaluate((element) => element.getBoundingClientRect().height)).toBe(0);
+  await expect
+    .poll(() =>
+      region.locator(`#${controls}`).evaluate((element) => element.getBoundingClientRect().height),
+    )
+    .toBe(0);
   await toggle.press('Space');
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
 });
@@ -638,7 +771,8 @@ test('a panel keeps wide content inside its own width', async ({ page }) => {
     const wide = document.createElement('div');
     wide.style.width = '3000px';
     element.querySelector('.tx-panel__body')?.appendChild(wide);
-    const inner = element.querySelector('.tx-panel__collapse-inner')?.getBoundingClientRect().width ?? Infinity;
+    const inner =
+      element.querySelector('.tx-panel__collapse-inner')?.getBoundingClientRect().width ?? Infinity;
     const host = element.getBoundingClientRect().width;
     wide.remove();
     return { inner, host };
@@ -660,7 +794,9 @@ test('a link puts its copy button before the link on request', async ({ page }) 
   expect(new Set(boxes.map((box) => box.copy)).size).toBe(1);
 });
 
-test('fieldset collapses from its legend and keeps the legend naming the group', async ({ page }) => {
+test('fieldset collapses from its legend and keeps the legend naming the group', async ({
+  page,
+}) => {
   await page.goto('/components/fieldset');
   const example = page.locator('fieldset-toggleable-example');
   const group = example.getByRole('group', { name: 'Billing address' });
@@ -695,10 +831,15 @@ test('highlight text follows the search and ignores accents', async ({ page }) =
   await expect(list.locator('mark')).toHaveText('Kh');
 });
 
-test('link copies itself, opens web links in a new tab and router links in the app', async ({ page, context }) => {
+test('link copies itself, opens web links in a new tab and router links in the app', async ({
+  page,
+  context,
+}) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/components/link');
-  const basic = page.locator('link-basic-example').getByRole('link', { name: /docs\.example\.com/ });
+  const basic = page
+    .locator('link-basic-example')
+    .getByRole('link', { name: /docs\.example\.com/ });
   await expect(basic).toHaveAttribute('href', 'https://docs.example.com');
   await expect(basic).toHaveAttribute('target', '_blank');
   await expect(basic).toHaveAccessibleName('docs.example.com (opens in a new tab)');
@@ -720,10 +861,15 @@ test('amount and status icon read well in tables', async ({ page }) => {
   await expect(table.getByRole('row').nth(1)).toContainText('$1,290.00');
   await expect(table.locator('[data-sign="negative"]')).toHaveText('-12');
   await page.goto('/components/status-icon');
-  const domains = page.locator('status-icon-in-a-table-example').getByRole('table', { name: 'Domains' });
+  const domains = page
+    .locator('status-icon-in-a-table-example')
+    .getByRole('table', { name: 'Domains' });
   const row = domains.getByRole('row').nth(2);
   await expect(row.getByRole('img', { name: 'Yes', exact: true })).toBeVisible();
-  await expect(row.getByRole('img', { name: 'No certificate' })).toHaveAttribute('title', 'No certificate');
+  await expect(row.getByRole('img', { name: 'No certificate' })).toHaveAttribute(
+    'title',
+    'No certificate',
+  );
 });
 
 test('sidebar searches, collapses groups and keeps the current page in view', async ({ page }) => {
@@ -737,7 +883,10 @@ test('sidebar searches, collapses groups and keeps the current page in view', as
   await expect(form).toHaveAttribute('aria-expanded', 'false');
   await expect(sidebar.getByRole('link', { name: 'Checkbox' })).toBeHidden();
   await page.reload();
-  await expect(sidebar.getByRole('button', { name: /Form/ })).toHaveAttribute('aria-expanded', 'false');
+  await expect(sidebar.getByRole('button', { name: /Form/ })).toHaveAttribute(
+    'aria-expanded',
+    'false',
+  );
   await expect(sidebar.getByRole('link', { name: 'Panel', exact: true })).toBeInViewport();
   await page.locator('main h1').first().click();
   await page.keyboard.press('/');
@@ -754,19 +903,53 @@ test('sidebar searches, collapses groups and keeps the current page in view', as
   await expect(sidebar.getByRole('link', { name: 'Checkbox' })).toBeVisible();
 });
 
-test('category pages link every component and are reached from the breadcrumbs', async ({ page }) => {
-  await page.goto('/components/sankey-chart');
+test('category pages link every component and are reached from the breadcrumbs', async ({
+  page,
+}) => {
+  await page.goto('/components/checkbox');
   const crumbs = page.getByRole('navigation', { name: 'Breadcrumb' });
-  await crumbs.getByRole('link', { name: 'Charts' }).click();
-  await expect(page).toHaveURL(/\/categories\/charts$/);
-  await expect(page.locator('main h1')).toHaveText('Angular charts');
-  await expect(page).toHaveTitle(/^Angular charts/);
-  await page.locator('main').getByRole('link', { name: /^Sankey Diagram/ }).click();
-  await expect(page).toHaveURL(/\/components\/sankey-chart$/);
-  await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Components' }).click();
+  await crumbs.getByRole('link', { name: 'Form' }).click();
+  await expect(page).toHaveURL(/\/categories\/form$/);
+  await expect(
+    page
+      .locator('main')
+      .getByRole('link', { name: /^Checkbox/ })
+      .first(),
+  ).toBeVisible();
+  await page
+    .locator('main')
+    .getByRole('link', { name: /^Checkbox/ })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/components\/checkbox$/);
+  await page
+    .getByRole('navigation', { name: 'Breadcrumb' })
+    .getByRole('link', { name: 'Components' })
+    .click();
   await expect(page).toHaveURL(/\/components$/);
   await expect(page.locator('main h1')).toHaveText('Angular components');
-  await expect(page.locator('main .card')).toHaveCount(await page.locator('docs-sidebar .docs-nav__link[href^="/components/"]').count());
+  const listed = await page
+    .locator('docs-sidebar .docs-nav__link[href^="/components/"]')
+    .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+  const cards = await page
+    .locator('main .card')
+    .evaluateAll((links) =>
+      links.map(
+        (link) => link.getAttribute('href') ?? link.querySelector('a')?.getAttribute('href'),
+      ),
+    );
+  expect(listed.filter((href) => !cards.includes(href))).toEqual([]);
+  expect(cards).toContain('/components/sankey-chart');
+});
+
+test('a page of a module leads back to its module from the breadcrumbs', async ({ page }) => {
+  await page.goto('/components/sankey-chart');
+  await page
+    .getByRole('navigation', { name: 'Breadcrumb' })
+    .getByRole('link', { name: 'Charts' })
+    .click();
+  await expect(page).toHaveURL(/\/charts$/);
+  await expect(page.locator('main h1').first()).toHaveText('Charts');
 });
 
 test('typing in the sidebar search keeps the page where it was scrolled', async ({ page }) => {
@@ -774,7 +957,9 @@ test('typing in the sidebar search keeps the page where it was scrolled', async 
   await expect(page.locator('docs-example-frame').first()).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, 3000));
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(3000);
-  const search = page.getByRole('navigation', { name: 'Documentation' }).getByRole('searchbox', { name: 'Search docs' });
+  const search = page
+    .getByRole('navigation', { name: 'Documentation' })
+    .getByRole('searchbox', { name: 'Search docs' });
   await search.focus();
   await search.pressSequentially('button');
   await expect(search).toHaveValue('button');
@@ -788,7 +973,10 @@ test.describe('with motion', () => {
     await page.goto('/core/overlay');
     await page.evaluate(() => {
       const animate = Element.prototype.animate;
-      Element.prototype.animate = function (this: Element, ...args: Parameters<Element['animate']>) {
+      Element.prototype.animate = function (
+        this: Element,
+        ...args: Parameters<Element['animate']>
+      ) {
         const animation = animate.apply(this, args);
         if (this.closest('.tx-overlay-pane') && animation.timeline === document.timeline) {
           animation.pause();
@@ -810,13 +998,20 @@ test.describe('with motion', () => {
     expect(Math.abs(nearEnd - final)).toBeLessThan(1);
   });
 
-  test('tooltip grows out of its arrow, which stays on the middle of the button', async ({ page }) => {
+  test('tooltip grows out of its arrow, which stays on the middle of the button', async ({
+    page,
+  }) => {
     await page.goto('/components/tooltip');
-    const button = page.locator('tooltip-icon-buttons-example').getByRole('button', { name: 'Duplicate', exact: true });
+    const button = page
+      .locator('tooltip-icon-buttons-example')
+      .getByRole('button', { name: 'Duplicate', exact: true });
     await expect(button).toBeVisible();
     await page.evaluate(() => {
       const animate = Element.prototype.animate;
-      Element.prototype.animate = function (this: Element, ...args: Parameters<Element['animate']>) {
+      Element.prototype.animate = function (
+        this: Element,
+        ...args: Parameters<Element['animate']>
+      ) {
         const animation = animate.apply(this, args);
         if (this.localName === 'tx-tooltip') {
           animation.pause();
@@ -829,21 +1024,24 @@ test.describe('with motion', () => {
     const tooltip = page.locator('tx-tooltip');
     await expect(tooltip).toHaveCount(1);
     await page.waitForFunction(() => !!(window as unknown as { txPop?: Animation }).txPop);
-    const frames = await tooltip.evaluate((element, origin) => {
-      const animation = (window as unknown as { txPop: Animation }).txPop;
-      const duration = Number(animation.effect?.getComputedTiming().duration);
-      const center = (target: Element) => {
-        const box = target.getBoundingClientRect();
-        return { x: box.left + box.width / 2, bottom: box.bottom };
-      };
-      const arrow = element.querySelector('.tx-tooltip__arrow') as Element;
-      const samples = [0.1, 0.3, 0.6, 1].map((part) => {
-        animation.currentTime = duration * part;
-        return center(arrow);
-      });
-      animation.finish();
-      return { samples, origin: center(origin as Element) };
-    }, await button.elementHandle());
+    const frames = await tooltip.evaluate(
+      (element, origin) => {
+        const animation = (window as unknown as { txPop: Animation }).txPop;
+        const duration = Number(animation.effect?.getComputedTiming().duration);
+        const center = (target: Element) => {
+          const box = target.getBoundingClientRect();
+          return { x: box.left + box.width / 2, bottom: box.bottom };
+        };
+        const arrow = element.querySelector('.tx-tooltip__arrow') as Element;
+        const samples = [0.1, 0.3, 0.6, 1].map((part) => {
+          animation.currentTime = duration * part;
+          return center(arrow);
+        });
+        animation.finish();
+        return { samples, origin: center(origin as Element) };
+      },
+      await button.elementHandle(),
+    );
     for (const sample of frames.samples) {
       expect(Math.abs(sample.x - frames.origin.x)).toBeLessThan(0.5);
     }
@@ -857,19 +1055,27 @@ test.describe('with motion', () => {
     await page.goto('/components/tooltip');
     await page.locator('main h1').first().waitFor();
     await page.waitForLoadState('networkidle');
-    const origin = page.locator('tooltip-placements-example').getByRole('button', { name: 'bottom', exact: true });
+    const origin = page
+      .locator('tooltip-placements-example')
+      .getByRole('button', { name: 'bottom', exact: true });
     await expect(origin).toBeVisible();
     await expect
       .poll(() =>
         origin.evaluate((element) => {
           const height = document.documentElement.clientHeight;
-          window.scrollTo({ top: element.getBoundingClientRect().bottom + window.scrollY - height + 12, behavior: 'instant' });
+          window.scrollTo({
+            top: element.getBoundingClientRect().bottom + window.scrollY - height + 12,
+            behavior: 'instant',
+          });
           return height - element.getBoundingClientRect().bottom;
         }),
       )
       .toBeLessThan(14);
     const box = await origin.boundingBox();
-    await page.mouse.move((box?.x ?? 0) + (box?.width ?? 0) / 2, (box?.y ?? 0) + (box?.height ?? 0) / 2);
+    await page.mouse.move(
+      (box?.x ?? 0) + (box?.width ?? 0) / 2,
+      (box?.y ?? 0) + (box?.height ?? 0) / 2,
+    );
     const tooltip = page.locator('tx-tooltip');
     await expect(tooltip).toHaveAttribute('data-side', 'top');
     await page.waitForTimeout(250);
@@ -940,7 +1146,10 @@ test.describe('with motion', () => {
       const animate = Element.prototype.animate;
       const fades: number[] = [];
       (window as unknown as { txFades: number[] }).txFades = fades;
-      Element.prototype.animate = function (this: Element, ...args: Parameters<Element['animate']>) {
+      Element.prototype.animate = function (
+        this: Element,
+        ...args: Parameters<Element['animate']>
+      ) {
         const [keyframes] = args;
         if (pane.contains(this) && Array.isArray(keyframes) && keyframes.length) {
           fades.push(Number(keyframes[keyframes.length - 1].opacity ?? 1));
@@ -950,7 +1159,9 @@ test.describe('with motion', () => {
     });
     await page.keyboard.press('Escape');
     await expect(panel).toHaveCount(0);
-    expect(await page.evaluate(() => (window as unknown as { txFades: number[] }).txFades)).toContain(0);
+    expect(
+      await page.evaluate(() => (window as unknown as { txFades: number[] }).txFades),
+    ).toContain(0);
   });
 
   test('select panel fades out before it is removed', async ({ page }) => {
@@ -973,7 +1184,10 @@ test('API tab shows a type and a default for every input', async ({ page }) => {
     await expect(rows.first()).toBeVisible();
     const types = await rows.locator('td:nth-child(2)').allInnerTexts();
     expect(types.length).toBeGreaterThan(0);
-    expect(types.filter((type) => type.trim() === '—'), `${name}: inputs without a type`).toEqual([]);
+    expect(
+      types.filter((type) => type.trim() === '—'),
+      `${name}: inputs without a type`,
+    ).toEqual([]);
   }
 });
 
@@ -981,7 +1195,8 @@ test('fields share the form-field look: filled and invalid', async ({ page }) =>
   await page.goto('/components/input');
   const outlined = page.getByRole('textbox', { name: 'Outlined', exact: true });
   const filled = page.getByRole('textbox', { name: 'Filled', exact: true });
-  const background = (locator: typeof outlined) => locator.evaluate((element) => getComputedStyle(element).backgroundColor);
+  const background = (locator: typeof outlined) =>
+    locator.evaluate((element) => getComputedStyle(element).backgroundColor);
   expect(await background(filled)).not.toBe(await background(outlined));
 
   const email = page.getByRole('textbox', { name: 'Email', exact: true });
@@ -989,7 +1204,9 @@ test('fields share the form-field look: filled and invalid', async ({ page }) =>
   await email.focus();
   await email.blur();
   await expect(email).toHaveAttribute('aria-invalid', 'true');
-  const danger = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--tx-danger-base').trim());
+  const danger = await page.evaluate(() =>
+    getComputedStyle(document.documentElement).getPropertyValue('--tx-danger-base').trim(),
+  );
   const probe = await page.evaluate((color) => {
     const element = document.createElement('span');
     element.style.color = color;
@@ -998,14 +1215,22 @@ test('fields share the form-field look: filled and invalid', async ({ page }) =>
     element.remove();
     return value;
   }, danger);
-  await expect.poll(() => email.evaluate((element) => getComputedStyle(element).borderTopColor)).toBe(probe);
+  await expect
+    .poll(() => email.evaluate((element) => getComputedStyle(element).borderTopColor))
+    .toBe(probe);
 });
 
 test('icon field makes room for icons and the clear button works', async ({ page }) => {
   await page.goto('/components/icon-field');
   const search = page.getByRole('textbox', { name: 'Search' }).first();
-  const plain = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tx-form-field-padding-x')));
-  const paddingLeft = await search.evaluate((element) => parseFloat(getComputedStyle(element).paddingLeft));
+  const plain = await page.evaluate(() =>
+    parseFloat(
+      getComputedStyle(document.documentElement).getPropertyValue('--tx-form-field-padding-x'),
+    ),
+  );
+  const paddingLeft = await search.evaluate((element) =>
+    parseFloat(getComputedStyle(element).paddingLeft),
+  );
   expect(paddingLeft).toBeGreaterThan(plain + 10);
 
   const field = page.locator('icon-field-clear-example');
@@ -1029,7 +1254,11 @@ test('key filter blocks typing and cleans paste', async ({ page }) => {
   const latin = page.getByRole('textbox', { name: 'Latin' });
   await latin.focus();
   await latin.evaluate((element) => {
-    const event = new ClipboardEvent('paste', { clipboardData: new DataTransfer(), cancelable: true, bubbles: true });
+    const event = new ClipboardEvent('paste', {
+      clipboardData: new DataTransfer(),
+      cancelable: true,
+      bubbles: true,
+    });
     event.clipboardData?.setData('text', 'ab-c1д_e');
     element.dispatchEvent(event);
   });
@@ -1056,7 +1285,10 @@ test('input group squares the joined corners of a select and a number field', as
   const example = page.locator('input-group-select-example');
   expect(await corners(example.locator('.tx-select__box'))).toEqual([true, false]);
   expect(await corners(example.getByRole('textbox', { name: 'Domain' }))).toEqual([false, true]);
-  expect(await corners(page.locator('input-group-text-example tx-input-number input'))).toEqual([false, false]);
+  expect(await corners(page.locator('input-group-text-example tx-input-number input'))).toEqual([
+    false,
+    false,
+  ]);
 });
 
 test('input group quantity stepper changes the value', async ({ page }) => {
@@ -1079,14 +1311,20 @@ test('float label moves up on focus and stays up with a value', async ({ page })
   const label = page.locator('label[for="float-over"]');
   const restingTop = await label.evaluate((element) => element.getBoundingClientRect().top);
   await input.focus();
-  await expect.poll(() => label.evaluate((element) => element.getBoundingClientRect().top)).toBeLessThan(restingTop - 10);
+  await expect
+    .poll(() => label.evaluate((element) => element.getBoundingClientRect().top))
+    .toBeLessThan(restingTop - 10);
   await input.fill('Ann');
   await input.blur();
   await expect(input).toHaveClass(/tx-input--filled/);
-  await expect.poll(() => label.evaluate((element) => element.getBoundingClientRect().top)).toBeLessThan(restingTop - 10);
+  await expect
+    .poll(() => label.evaluate((element) => element.getBoundingClientRect().top))
+    .toBeLessThan(restingTop - 10);
 });
 
-test('resting float labels sit in the middle of their field and hosts hug the field', async ({ page }) => {
+test('resting float labels sit in the middle of their field and hosts hug the field', async ({
+  page,
+}) => {
   await page.goto('/components/label');
   await expect(page.locator('#label-select-city')).toBeVisible();
   const layout = await page.evaluate(() =>
@@ -1118,17 +1356,25 @@ test('labels name their fields', async ({ page }) => {
   await expect(page.getByRole('combobox', { name: 'City' })).toBeVisible();
 });
 
-test('getting started offers ng add as one command and copies it', async ({ page, context, browserName }) => {
+test('getting started offers ng add as one command and copies it', async ({
+  page,
+  context,
+  browserName,
+}) => {
   test.skip(browserName !== 'chromium', 'clipboard permissions');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/getting-started');
   const quick = page.getByRole('region', { name: 'One command' });
   await expect(quick.locator('.command__text')).toHaveText('ng add tectra-ng');
   await quick.getByRole('button', { name: 'Copy the ng add command' }).click();
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('ng add tectra-ng');
+  await expect
+    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toBe('ng add tectra-ng');
 });
 
-test('getting started lists every imported package for pnpm and with picked packages', async ({ page }) => {
+test('getting started lists every imported package for pnpm and with picked packages', async ({
+  page,
+}) => {
   await page.goto('/getting-started');
   const install = page.locator('.step').first();
   const command = install.locator('.command__text');
@@ -1137,17 +1383,29 @@ test('getting started lists every imported package for pnpm and with picked pack
   await expect(note).toHaveCount(0);
 
   await install.getByRole('tab', { name: 'pnpm', exact: true }).click();
-  await expect(command).toContainText('pnpm add tectra-ng @tectra-ng/tokens @tectra-ng/themes @tectra-ng/core @tectra-ng/icons');
-  await expect(command).toContainText('@tectra-ng/ui @tectra-ng/charts @tectra-ng/utils @tectra-ng/blocks');
+  await expect(command).toContainText(
+    'pnpm add tectra-ng @tectra-ng/tokens @tectra-ng/themes @tectra-ng/core @tectra-ng/icons',
+  );
+  await expect(command).toContainText(
+    '@tectra-ng/ui @tectra-ng/charts @tectra-ng/utils @tectra-ng/blocks',
+  );
   await expect(note).toBeVisible();
 
   await install.getByRole('tab', { name: 'Pick packages' }).click();
-  await expect(command).toHaveText('pnpm add @tectra-ng/ui @tectra-ng/core @tectra-ng/themes @tectra-ng/icons @tectra-ng/blocks');
+  await expect(command).toHaveText(
+    'pnpm add @tectra-ng/ui @tectra-ng/core @tectra-ng/themes @tectra-ng/icons @tectra-ng/blocks',
+  );
 });
 
-test('theme picker in the header swaps primary, surface and theme, remembers them and switches the ripple', async ({ page }) => {
+test('theme picker in the header swaps primary, surface and theme, remembers them and switches the ripple', async ({
+  page,
+}) => {
   await page.goto('/getting-started');
-  const variable = (name: string) => page.evaluate((key) => getComputedStyle(document.documentElement).getPropertyValue(key).trim(), name);
+  const variable = (name: string) =>
+    page.evaluate(
+      (key) => getComputedStyle(document.documentElement).getPropertyValue(key).trim(),
+      name,
+    );
   const primaryBefore = await variable('--tx-primary-base');
 
   await page.getByRole('button', { name: 'Theme settings' }).click();
@@ -1155,7 +1413,10 @@ test('theme picker in the header swaps primary, surface and theme, remembers the
   await expect(panel).toBeVisible();
 
   await panel.getByRole('radio', { name: 'Violet' }).click();
-  await expect(panel.getByRole('radio', { name: 'Violet' })).toHaveAttribute('aria-checked', 'true');
+  await expect(panel.getByRole('radio', { name: 'Violet' })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
   expect(await variable('--tx-primary-base')).not.toBe(primaryBefore);
 
   await panel.getByRole('radio', { name: 'Zinc' }).click();
@@ -1163,7 +1424,10 @@ test('theme picker in the header swaps primary, surface and theme, remembers the
 
   await panel.getByRole('radio', { name: 'Violet' }).press('ArrowRight');
   await expect(panel.getByRole('radio', { name: 'Purple' })).toBeFocused();
-  await expect(panel.getByRole('radio', { name: 'Purple' })).toHaveAttribute('aria-checked', 'true');
+  await expect(panel.getByRole('radio', { name: 'Purple' })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
 
   const radiusBefore = await variable('--tx-form-field-border-radius');
   await panel.getByRole('radio', { name: 'Edge' }).click();
@@ -1183,13 +1447,19 @@ test('theme picker in the header swaps primary, surface and theme, remembers the
 test.describe('dark mode switch with motion', () => {
   test.use({ reducedMotion: 'no-preference' });
 
-  test('reveals the whole page in one circle, without colour transitions, and is remembered', async ({ page }) => {
+  test('reveals the whole page in one circle, without colour transitions, and is remembered', async ({
+    page,
+  }) => {
     await page.goto('/components/select');
     await expect(page.locator('docs-example-frame').first()).toBeVisible();
     await page.getByRole('button', { name: 'Dark theme' }).click();
     const during = await page.evaluate(() => ({
-      names: ['.header', '.sidebar', '.content'].map((selector) => getComputedStyle(document.querySelector(selector) as Element).viewTransitionName),
-      transition: getComputedStyle(document.querySelector('.docs-nav__link') as Element).transitionDuration,
+      names: ['.header', '.sidebar', '.content'].map(
+        (selector) =>
+          getComputedStyle(document.querySelector(selector) as Element).viewTransitionName,
+      ),
+      transition: getComputedStyle(document.querySelector('.docs-nav__link') as Element)
+        .transitionDuration,
     }));
     expect(during.names).toEqual(['none', 'none', 'none']);
     expect(during.transition).toBe('0s');
@@ -1207,17 +1477,26 @@ test.describe('dark mode switch with motion', () => {
   });
 });
 
-test('icons stroke slider changes the stroke and the header shows the package version', async ({ page }) => {
+test('icons stroke slider changes the stroke and the header shows the package version', async ({
+  page,
+}) => {
   await page.goto('/icons');
   const slider = page.getByRole('slider', { name: /Stroke/ });
-  const stroke = () => page.locator('.tiles').evaluate((element) => getComputedStyle(element).getPropertyValue('--tx-icon-stroke-width').trim());
+  const stroke = () =>
+    page
+      .locator('.tiles')
+      .evaluate((element) =>
+        getComputedStyle(element).getPropertyValue('--tx-icon-stroke-width').trim(),
+      );
   expect(await stroke()).toBe('1.75');
   await slider.focus();
   await slider.press('ArrowRight');
   await expect.poll(stroke).toBe('2');
   await expect(page.getByText('Stroke 2', { exact: true })).toBeVisible();
 
-  const { version } = JSON.parse(readFileSync(join(__dirname, '../../packages/tectra-ng/package.json'), 'utf8')) as { version: string };
+  const { version } = JSON.parse(
+    readFileSync(join(__dirname, '../../packages/tectra-ng/package.json'), 'utf8'),
+  ) as { version: string };
   await expect(page.locator('.logo__version')).toHaveText(`v${version}`);
 });
 
@@ -1250,7 +1529,10 @@ test('logo mark follows the primary and the favicon follows the picker', async (
   expect(await favicon.getAttribute('href')).toBe('/favicon.svg');
 
   await page.getByRole('button', { name: 'Theme settings' }).click();
-  await page.getByRole('dialog', { name: 'Theme settings' }).getByRole('radio', { name: 'Rose' }).click();
+  await page
+    .getByRole('dialog', { name: 'Theme settings' })
+    .getByRole('radio', { name: 'Rose' })
+    .click();
   await expect.poll(tileFill).not.toBe(before);
   expect(await favicon.getAttribute('href')).toMatch(/^data:image\/svg\+xml,/);
   await page.evaluate(() => localStorage.removeItem('tx-docs-theme'));
@@ -1259,9 +1541,13 @@ test('logo mark follows the primary and the favicon follows the picker', async (
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 760 } });
 
-  test('a side panel without room drops below its element and stays on screen with the arrow on it', async ({ page }) => {
+  test('a side panel without room drops below its element and stays on screen with the arrow on it', async ({
+    page,
+  }) => {
     await page.goto('/components/popover');
-    const trigger = page.locator('popover-arrow-example').getByRole('button', { name: 'right', exact: true });
+    const trigger = page
+      .locator('popover-arrow-example')
+      .getByRole('button', { name: 'right', exact: true });
     await trigger.scrollIntoViewIfNeeded();
     await trigger.click();
     const pane = page.locator('.tx-popover-pane').last();
@@ -1284,7 +1570,10 @@ test.describe('on a phone', () => {
     await trigger.click();
     const pane = page.locator('.tx-popover-pane').last();
     await expect(pane).toBeVisible();
-    const gap = () => Promise.all([pane.boundingBox(), trigger.boundingBox()]).then(([panel, origin]) => Math.round((panel?.y ?? 0) - (origin?.y ?? 0)));
+    const gap = () =>
+      Promise.all([pane.boundingBox(), trigger.boundingBox()]).then(([panel, origin]) =>
+        Math.round((panel?.y ?? 0) - (origin?.y ?? 0)),
+      );
     const opened = await gap();
     await page.mouse.wheel(0, 120);
     await expect.poll(gap).toBe(opened);
@@ -1303,7 +1592,9 @@ test.describe('on a phone', () => {
     await page.goto('/core/overlay');
     const buttons = page.locator('.compass button');
     await expect(buttons).toHaveCount(12);
-    const clipped = await buttons.evaluateAll((elements) => elements.filter((element) => element.scrollWidth > element.clientWidth).length);
+    const clipped = await buttons.evaluateAll(
+      (elements) => elements.filter((element) => element.scrollWidth > element.clientWidth).length,
+    );
     expect(clipped).toBe(0);
   });
 });
@@ -1327,7 +1618,11 @@ test('tag list opens the hidden tags from +N', async ({ page }) => {
   const root = page.locator('tag-list-basic-example tx-tag-list').first();
   await expect(root.locator('tx-tag')).toHaveText(['Travel', 'Photography', 'Mountains', '+3']);
   await root.getByRole('button', { name: '3 more' }).click();
-  await expect(page.locator('.tx-tag-list__popover tx-tag')).toHaveText(['Hiking', 'Gear', 'Autumn']);
+  await expect(page.locator('.tx-tag-list__popover tx-tag')).toHaveText([
+    'Hiking',
+    'Gear',
+    'Autumn',
+  ]);
   await page.keyboard.press('Escape');
   await expect(page.locator('.tx-tag-list__popover')).toHaveCount(0);
   await expect(root.getByRole('button', { name: '3 more' })).toBeFocused();
@@ -1337,7 +1632,8 @@ test('copy buttons turn the copy icon into a check', async ({ page, context }) =
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/components/tag');
   const button = page.locator('tag-copyable-example .tx-tag__copy').first();
-  const opacity = (selector: string) => button.locator(selector).evaluate((element) => getComputedStyle(element).opacity);
+  const opacity = (selector: string) =>
+    button.locator(selector).evaluate((element) => getComputedStyle(element).opacity);
   expect(await opacity('.tx-copy-swap__icon--done')).toBe('0');
   await button.click();
   await expect.poll(() => opacity('.tx-copy-swap__icon--done')).toBe('1');
@@ -1345,35 +1641,51 @@ test('copy buttons turn the copy icon into a check', async ({ page, context }) =
 });
 
 test.describe('overlay arrows', () => {
-  const arrowGeometry = (arrowSelector: string, panelSelector: string) =>
-    async (pane: Locator) =>
-      pane.evaluate(
-        (element, selectors) => {
-          const arrow = element.querySelector(selectors.arrow) as HTMLElement;
-          const panel = element.querySelector(selectors.panel) as HTMLElement;
-          const box = arrow.getBoundingClientRect();
-          const frame = panel.getBoundingClientRect();
-          const radius = parseFloat(getComputedStyle(panel).borderTopLeftRadius);
-          return { center: box.left + box.width / 2, left: frame.left, right: frame.right, radius, size: arrow.offsetWidth };
-        },
-        { arrow: arrowSelector, panel: panelSelector },
-      );
+  const arrowGeometry = (arrowSelector: string, panelSelector: string) => async (pane: Locator) =>
+    pane.evaluate(
+      (element, selectors) => {
+        const arrow = element.querySelector(selectors.arrow) as HTMLElement;
+        const panel = element.querySelector(selectors.panel) as HTMLElement;
+        const box = arrow.getBoundingClientRect();
+        const frame = panel.getBoundingClientRect();
+        const radius = parseFloat(getComputedStyle(panel).borderTopLeftRadius);
+        return {
+          center: box.left + box.width / 2,
+          left: frame.left,
+          right: frame.right,
+          radius,
+          size: arrow.offsetWidth,
+        };
+      },
+      { arrow: arrowSelector, panel: panelSelector },
+    );
 
-  test('the split button menu points its arrow at the menu button, clear of the rounded corner', async ({ page }) => {
+  test('the split button menu points its arrow at the menu button, clear of the rounded corner', async ({
+    page,
+  }) => {
     await page.goto('/components/split-button');
     const button = page.locator('split-button-basic-example .tx-split-button__menu-button');
     await button.click();
-    const pane = page.locator('.tx-overlay-pane').filter({ has: page.locator('.tx-menu-popup') }).last();
+    const pane = page
+      .locator('.tx-overlay-pane')
+      .filter({ has: page.locator('.tx-menu-popup') })
+      .last();
     await expect(pane.getByRole('menu')).toBeVisible();
     const origin = await button.boundingBox();
     const geometry = await arrowGeometry('.tx-menu-popup__arrow', 'tx-menu-list')(pane);
-    expect(Math.abs(geometry.center - ((origin?.x ?? 0) + (origin?.width ?? 0) / 2))).toBeLessThan(1);
-    expect(geometry.right - geometry.center).toBeGreaterThanOrEqual(geometry.radius + geometry.size - 1);
+    expect(Math.abs(geometry.center - ((origin?.x ?? 0) + (origin?.width ?? 0) / 2))).toBeLessThan(
+      1,
+    );
+    expect(geometry.right - geometry.center).toBeGreaterThanOrEqual(
+      geometry.radius + geometry.size - 1,
+    );
     await page.keyboard.press('Escape');
     await expect(button).toBeFocused();
   });
 
-  test('a row action popover next to a small button keeps its arrow off the corner and on the button centre', async ({ page }) => {
+  test('a row action popover next to a small button keeps its arrow off the corner and on the button centre', async ({
+    page,
+  }) => {
     await page.goto('/components/table');
     const more = page.locator('table-row-actions-example .tx-table-actions__more').first();
     await more.scrollIntoViewIfNeeded();
@@ -1382,29 +1694,59 @@ test.describe('overlay arrows', () => {
     await expect(pane.locator('.tx-popover')).toBeVisible();
     const origin = await more.boundingBox();
     const geometry = await arrowGeometry('.tx-popover__arrow', '.tx-popover')(pane);
-    expect(Math.abs(geometry.center - ((origin?.x ?? 0) + (origin?.width ?? 0) / 2))).toBeLessThan(1);
-    expect(geometry.right - geometry.center).toBeGreaterThanOrEqual(geometry.radius + geometry.size - 1);
+    expect(Math.abs(geometry.center - ((origin?.x ?? 0) + (origin?.width ?? 0) / 2))).toBeLessThan(
+      1,
+    );
+    expect(geometry.right - geometry.center).toBeGreaterThanOrEqual(
+      geometry.radius + geometry.size - 1,
+    );
   });
 
   test('a tooltip arrow sits clear of the rounded corner in every placement', async ({ page }) => {
     await page.goto('/components/tooltip');
-    const placements = ['top-start', 'top', 'top-end', 'bottom-start', 'bottom', 'bottom-end', 'left-start', 'left', 'left-end', 'right-start', 'right', 'right-end'];
+    const placements = [
+      'top-start',
+      'top',
+      'top-end',
+      'bottom-start',
+      'bottom',
+      'bottom-end',
+      'left-start',
+      'left',
+      'left-end',
+      'right-start',
+      'right',
+      'right-end',
+    ];
     for (const name of placements) {
-      const origin = page.locator('tooltip-placements-example').getByRole('button', { name, exact: true });
+      const origin = page
+        .locator('tooltip-placements-example')
+        .getByRole('button', { name, exact: true });
       await origin.scrollIntoViewIfNeeded();
       await origin.hover();
       const tooltip = page.locator('tx-tooltip');
       await expect(tooltip).toHaveCount(1);
       const fit = await tooltip.evaluate((element) => {
-        const arrow = (element.querySelector('.tx-tooltip__arrow') as HTMLElement).getBoundingClientRect();
+        const arrow = (
+          element.querySelector('.tx-tooltip__arrow') as HTMLElement
+        ).getBoundingClientRect();
         const body = element.getBoundingClientRect();
-        const radius = Math.min(parseFloat(getComputedStyle(element).borderTopLeftRadius), body.height / 2, body.width / 2);
+        const radius = Math.min(
+          parseFloat(getComputedStyle(element).borderTopLeftRadius),
+          body.height / 2,
+          body.width / 2,
+        );
         const side = element.getAttribute('data-side');
         const across = side === 'top' || side === 'bottom';
-        const center = across ? arrow.left + arrow.width / 2 - body.left : arrow.top + arrow.height / 2 - body.top;
+        const center = across
+          ? arrow.left + arrow.width / 2 - body.left
+          : arrow.top + arrow.height / 2 - body.top;
         const length = across ? body.width : body.height;
         const half = (across ? arrow.width : arrow.height) / 2;
-        return { onStraight: center - half >= radius - 0.5 && center + half <= length - radius + 0.5, middle: Math.abs(center - length / 2) < 0.5 };
+        return {
+          onStraight: center - half >= radius - 0.5 && center + half <= length - radius + 0.5,
+          middle: Math.abs(center - length / 2) < 0.5,
+        };
       });
       expect(fit.onStraight || fit.middle).toBe(true);
       await page.mouse.move(0, 0);

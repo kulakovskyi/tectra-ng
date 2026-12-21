@@ -1,0 +1,1 @@
+`tx-diagram-output` exports the page, the selection or every page as SVG, PNG or JPEG, or prints it. The page and the selection are captured as rendered — the cards below are Angular templates with tags and avatars — in the app colours, light or dark. Select a card and pick Selection to export only it.
