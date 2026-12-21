@@ -68,7 +68,10 @@
         <div class="step__body">
           <h3 class="step__title">Install the package</h3>
           <p class="step__text">{{ m.quickStart.installText }}</p>
-          <docs-code-block [code]="m.quickStart.install" language="bash" label="Terminal" />
+          <div class="command">
+            <docs-code-block [code]="m.quickStart.install" language="bash" label="Terminal" />
+            <docs-copy-button class="command__copy" [text]="m.quickStart.install" label="Copy the install command" />
+          </div>
         </div>
       </li>
       <li class="step">

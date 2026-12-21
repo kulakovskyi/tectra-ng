@@ -63,3 +63,7 @@ import { TxDiagramOutput, captureDiagramViewport, exportDiagramSvg, renderDiagra
 | DIAGRAM_EXPORT_BUILT_IN_TYPES | Node types drawn without an adapter |
 | DIAGRAM_PAPER_A4 | A4 paper, 210 × 297 mm |
 | DIAGRAM_PAPER_LETTER | US Letter paper, 215.9 × 279.4 mm |
+
+## Accessibility
+
+`tx-diagram-output` is made of labelled kit fields and buttons, and reports progress and errors through a polite `status` region. An export never changes the canvas, its selection or its history.

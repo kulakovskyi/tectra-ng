@@ -43,6 +43,11 @@ export const PAGE_META: Record<string, DocPageMeta> = {
     title: 'Angular diagram editor: BPMN, UML, flowcharts and org charts — tectra',
     description: 'Angular diagram library, no dependencies: node templates, ports, routed links, undo, swimlanes, 11 layouts, SVG and PNG export, BPMN XML, UML and ER.',
   },
+  '/code-editor': {
+    name: 'Code editor',
+    title: 'Angular code editor, diff and syntax highlight — tectra',
+    description: 'An Angular code editor for HTML, CSS, TypeScript, JSON and Markdown: token colours, search and replace, a diff view and server-rendered highlight.',
+  },
   '/editor': {
     name: 'Text editor',
     title: 'Angular rich text editor: tables, mentions, AI actions — tectra',

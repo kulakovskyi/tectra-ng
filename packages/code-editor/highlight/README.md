@@ -37,3 +37,7 @@ const lines = highlightCode('const a = 1;', 'javascript');
 | tokenizeLine(mode, text, state) | Tokens of one line with a state carried between lines |
 | getCodeMode(language) | The tokenizer of a language |
 | resolveCodeLanguage(name) | `'js'` → `'javascript'`, `null` for an unknown name |
+
+## Accessibility
+
+The code is a `region` named by `ariaLabel`, so it can be found with landmarks; line numbers and indent guides are hidden from screen readers, which read the code itself.

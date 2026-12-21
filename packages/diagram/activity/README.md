@@ -26,3 +26,7 @@ import { DiagramActivityEditor, createDiagramActivityModule, createDiagramActivi
 | Name | Description |
 |---|---|
 | DIAGRAM_ACTIVITY_MODULE | `uml-activity`, the module id |
+
+## Accessibility
+
+Activity nodes and edges live on the diagram canvas, so they get its keyboard map and names: every node is read by its name, and the glyphs are drawing only. `tx-diagram-notation-inspector` is a labelled group of kit fields and announces its warnings politely.

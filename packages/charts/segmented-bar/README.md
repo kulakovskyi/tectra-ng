@@ -34,3 +34,7 @@ Tones: `primary` (default), `secondary` (the primary colour mixed into the card)
 | Name | Description |
 |---|---|
 | default | Content at the end of the legend row (a total, a link) |
+
+## Accessibility
+
+Without a legend the bar is an `img` whose name lists every part with its value; with a legend the bar is hidden from screen readers and the legend, a `list`, carries the values. While `loading` the bar reports `aria-busy`.

@@ -28,3 +28,7 @@ import { DiagramSequenceEditor, createDiagramSequenceModule, createDiagramSequen
 |---|---|
 | DIAGRAM_SEQUENCE_MODULE | `uml-sequence`, the module id |
 | DIAGRAM_SEQUENCE_LAYOUT | `{ head: 44, top: 88, step: 44, tail: 40, width: 120, gap: 60, bar: 12, margin: 24 }`, layout sizes |
+
+## Accessibility
+
+Participants and messages live on the diagram canvas, so they get its keyboard map and names; the participant glyphs are drawing only. Moving a message lays the page out again in one undo step. `tx-diagram-notation-inspector` is a labelled group of kit fields and announces its warnings politely.

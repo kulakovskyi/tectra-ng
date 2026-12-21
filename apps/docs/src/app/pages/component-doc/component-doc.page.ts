@@ -29,7 +29,7 @@ export default class ComponentDocPage {
   readonly categoryPath = categoryPath;
   readonly module = computed(() => moduleForPath(modulePagePath(this.name())));
   readonly docTabs = computed<TxTabItem[]>(() =>
-    DOC_TABS.map((tab) => ({ value: tab.id, label: tab.label, badge: tab.id === 'features' ? this.doc()?.examples.length : undefined })),
+    DOC_TABS.filter((tab) => this.hasTab(tab.id)).map((tab) => ({ value: tab.id, label: tab.label, badge: tab.id === 'features' ? this.doc()?.examples.length : undefined })),
   );
   importLine = computed(() => {
     const doc = this.doc();
@@ -37,6 +37,17 @@ export default class ComponentDocPage {
   });
   activeTab = linkedSignal<string, DocTab>({ source: this.name, computation: () => 'features' });
   isImportCopied = signal(false);
+
+  hasTab(tab: DocTab): boolean {
+    const doc = this.doc();
+    if (!doc) {
+      return true;
+    }
+    if (tab === 'a11y') {
+      return doc.keyboard.length > 0 || !!doc.accessibilityHtml;
+    }
+    return tab === 'theming' ? doc.tokens.length > 0 : true;
+  }
 
   selectTab(value: TxTabValue): void {
     const tab = DOC_TABS.find((item) => item.id === value);

@@ -74,6 +74,27 @@ export class Task {
   readonly description = new FormControl('', { nonNullable: true, validators: Validators.required });
 }`;
 
+const CODE_QUICK_START = `import { Component, signal } from '@angular/core';
+import { TxCodeEditor } from '@tectra-ng/code-editor';
+
+@Component({
+  selector: 'app-config',
+  imports: [TxCodeEditor],
+  template: \`
+    <tx-code-editor
+      language="json"
+      [(value)]="config"
+      height="320px"
+      lineNumbers
+      search
+      ariaLabel="Config"
+    />
+  \`,
+})
+export class Config {
+  readonly config = signal('{\\n  "replicas": 3\\n}');
+}`;
+
 export const DOC_MODULES: DocModule[] = [
   {
     id: 'diagram',
@@ -280,6 +301,61 @@ export const DOC_MODULES: DocModule[] = [
         { label: 'Editor', page: 'editor' },
         { label: 'Content renderer', page: 'editor-content' },
         { label: 'Showcase', page: 'editor-showcase' },
+      ],
+    },
+  },
+
+  {
+    id: 'code-editor',
+    title: 'Code editor',
+    path: '/code-editor',
+    icon: 'code',
+    packageName: '@tectra-ng/code-editor',
+    tagline: 'Write, review and show code in the kit’s own colours.',
+    lead: 'A code editor for HTML, CSS, JavaScript, TypeScript, JSON and Markdown with syntax colours from the design tokens, line numbers, smart indents, auto-closed brackets and tags, search and replace, and form support — plus a diff view and a static highlight that renders on the server without the engine.',
+    showcase: { page: 'code-editor-showcase', text: 'Six places where code is written and read, built on the same editor. Every one is an ordinary example — open its code from the showcase page.' },
+    groups: [
+      { title: 'See it work', icon: 'play', pages: ['code-editor-showcase'] },
+      { title: 'Code', icon: 'code', pages: ['code-editor', 'code-diff', 'code-highlight'] },
+    ],
+    sections: [
+      {
+        id: 'writing',
+        eyebrow: 'Writing code',
+        title: 'Feels like the editor you already use.',
+        text: 'The keys people expect, six languages with their own tokenizers, and search that knows about whole words and regular expressions.',
+        cards: [
+          { tag: 'Editing', title: 'Smart indents and brackets', text: 'New lines keep the indent, brackets and tags close themselves, Ctrl/⌘+/ comments lines, and Tab indents a selection.', art: 'code-editing', page: 'code-editor' },
+          { tag: 'Languages', title: 'Six languages, one look', text: 'HTML, CSS, JavaScript, TypeScript, JSON and Markdown, coloured by the kit’s own tokenizers.', art: 'code-languages', page: 'code-editor' },
+          { tag: 'Search', title: 'Find and replace', text: 'Ctrl/⌘+F opens search with case, whole word and regular expressions; replace one match or all of them.', art: 'code-search', page: 'code-editor' },
+          { tag: 'Forms', title: 'A form control', text: 'formControl and ngModel, disabled and invalid states, and read-only mode that keeps selection and copy.', art: 'editor-forms', page: 'code-editor' },
+        ],
+      },
+      {
+        id: 'reading',
+        eyebrow: 'Reading code',
+        title: 'Reviews and snippets without the engine.',
+        text: 'Compare two versions, show code on a page that renders on the server, and paint it all with the same tokens.',
+        cards: [
+          { tag: 'Diff', title: 'Inline or side by side', text: 'Added and removed lines with the changed characters inside them; scroll to the first change, edit the new side.', art: 'code-diff', page: 'code-diff' },
+          { tag: 'Highlight', title: 'Static, on the server', text: 'tx-code-highlight shows read-only code with the same colours, rendered on the server and without the editing engine.', art: 'code-highlight', page: 'code-highlight' },
+          { tag: 'Theming', title: 'Syntax colours are tokens', text: 'Keywords, strings, types and comments are design tokens, in light and dark; change them in a preset or per editor.', art: 'code-theme', page: 'code-editor' },
+          { tag: 'Accessibility', title: 'Keyboard first', text: 'A named text area, Escape then Tab to leave the editor, and search that reads its results out.', art: 'a11y', page: 'code-editor' },
+        ],
+      },
+    ],
+    quickStart: {
+      title: 'A code editor on the page in two steps.',
+      install: 'npm install @tectra-ng/code-editor',
+      installText: 'Its own package on the CodeMirror core; tectra-ng does not include it, so apps without code do not carry the engine.',
+      codeTitle: 'Bind it to a signal',
+      codeText: 'Two-way value, a language and a height — line numbers and search are one attribute each.',
+      codeLabel: 'config.ts',
+      code: CODE_QUICK_START,
+      next: [
+        { label: 'Code editor', page: 'code-editor' },
+        { label: 'Code diff', page: 'code-diff' },
+        { label: 'Showcase', page: 'code-editor-showcase' },
       ],
     },
   },

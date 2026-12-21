@@ -35,7 +35,13 @@ export type DocModuleArt =
   | 'editor-forms'
   | 'editor-formats'
   | 'editor-content'
-  | 'editor-ai';
+  | 'editor-ai'
+  | 'code-editing'
+  | 'code-languages'
+  | 'code-search'
+  | 'code-diff'
+  | 'code-highlight'
+  | 'code-theme';
 
 export interface DocModuleGroup {
   title: string;

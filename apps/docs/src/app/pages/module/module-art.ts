@@ -368,16 +368,16 @@ import { DocModuleArt } from '../../types/module.interface';
           <svg:rect class="soft" x="196" y="114" width="28" height="5" rx="2.5" />
         }
         @case ('editor-formats') {
-          <svg:rect class="panel" x="12" y="14" width="96" height="104" rx="8" />
-          <svg:rect class="panel" x="132" y="14" width="96" height="104" rx="8" />
-          <svg:text class="code-text" x="20" y="34">&lt;h2&gt;</svg:text>
-          <svg:text class="code-text" x="20" y="52">&lt;p&gt;&lt;strong&gt;</svg:text>
-          <svg:text class="code-text" x="20" y="70">&lt;ul&gt;&lt;li&gt;</svg:text>
-          <svg:text class="code-text accent-text" x="140" y="34">ql-size</svg:text>
-          <svg:text class="code-text accent-text" x="140" y="52">data-list</svg:text>
-          <svg:text class="code-text accent-text" x="140" y="70">ql-align</svg:text>
-          <svg:path class="line accent" d="M110 92 H130 M124 86 L130 92 L124 98" />
-          <svg:path class="line" d="M130 106 H110 M116 100 L110 106 L116 112" />
+          <svg:rect class="panel" x="12" y="16" width="88" height="100" rx="8" />
+          <svg:rect class="panel" x="140" y="16" width="88" height="100" rx="8" />
+          <svg:text class="code-text" x="20" y="38">&lt;h2&gt;</svg:text>
+          <svg:text class="code-text" x="20" y="56">&lt;strong&gt;</svg:text>
+          <svg:text class="code-text" x="20" y="74">&lt;ul&gt;&lt;li&gt;</svg:text>
+          <svg:text class="code-text accent-text" x="148" y="38">ql-size</svg:text>
+          <svg:text class="code-text accent-text" x="148" y="56">data-list</svg:text>
+          <svg:text class="code-text accent-text" x="148" y="74">ql-align</svg:text>
+          <svg:path class="line accent" d="M108 58 H132 M126 52 L132 58 L126 64" />
+          <svg:path class="line" d="M132 76 H108 M114 70 L108 76 L114 82" />
         }
         @case ('editor-content') {
           <svg:rect class="panel" x="10" y="12" width="220" height="108" rx="10" />
@@ -401,6 +401,87 @@ import { DocModuleArt } from '../../types/module.interface';
           <svg:rect class="soft" x="16" y="96" width="150" height="6" rx="3" />
           <svg:rect class="tool tool--on" x="16" y="110" width="40" height="12" rx="4" />
           <svg:rect class="tool" x="62" y="110" width="40" height="12" rx="4" />
+        }
+        @case ('code-editing') {
+          <svg:rect class="panel" x="10" y="12" width="220" height="108" rx="10" />
+          @for (row of lines; track row) {
+            <svg:rect class="soft" x="18" [attr.y]="24 + row * 14" width="10" height="5" rx="2.5" />
+          }
+          <svg:path class="line-soft" d="M36 18 V114 M52 38 V100" />
+          <svg:rect class="kw" x="44" y="24" width="28" height="5" rx="2.5" />
+          <svg:rect class="ty" x="76" y="24" width="40" height="5" rx="2.5" />
+          <svg:rect class="soft" x="58" y="38" width="44" height="5" rx="2.5" />
+          <svg:rect class="st" x="106" y="38" width="50" height="5" rx="2.5" />
+          <svg:rect class="kw" x="58" y="52" width="22" height="5" rx="2.5" />
+          <svg:rect class="soft" x="84" y="52" width="60" height="5" rx="2.5" />
+          <svg:rect class="selection" x="56" y="64" width="110" height="11" rx="2" />
+          <svg:rect class="soft" x="58" y="67" width="72" height="5" rx="2.5" />
+          <svg:rect class="cursor" x="134" y="64" width="2" height="12" />
+          <svg:rect class="soft" x="58" y="80" width="40" height="5" rx="2.5" />
+          <svg:rect class="soft" x="44" y="94" width="12" height="5" rx="2.5" />
+        }
+        @case ('code-languages') {
+          @for (tab of langs; track tab.label; let index = $index) {
+            <svg:rect [class]="index === 2 ? 'panel accent' : 'panel'" [attr.x]="12 + index * 55" y="14" width="50" height="20" rx="6" />
+            <svg:text [class]="index === 2 ? 'code-text accent-text tab-text' : 'code-text tab-text'" [attr.x]="37 + index * 55" y="27">{{ tab.label }}</svg:text>
+          }
+          <svg:rect class="panel" x="12" y="40" width="215" height="80" rx="8" />
+          <svg:rect class="kw" x="24" y="52" width="40" height="5" rx="2.5" />
+          <svg:rect class="ty" x="68" y="52" width="46" height="5" rx="2.5" />
+          <svg:rect class="soft" x="36" y="66" width="60" height="5" rx="2.5" />
+          <svg:rect class="st" x="100" y="66" width="70" height="5" rx="2.5" />
+          <svg:rect class="cm" x="36" y="80" width="110" height="5" rx="2.5" />
+          <svg:rect class="kw" x="36" y="94" width="30" height="5" rx="2.5" />
+          <svg:rect class="soft" x="70" y="94" width="50" height="5" rx="2.5" />
+        }
+        @case ('code-search') {
+          <svg:rect class="panel" x="10" y="12" width="220" height="108" rx="10" />
+          <svg:rect class="panel accent" x="118" y="20" width="104" height="22" rx="6" />
+          <svg:rect class="soft" x="126" y="28" width="44" height="6" rx="3" />
+          <svg:rect class="tool" x="190" y="26" width="10" height="10" rx="2" />
+          <svg:rect class="tool tool--on" x="204" y="26" width="10" height="10" rx="2" />
+          @for (row of lines; track row) {
+            <svg:rect class="soft" x="22" [attr.y]="54 + row * 11" [attr.width]="80 + ((row * 37) % 90)" height="5" rx="2.5" />
+          }
+          <svg:rect class="match" x="60" y="62" width="34" height="9" rx="2" />
+          <svg:rect class="match match--on" x="44" y="84" width="34" height="9" rx="2" />
+          <svg:rect class="match" x="96" y="106" width="34" height="9" rx="2" />
+        }
+        @case ('code-diff') {
+          <svg:rect class="panel" x="10" y="12" width="106" height="108" rx="8" />
+          <svg:rect class="panel" x="124" y="12" width="106" height="108" rx="8" />
+          @for (row of lines; track row) {
+            <svg:rect [class]="row === 2 || row === 3 ? 'removed' : 'transparent'" x="10" [attr.y]="20 + row * 14" width="106" height="12" />
+            <svg:rect [class]="row === 2 || row === 3 || row === 4 ? 'added' : 'transparent'" x="124" [attr.y]="20 + row * 14" width="106" height="12" />
+            <svg:rect class="soft" x="18" [attr.y]="24 + row * 14" [attr.width]="40 + ((row * 23) % 44)" height="4" rx="2" />
+            <svg:rect class="soft" x="132" [attr.y]="24 + row * 14" [attr.width]="44 + ((row * 31) % 44)" height="4" rx="2" />
+          }
+        }
+        @case ('code-highlight') {
+          <svg:rect class="panel" x="10" y="12" width="220" height="108" rx="10" />
+          <svg:rect class="chip-on" x="164" y="20" width="56" height="16" rx="8" />
+          <svg:text class="code-text accent-text tab-text" x="192" y="31">SSR</svg:text>
+          <svg:rect class="kw" x="22" y="26" width="30" height="5" rx="2.5" />
+          <svg:rect class="ty" x="56" y="26" width="44" height="5" rx="2.5" />
+          <svg:rect class="soft" x="34" y="42" width="54" height="5" rx="2.5" />
+          <svg:rect class="st" x="92" y="42" width="60" height="5" rx="2.5" />
+          <svg:rect class="kw" x="34" y="58" width="24" height="5" rx="2.5" />
+          <svg:rect class="soft" x="62" y="58" width="80" height="5" rx="2.5" />
+          <svg:rect class="cm" x="34" y="74" width="120" height="5" rx="2.5" />
+          <svg:rect class="soft" x="34" y="90" width="64" height="5" rx="2.5" />
+          <svg:rect class="soft" x="22" y="106" width="12" height="5" rx="2.5" />
+        }
+        @case ('code-theme') {
+          <svg:rect class="panel" x="12" y="14" width="102" height="104" rx="10" />
+          <svg:rect class="panel dark-panel" x="126" y="14" width="102" height="104" rx="10" />
+          @for (row of rows; track row) {
+            <svg:rect class="kw" x="24" [attr.y]="30 + row * 26" width="22" height="6" rx="3" />
+            <svg:rect class="st" x="50" [attr.y]="30 + row * 26" width="34" height="6" rx="3" />
+            <svg:rect class="cm" x="24" [attr.y]="42 + row * 26" width="60" height="5" rx="2.5" />
+            <svg:rect class="kw bright-kw" x="138" [attr.y]="30 + row * 26" width="22" height="6" rx="3" />
+            <svg:rect class="st bright-st" x="164" [attr.y]="30 + row * 26" width="34" height="6" rx="3" />
+            <svg:rect class="cm" x="138" [attr.y]="42 + row * 26" width="60" height="5" rx="2.5" />
+          }
         }
       }
     </svg>
@@ -674,6 +755,42 @@ import { DocModuleArt } from '../../types/module.interface';
     .spark {
       fill: var(--tx-primary-base);
     }
+    .kw {
+      fill: color-mix(in srgb, var(--tx-help-base) 80%, transparent);
+    }
+    .ty {
+      fill: color-mix(in srgb, var(--tx-info-base) 80%, transparent);
+    }
+    .st {
+      fill: color-mix(in srgb, var(--tx-warn-base) 75%, transparent);
+    }
+    .cm {
+      fill: color-mix(in srgb, var(--tx-success-base) 55%, transparent);
+    }
+    .bright-kw {
+      fill: color-mix(in srgb, var(--tx-help-base) 60%, var(--tx-surface-0));
+    }
+    .bright-st {
+      fill: color-mix(in srgb, var(--tx-warn-base) 60%, var(--tx-surface-0));
+    }
+    .cursor {
+      fill: var(--tx-primary-base);
+    }
+    .tab-text {
+      text-anchor: middle;
+    }
+    .match {
+      fill: color-mix(in srgb, var(--tx-warn-base, var(--tx-primary-base)) 30%, transparent);
+    }
+    .match--on {
+      fill: color-mix(in srgb, var(--tx-warn-base, var(--tx-primary-base)) 60%, transparent);
+    }
+    .removed {
+      fill: color-mix(in srgb, var(--tx-danger-base, var(--tx-text-muted)) 16%, transparent);
+    }
+    .added {
+      fill: color-mix(in srgb, var(--tx-success-base, var(--tx-primary-base)) 18%, transparent);
+    }
     .accent-head {
       fill: color-mix(in srgb, var(--tx-primary-base) 18%, transparent);
     }
@@ -689,6 +806,8 @@ export class DocsModuleArt {
   readonly bars = [0, 1, 2, 3, 4, 5];
   readonly tools = [0, 1, 2, 3, 4, 5, 6, 7];
   readonly four = [0, 1, 2, 3];
+  readonly lines = [0, 1, 2, 3, 4, 5];
+  readonly langs = [{ label: 'html' }, { label: 'css' }, { label: 'ts' }, { label: 'json' }];
   readonly candles = [
     { x: 30, high: 52, low: 96, top: 60, height: 26, up: true, volume: 10 },
     { x: 56, high: 40, low: 82, top: 48, height: 24, up: true, volume: 14 },

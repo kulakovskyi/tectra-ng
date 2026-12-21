@@ -21,6 +21,7 @@ const pages = [
   { title: 'All components', path: '/components', text: 'every component by category, with a link to each category page' },
   { title: 'Theming', path: '/theming', text: 'design tokens, presets, light and dark mode, theme designer' },
   { title: 'Icons', path: '/icons', text: 'the icon set and TxIcon' },
+  { title: 'Code editor', path: '/code-editor', text: 'the code editor module: six languages, search and replace, form control, diff and static highlight' },
   { title: 'Text editor', path: '/editor', text: 'the rich text editor module: toolbars, menus, tables, mentions, forms, HTML or Quill markup, renderer and AI actions' },
   { title: 'Charts', path: '/charts', text: 'the charts module: 23 SVG charts, shared axes, legend, tooltip, annotations, zoom and downloads' },
   { title: 'Diagram', path: '/diagram', text: 'the diagram module: canvas, editing, editor parts, layouts, export and five notations' },

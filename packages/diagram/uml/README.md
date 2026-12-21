@@ -28,3 +28,7 @@ import { DiagramUmlEditor, createDiagramUmlModule, createDiagramUmlNotation } fr
 |---|---|
 | DIAGRAM_UML_MODULE | `uml-class`, the module id |
 | DIAGRAM_UML_CLASSIFIER | `uml-classifier`, the node type of classifiers |
+
+## Accessibility
+
+Classifiers live on the diagram canvas, so they get its keyboard map and names; attributes and operations are part of the node's text. `tx-diagram-notation-inspector` is a labelled group of kit fields and announces its warnings politely.

@@ -50,3 +50,7 @@ With a `logo` the dots under it are left out and the error correction goes up to
 | toDataUrl(format, pixelSize) | The image as a data URL |
 | toSvgString() | A standalone SVG with the colours resolved |
 | matrix | Signal: the encoded matrix, or `null` |
+
+## Accessibility
+
+The code is an `img` named by `label` — say what scanning it does, not that it is a QR code. A code that cannot be drawn shows its error in an `alert`. Keep the link or text it encodes next to it for people who cannot scan.

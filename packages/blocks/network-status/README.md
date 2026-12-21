@@ -48,3 +48,7 @@ While the pill is shown the body gets the `bodyClass` class (`tx-offline`), e.g.
 | TxNetworkService.markOffline() | Sets the state to `offline`, e.g. after requests failed |
 | TxNetworkService.markOnline() | Sets `restored` when it was `offline`, then `online` after `restoredDuration` |
 | TxNetworkService.restoredDuration | Signal: how long `restored` lasts, in ms; the `restoredDuration` input of the pill sets it |
+
+## Accessibility
+
+Changes are announced through a polite `status` live region, so going offline or back online is read out without moving focus. The icon is decorative; the text says what happened.

@@ -18,3 +18,7 @@ A hint under an email field: completes your own domain (`olena` → `olena@examp
 | Name | Description |
 |---|---|
 | applied | The hint was used: the suggested address |
+
+## Accessibility
+
+The suggestion is a `status` region, so "Did you mean …?" is read out when it appears; accepting it is an ordinary button. It does not animate when the system asks for reduced motion.

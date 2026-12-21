@@ -29,3 +29,7 @@ Only a mouse tilts it — touch and pens leave it still, and so does reduced mot
 | Name | Description |
 |---|---|
 | reset() | Puts the content straight again |
+
+## Accessibility
+
+The effect follows a mouse pointer only; touch, pen and keyboard users see the element as it is, and it stays off when the system asks for reduced motion. It adds no roles and no tab stops, so the element keeps its own meaning.

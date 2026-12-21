@@ -39,3 +39,7 @@ import { TxDiagramPalette, createDiagramLibraries, createDiagramLibraryPalette, 
 |---|---|
 | DIAGRAM_PALETTE_LIMITS | `{ textLength: 8000000, items: 512, definitions: 256, pageSize: 64, queryLength: 256 }` |
 | DIAGRAM_PALETTE_FORMAT | `tectra.diagram.palette`, the format tag of palette text |
+
+## Accessibility
+
+In `tx-diagram-palette` a click or Enter places an item in the middle of the view, so nothing needs a drag; dragging places it where you drop it. The search field is labelled and the number of matches is announced politely.

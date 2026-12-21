@@ -18,3 +18,7 @@ Marks every match of a search in a text — ignoring case and accents, for one o
 | pt | Classes and styles of the parts: `root`, `mark` |
 | ptOptions | How `pt` merges with the global pass-through |
 | unstyled | Removes the tectra styles |
+
+## Accessibility
+
+Matches are wrapped in `mark`, so they keep their meaning without relying on colour, and the text reads as one sentence.

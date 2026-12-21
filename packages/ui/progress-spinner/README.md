@@ -20,3 +20,7 @@ A spinning circle while something loads and its length is unknown. A busy `progr
 | pt | Classes and styles of the parts: `root`, `svg`, `track`, `circle` |
 | ptOptions | How `pt` merges with the global pass-through |
 | unstyled | Removes the tectra styles |
+
+## Accessibility
+
+The spinner is a busy `progressbar` named by `ariaLabel` ("Loading" by default); the drawing itself is hidden. It turns more slowly when the system asks for reduced motion.

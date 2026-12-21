@@ -27,3 +27,7 @@ import { DiagramErEditor, createDiagramErModule, createDiagramErNotation } from 
 |---|---|
 | DIAGRAM_ER_MODULE | `er`, the module id |
 | DIAGRAM_ER_ENTITY | `er-entity`, the node type of entities |
+
+## Accessibility
+
+Entities live on the diagram canvas, so they get its keyboard map and names; field rows are part of the node's text. `tx-diagram-notation-inspector` is a labelled group of kit fields and announces its warnings politely.

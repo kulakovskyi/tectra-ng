@@ -30,3 +30,7 @@ Shows how far a task got — a known percentage, or a moving bar while the lengt
 | Name | Description |
 |---|---|
 | txProgressBarValue | `<ng-template txProgressBarValue let-value let-percent="percent">` — own label |
+
+## Accessibility
+
+The bar is a `progressbar` with its value, minimum and maximum; the indeterminate mode reports `aria-busy`. Name it with `ariaLabel` or `ariaLabelledBy` — the default name is "Loading". The value text on the bar is hidden because the role already carries it.

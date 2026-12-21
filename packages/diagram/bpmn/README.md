@@ -27,3 +27,7 @@ import { DiagramBpmnEditor, createDiagramBpmnModule, createDiagramBpmnNotation }
 |---|---|
 | DIAGRAM_BPMN_MODULE | `bpmn`, the module id |
 | DIAGRAM_BPMN_SIZES | Default sizes: task 120 × 80, event 36, gateway 50, expanded subprocess 360 × 200 … |
+
+## Accessibility
+
+BPMN elements live on the diagram canvas, so they get its keyboard map and names: every element is read by its name, and the task and event glyphs are drawing only. `tx-diagram-notation-inspector` is a labelled group of kit fields and announces its warnings politely.

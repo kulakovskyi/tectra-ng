@@ -41,3 +41,7 @@ The layouts, the controller and the executors come from `@tectra-ng/diagram/layo
 | Name | Description |
 |---|---|
 | TX_DIAGRAM_LAYOUT_CHOICES | Default `providers` of `tx-diagram-layout-settings` |
+
+## Accessibility
+
+A layout is one undo step and leaves focus where it was. `tx-diagram-layout-settings` is made of labelled kit fields and reports running, done and failed through a polite `status` region.

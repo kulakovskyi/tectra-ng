@@ -25,3 +25,7 @@ A grey placeholder in the shape of content that is still loading — a line, a b
 | pt | Classes and styles of the parts: `root`, `line`; table: `root`, `header`, `row`, `cell` |
 | ptOptions | How `pt` merges with the global pass-through |
 | unstyled | Removes the tectra styles |
+
+## Accessibility
+
+Placeholders are `aria-hidden`: mark the region that is loading with `aria-busy` and announce the result once the content arrives.

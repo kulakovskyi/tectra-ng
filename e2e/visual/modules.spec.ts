@@ -71,6 +71,24 @@ test.describe('module pages', () => {
     await expect(comments.locator('.comment').last()).toContainText('Looks good to me');
   });
 
+  test('the code editor module previews the playground', async ({ page }) => {
+    await page.goto('/code-editor');
+    const stage = page.locator('.stage');
+    await expect(stage.locator('code-editor-showcase-playground-example .preview')).toBeVisible();
+    await expect.poll(() => stage.locator('code-editor-showcase-playground-example .preview').evaluate((element) => element.shadowRoot?.textContent ?? '')).toContain('Quarterly report');
+    await stage.getByRole('tab', { name: 'Config', exact: true }).click();
+    await expect(stage.locator('code-editor-showcase-config-example tx-tag')).toHaveCount(4);
+  });
+
+  test('hides empty tabs and shows accessibility notes', async ({ page }) => {
+    await page.goto('/components/stop-propagation');
+    await expect(page.getByRole('tab', { name: 'Accessibility' })).toHaveCount(0);
+    await expect(page.getByRole('tab', { name: 'Theming' })).toHaveCount(0);
+    await page.goto('/components/progress-bar');
+    await page.getByRole('tab', { name: 'Accessibility' }).click();
+    await expect(page.locator('docs-a11y-tab')).toContainText('progressbar');
+  });
+
   test('search still finds the pages of a module', async ({ page }) => {
     await page.goto('/components/button');
     await page.getByRole('searchbox', { name: 'Search docs' }).fill('sequence');
