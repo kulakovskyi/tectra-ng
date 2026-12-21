@@ -626,4 +626,38 @@ test.describe('diagram canvas', () => {
     await expect(target).toHaveAttribute('data-selected', 'true');
     await touch.close();
   });
+
+  test('runs the showcase demos', async ({ page }) => {
+    await page.goto('/components/diagram-showcase');
+    const demo = (id: string) => page.locator(`diagram-showcase-${id}-example`);
+
+    const studio = demo('automation-studio');
+    await studio.getByRole('button', { name: 'Personal plan', exact: true }).click();
+    await expect(studio.locator('[data-node-id="solo"]')).toHaveAttribute('data-selected', 'true');
+    await expect(studio.getByRole('button', { name: 'Add step' })).toBeEnabled();
+
+    const team = demo('team-map');
+    await team.getByText('Engineering', { exact: true }).first().click();
+    await expect(team.locator('[data-node-id="lu"] .card')).toHaveClass(/dim/);
+    await team.locator('[data-node-id="tom"]').click();
+    await expect(team.getByRole('status')).toContainText('Tom Ricci → Ivo Brandt → Maya Ortiz');
+
+    const system = demo('system-architecture');
+    await system.getByRole('button', { name: 'Auto arrange' }).click();
+    await expect(system.getByRole('button', { name: 'Undo' })).toBeEnabled();
+
+    const walk = demo('process-walkthrough');
+    await walk.getByText('Needs review', { exact: true }).first().click();
+    await walk.getByRole('button', { name: 'Step', exact: true }).click();
+    await walk.getByRole('button', { name: '4 · Contact customer' }).click();
+    await expect(walk.getByRole('status')).toHaveText('Step 4 of 5: Contact customer');
+    await expect(walk.locator('[data-node-id="contact"]')).toHaveAttribute('data-selected', 'true');
+
+    const planner = demo('delivery-planner');
+    await expect(planner.getByRole('status')).toContainText('Release on day 12');
+    await planner.getByRole('button', { name: 'Delay interface by 2 days' }).click();
+    await expect(planner.getByRole('status')).toContainText('Release on day 14');
+    await planner.getByRole('button', { name: 'Undo' }).click();
+    await expect(planner.getByRole('status')).toContainText('Release on day 12');
+  });
 });

@@ -190,5 +190,48 @@
       "ui-button",
       "ui-input"
     ]
+  },
+  "diagram": {
+    "what": "TxDiagram with its canvas",
+    "kitBytes": 334000,
+    "entryPoints": [
+      "core-config",
+      "core-i18n",
+      "core-utils",
+      "diagram",
+      "diagram-model",
+      "icons",
+      "themes",
+      "tokens"
+    ]
+  },
+  "diagram-editor": {
+    "what": "TxDiagram with the editor shell, inspector and pages",
+    "kitBytes": 701000,
+    "entryPoints": [
+      "core-a11y",
+      "core-config",
+      "core-fluid",
+      "core-forms",
+      "core-i18n",
+      "core-overlay",
+      "core-ripple",
+      "core-styles",
+      "core-utils",
+      "diagram",
+      "diagram-editor",
+      "diagram-model",
+      "icons",
+      "themes",
+      "tokens",
+      "ui-badge",
+      "ui-button",
+      "ui-input",
+      "ui-input-number",
+      "ui-select",
+      "ui-select-button",
+      "ui-skeleton",
+      "ui-tooltip"
+    ]
   }
 }

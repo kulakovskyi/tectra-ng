@@ -1,0 +1,1 @@
+A workflow studio: trigger, condition, actions and outcomes as cards with their own template, curved connections with editable labels. Trace a journey to light up its path, add a step after the selected card, undo anything.
