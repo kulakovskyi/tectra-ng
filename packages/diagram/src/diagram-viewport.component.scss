@@ -849,3 +849,54 @@
     transition: none !important;
   }
 }
+
+@media (forced-colors: active) {
+  .tx-diagram-viewport[data-styled] {
+    .tx-diagram-node-shape :is(rect, ellipse, polygon) {
+      fill: Canvas;
+      stroke: CanvasText;
+    }
+
+    .tx-diagram-symbol {
+      color: CanvasText;
+    }
+
+    .tx-diagram-connector-path,
+    .tx-diagram-connector-marker {
+      stroke: CanvasText;
+    }
+
+    .tx-diagram-connector-marker[data-paint='fill'] {
+      fill: CanvasText;
+    }
+
+    .tx-diagram-connector[data-selected='true'] .tx-diagram-connector-path,
+    .tx-diagram-node[data-selected='true'] .tx-diagram-node-shape :is(rect, ellipse, polygon) {
+      stroke: Highlight;
+    }
+
+    .tx-diagram-label,
+    .tx-diagram-connector-label,
+    .tx-diagram-compartment-row,
+    .tx-diagram-compartment-title {
+      color: CanvasText;
+      forced-color-adjust: none;
+    }
+
+    .tx-diagram-frame-outline polygon {
+      stroke: Highlight;
+    }
+
+    .tx-diagram-handle {
+      border-color: Highlight;
+      background: Canvas;
+    }
+
+    &:focus-visible,
+    .tx-diagram-node[data-focused],
+    .tx-diagram-connector[data-focused] {
+      outline: 2px solid Highlight;
+    }
+  }
+}
+

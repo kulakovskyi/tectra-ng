@@ -469,6 +469,11 @@ export class TxDiagramInput {
         if (event.key === 'Enter' && this.connectKey(session)) {
           break;
         }
+        if (event.key === 'Enter' && session.state.drawing) {
+          const { width, height } = session.state.size;
+          this.placeDrawing(session, session.screenToWorld({ x: width / 2, y: height / 2 }));
+          break;
+        }
         if (!session.state.focusedId) {
           handled = event.key === 'Enter';
           if (handled) {
@@ -632,12 +637,16 @@ export class TxDiagramInput {
   private finishDraw(session: DiagramSession, gesture: Extract<Gesture, { kind: 'draw' }>): void {
     this.host.setDraft(null);
     this.host.setGuides([]);
+    this.placeDrawing(session, gesture.start, gesture.rect && gesture.rect.width >= 4 && gesture.rect.height >= 4 ? gesture.rect : null);
+  }
+
+  private placeDrawing(session: DiagramSession, at: DiagramPoint, rect: DiagramBounds | null = null): void {
     const spec = session.state.drawing;
     const editor = this.host.editor();
     if (!spec || !editor) {
       return;
     }
-    const bounds = gesture.rect && gesture.rect.width >= 4 && gesture.rect.height >= 4 ? gesture.rect : drawingBoundsAt(spec.type, gesture.start);
+    const bounds = rect ?? drawingBoundsAt(spec.type, at);
     const result = editor.draw(spec, bounds);
     const id = result.createdIds[0];
     if (id) {

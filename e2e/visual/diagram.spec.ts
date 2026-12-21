@@ -595,4 +595,35 @@ test.describe('diagram canvas', () => {
     await root.getByRole('button', { name: 'Undo' }).click();
     await expect(root.locator('[data-node-id="review"] .tx-diagram-label')).toHaveText('Review request');
   });
+
+  test('keeps the canvas usable with forced colours, touch and the keyboard alone', async ({ page, browser }) => {
+    await page.emulateMedia({ forcedColors: 'active' });
+    await page.goto('/components/diagram');
+    const basic = page.locator('docs-example-frame').first().locator('tx-diagram-viewport');
+    await basic.scrollIntoViewIfNeeded();
+    const path = basic.locator('.tx-diagram-connector-path').first();
+    await expect.poll(() => path.evaluate((element) => getComputedStyle(element).stroke)).not.toBe('none');
+    expect(await basic.ariaSnapshot()).toContain('group');
+
+    const editing = page.locator('diagram-editing-example');
+    await editing.locator('tx-diagram-viewport').scrollIntoViewIfNeeded();
+    const nodes = await editing.locator('tx-diagram-node').count();
+    await editing.getByText('Rectangle', { exact: true }).click();
+    await editing.locator('tx-diagram-viewport').focus();
+    await page.keyboard.press('Enter');
+    await expect(editing.locator('tx-diagram-node')).toHaveCount(nodes + 1);
+
+    const touch = await browser.newContext({ hasTouch: true, viewport: { width: 1280, height: 800 } });
+    const tablet = await touch.newPage();
+    await tablet.goto(page.url());
+    const target = tablet.locator('diagram-editing-example [data-node-id="plan"]');
+    await target.scrollIntoViewIfNeeded();
+    const box = await target.boundingBox();
+    if (!box) {
+      throw new Error('node');
+    }
+    await tablet.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(target).toHaveAttribute('data-selected', 'true');
+    await touch.close();
+  });
 });

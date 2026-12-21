@@ -190,10 +190,10 @@ Done 2026-12-20: diagram tokens (`diagram.tokens.ts`, light / dark), `tx-diagram
 - [x] BPMN XML: own hardened parser (no DTD / entities, caps), reader / writer with DI, identity map, diagnostics, import preview and accept as one undo entry
 - [x] Activity: actions and control flow, decisions / forks / joins, object nodes and pins, partitions (swimlanes), accept / send, structured nodes and exception handlers
 
-## 15.19 Accessibility and locale ⬜
+## 15.19 Accessibility and locale 🟡
 
-- [ ] Checks the reference leaves unverified become our acceptance tests: VoiceOver on macOS / iOS, touch and pen on the iOS Simulator, IME input in labels and fields, forced colours
-- [ ] Keyboard alternative for every pointer gesture, named port buttons, roving focus, generated phrases overridable per root (`text`), `ua` translations, RTL shell, axe clean in light / dark and every style
+- [ ] Checks the reference leaves unverified become our acceptance tests: VoiceOver on macOS / iOS, touch and pen on the iOS Simulator, IME input in labels and fields, forced colours — automated now: forced colours (system colours, e2e with emulation), touch taps (e2e with a touch screen), IME composition kept out of label commits, the accessibility tree; still manual: VoiceOver and the iOS Simulator (no simulator on the build machine yet)
+- [x] Keyboard alternative for every pointer gesture (drawing tools place with Enter), named port buttons, roving focus, generated phrases overridable per root (`text`), `ua` translations, RTL shell, axe clean in light / dark and every style
 
 ## 15.20 Showcase ⬜
 

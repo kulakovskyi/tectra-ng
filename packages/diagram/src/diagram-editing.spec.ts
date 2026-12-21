@@ -39,6 +39,18 @@ function render() {
 const key = (name: string, extra: Partial<KeyboardEvent> = {}) => new KeyboardEvent('keydown', { key: name, bubbles: true, ...extra });
 
 describe('diagram editing UI', () => {
+  it('places a node of the drawing tool with Enter', () => {
+    const { fixture, host, element } = render();
+    const session = host.diagram().session();
+    session?.resize(400, 300);
+    session?.setDrawingTool({ type: 'rectangle' });
+    const before = host.diagram().model()?.nodes.length ?? 0;
+    element.querySelector('tx-diagram-viewport')?.dispatchEvent(key('Enter'));
+    fixture.detectChanges();
+    expect(host.diagram().model()?.nodes.length).toBe(before + 1);
+    expect(session?.state.selectedIds).toHaveLength(1);
+  });
+
   it('shows handles for one node, a frame with rotation for several, nothing when read-only', () => {
     const { fixture, host, all } = render();
     host.diagram().session()?.select(['a']);

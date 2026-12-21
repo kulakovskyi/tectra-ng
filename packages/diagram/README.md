@@ -167,6 +167,7 @@ Its own package — `tectra-ng` does not include it yet.
 | Arrow keys on a lane grip | Moves the lane one place |
 | F2 / Enter on a focused item | Edits its text in place (Enter saves, Shift + Enter adds a line, Escape cancels) |
 | Enter / Space on a handle | Resizes by 10% from that corner, or turns by 15° |
+| Enter with a drawing tool | Places a node of the default size in the middle of the visible area |
 | C | Turns the Connect tool on or off |
 | Enter with the Connect tool | Starts a connection at the focused node; arrows pick the target, Enter ends it, Escape cancels |
 | Enter / Space on a port button | Starts a connection at that port, or ends the one in progress there |
@@ -174,6 +175,8 @@ Its own package — `tectra-ng` does not include it yet.
 | Delete / Backspace on a bend | Removes the bend |
 | Enter / Space on an end handle | Starts moving that end; Enter on a node or a port button ends it |
 | Enter / Space on a plus handle | Adds a bend there |
+
+Forced colours (Windows high contrast): shapes, lines, labels, selection and focus switch to the system colours.
 
 Pointer: click selects, Shift / Ctrl / ⌘ + click toggles, dragging on empty canvas draws a selection rectangle (touch pans instead), the middle button or the Pan tool pans, the wheel pans and Ctrl / ⌘ + wheel or a pinch zooms at the pointer. Dragging a selected item moves the selection (snapping to the grid and to other items, with guides), a corner handle resizes it (Shift keeps the ratio), the round handle turns it (Shift steps by 15°), a double-click edits its text; with a drawing tool, dragging draws a node and a click places one of the default size.
 
