@@ -27,14 +27,16 @@ export default class DocsModulePage {
 
   readonly module = input.required<string>();
   readonly entry = computed(() => DOC_MODULES.find((candidate) => candidate.id === this.module()) ?? null);
-  readonly showcase = signal<DocComponent | null>(null);
+  readonly demos = signal<{ key: string; label: string; doc: DocComponent; example: DocExample }[]>([]);
   readonly active = signal<string | null>(null);
   readonly component = signal<Type<unknown> | null>(null);
   readonly pagePath = modulePagePath;
   readonly pageTitle = pageTitle;
 
-  readonly demoTabs = computed<TxTabItem[]>(() => (this.showcase()?.examples ?? []).map((example) => ({ value: example.id, label: example.title })));
-  readonly example = computed<DocExample | null>(() => this.showcase()?.examples.find((entry) => entry.id === this.active()) ?? null);
+  readonly demoTabs = computed<TxTabItem[]>(() => this.demos().map((demo) => ({ value: demo.key, label: demo.label })));
+  readonly current = computed(() => this.demos().find((demo) => demo.key === this.active()) ?? null);
+  readonly example = computed<DocExample | null>(() => this.current()?.example ?? null);
+  readonly currentPage = computed(() => this.current()?.doc.name ?? this.entry()?.showcase.page ?? '');
   readonly pages = computed(() =>
     (this.entry()?.groups ?? []).map((group) => ({
       title: group.title,
@@ -45,31 +47,38 @@ export default class DocsModulePage {
   constructor() {
     effect(() => {
       const module = this.entry();
-      const entry = module && DOC_COMPONENTS.find((component) => component.name === module.showcase.page);
-      this.showcase.set(null);
+      this.demos.set([]);
       this.component.set(null);
-      if (entry) {
-        entry.load().then((doc) => {
-          this.showcase.set(doc);
-          this.active.set(doc.examples[0]?.id ?? null);
-        });
+      if (!module) {
+        return;
       }
+      const wanted = module.showcase.demos ?? [{ page: module.showcase.page, example: '' }];
+      const names = [...new Set(wanted.map((demo) => demo.page))];
+      Promise.all(names.map((name) => DOC_COMPONENTS.find((component) => component.name === name)?.load() ?? Promise.resolve(null))).then((docs) => {
+        const byName = new Map(docs.filter((doc): doc is DocComponent => !!doc).map((doc) => [doc.name, doc]));
+        const demos = wanted.flatMap(({ page, example }) => {
+          const doc = byName.get(page);
+          const examples = doc ? (example ? doc.examples.filter((entry) => entry.id === example) : doc.examples) : [];
+          return doc ? examples.map((entry) => ({ key: `${doc.name}/${entry.id}`, label: names.length > 1 ? doc.title : entry.title, doc, example: entry })) : [];
+        });
+        this.demos.set(demos);
+        this.active.set(demos[0]?.key ?? null);
+      });
     });
     effect(() => {
-      const doc = this.showcase();
-      const example = this.example();
-      if (!doc || !example) {
+      const demo = this.current();
+      if (!demo) {
         return;
       }
-      const cached = this.loader.getCached(doc.name, [example]);
+      const cached = this.loader.getCached(demo.doc.name, [demo.example]);
       if (cached) {
-        this.component.set(cached.get(example.id) ?? null);
+        this.component.set(cached.get(demo.example.id) ?? null);
         return;
       }
       this.component.set(null);
-      this.loader.loadAll(doc.name, [example]).then((components) => {
-        if (this.active() === example.id) {
-          this.component.set(components.get(example.id) ?? null);
+      this.loader.loadAll(demo.doc.name, [demo.example]).then((components) => {
+        if (this.active() === demo.key) {
+          this.component.set(components.get(demo.example.id) ?? null);
         }
       });
     });

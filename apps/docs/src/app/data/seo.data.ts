@@ -43,6 +43,21 @@ export const PAGE_META: Record<string, DocPageMeta> = {
     title: 'Angular diagram editor: BPMN, UML, flowcharts and org charts — tectra',
     description: 'Angular diagram library, no dependencies: node templates, ports, routed links, undo, swimlanes, 11 layouts, SVG and PNG export, BPMN XML, UML and ER.',
   },
+  '/utilities': {
+    name: 'Utilities',
+    title: 'Angular utilities: pipes, directives, validators and helpers — tectra',
+    description: 'Angular pipes, directives and helpers on signals: dates, money, plurals, validators, filter state in the URL, HTTP, polling, a shared clock and the clipboard.',
+  },
+  '/blocks': {
+    name: 'Blocks',
+    title: 'Angular page blocks: layouts, command palette, kanban — tectra',
+    description: 'Ready Angular page blocks: app and console layouts, headers, a command palette, filters, a wizard, a kanban board, empty states and theme switchers.',
+  },
+  '/qr': {
+    name: 'QR codes',
+    title: 'Angular QR code generator with logos and styles — tectra',
+    description: 'QR codes for Angular and plain TypeScript with no dependency: the full standard, shaped dots and eyes, colours, gradients, a logo, PNG and SVG.',
+  },
   '/code-editor': {
     name: 'Code editor',
     title: 'Angular code editor, diff and syntax highlight — tectra',

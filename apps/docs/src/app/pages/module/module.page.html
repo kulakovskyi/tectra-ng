@@ -35,7 +35,7 @@
     @if (example(); as current) {
       <div class="stage__caption">
         <div class="stage__description" [innerHTML]="current.descriptionHtml"></div>
-        <a class="more" [routerLink]="pagePath(m.showcase.page)" [fragment]="current.id">Open the code<tx-icon name="arrow-right" aria-hidden="true" /></a>
+        <a class="more" [routerLink]="pagePath(currentPage())" [fragment]="current.id">Open the code<tx-icon name="arrow-right" aria-hidden="true" /></a>
       </div>
     }
   </section>

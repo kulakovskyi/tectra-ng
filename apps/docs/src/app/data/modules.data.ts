@@ -95,6 +95,53 @@ export class Config {
   readonly config = signal('{\\n  "replicas": 3\\n}');
 }`;
 
+const UTILS_QUICK_START = `import { Component, signal } from '@angular/core';
+import { TxDatePipe } from '@tectra-ng/utils/date';
+import { TxRelativeTimePipe } from '@tectra-ng/utils/relative-time';
+
+@Component({
+  selector: 'app-order',
+  imports: [TxDatePipe, TxRelativeTimePipe],
+  template: \`
+    <p>Placed {{ placedAt() | txDate }}</p>
+    <small>{{ placedAt() | txRelativeTime }}</small>
+  \`,
+})
+export class Order {
+  readonly placedAt = signal(new Date(Date.now() - 90 * 60_000));
+}`;
+
+const BLOCKS_QUICK_START = `import { Component } from '@angular/core';
+import { TxEmptyState } from '@tectra-ng/blocks/empty-state';
+import { TxButton } from '@tectra-ng/ui/button';
+
+@Component({
+  selector: 'app-projects',
+  imports: [TxEmptyState, TxButton],
+  template: \`
+    <tx-empty-state
+      icon="folder-open"
+      title="No projects yet"
+      text="Create one to start tracking work."
+    >
+      <button txButton label="New project"></button>
+    </tx-empty-state>
+  \`,
+})
+export class Projects {}`;
+
+const QR_QUICK_START = `import { Component, signal } from '@angular/core';
+import { TxQrCode } from '@tectra-ng/blocks/qr-code';
+
+@Component({
+  selector: 'app-share',
+  imports: [TxQrCode],
+  template: \`<tx-qr-code [data]="link()" label="Open this page on your phone" />\`,
+})
+export class Share {
+  readonly link = signal('https://example.com/report');
+}`;
+
 export const DOC_MODULES: DocModule[] = [
   {
     id: 'diagram',
@@ -357,6 +404,171 @@ export const DOC_MODULES: DocModule[] = [
         { label: 'Code diff', page: 'code-diff' },
         { label: 'Showcase', page: 'code-editor-showcase' },
       ],
+    },
+  },
+
+  {
+    id: 'utilities',
+    title: 'Utilities',
+    path: '/utilities',
+    icon: 'wrench',
+    packageName: '@tectra-ng/utils',
+    tagline: 'The small pieces every Angular app writes again.',
+    lead: 'Pipes, directives and helpers that sit next to the components: formats for dates, money and plurals, validators and form state, filters with state in the URL, HTTP helpers, polling, a shared clock, the screen size, the clipboard and more — on signals, one entry point each, safe on the server.',
+    showcase: {
+      page: 'filter-state',
+      text: 'Eight helpers at work, taken from their own pages. Open the code of any one to reuse it.',
+      demos: [
+        { page: 'validators', example: 'account' },
+        { page: 'filter-state', example: 'url' },
+        { page: 'polling', example: 'job' },
+        { page: 'relative-time', example: 'live' },
+        { page: 'date', example: 'locale' },
+        { page: 'debounce-input', example: 'basic' },
+        { page: 'clipboard', example: 'basic' },
+        { page: 'in-view', example: 'reveal' },
+      ],
+    },
+    groups: [
+      { title: 'Formats', icon: 'calendar', pages: ['date', 'relative-time', 'currency', 'number', 'plural', 'text', 'file'] },
+      { title: 'Forms', icon: 'check-square', pages: ['validators', 'form-validation', 'form-changes', 'debounce-input', 'auto-focus'] },
+      { title: 'Data and state', icon: 'filter', pages: ['filter', 'filter-state', 'pagination', 'selection', 'http', 'polling', 'stream'] },
+      { title: 'Browser', icon: 'desktop', pages: ['breakpoint', 'clipboard', 'in-view', 'scroll-end', 'scrolling', 'drag-scroll', 'title', 'go-back'] },
+      { title: 'Helpers', icon: 'wrench', pages: ['clock', 'random', 'style-class', 'stop-propagation'] },
+    ],
+    sections: [
+      {
+        id: 'kinds',
+        eyebrow: 'What is inside',
+        title: 'Thirty-one helpers, one import each.',
+        text: 'Each helper is its own entry point, so an app carries only what it imports. They read the locale of the kit and run on the server.',
+        cards: [
+          { tag: 'Formats', title: 'Dates, money and plurals', text: 'Pipes for dates, time zones and relative time, currencies and numbers, plural forms, text, slugs and file sizes — all from the locale.', art: 'util-format', page: 'date' },
+          { tag: 'Forms', title: 'Validators and form state', text: 'Validators for accounts, links, lists and formats, error messages, changed-field tracking and a debounced search input.', art: 'util-forms', page: 'validators' },
+          { tag: 'State', title: 'Filters, pages and requests', text: 'Filter state kept in the URL, pagination and selection, HTTP params, retries and status, polling and streams.', art: 'util-state', page: 'filter-state' },
+          { tag: 'Browser', title: 'Screen, scroll and clipboard', text: 'Breakpoints as signals, in-view and scroll-end events, drag to scroll, the page title, going back and copying with a toast.', art: 'util-browser', page: 'breakpoint' },
+          { tag: 'Time', title: 'One shared clock', text: 'A now signal that ticks every second in the browser, countdowns as signals — and no timer on the server.', art: 'util-time', page: 'clock' },
+        ],
+      },
+    ],
+    quickStart: {
+      title: 'A helper on the page in two steps.',
+      install: 'npm install @tectra-ng/utils',
+      installText: 'Its own package, also part of tectra-ng. Each helper is a separate entry point.',
+      codeTitle: 'Import what you use',
+      codeText: 'Pipes and directives are standalone; they follow the locale of the kit.',
+      codeLabel: 'order.ts',
+      code: UTILS_QUICK_START,
+      next: [
+        { label: 'Date', page: 'date' },
+        { label: 'Validators', page: 'validators' },
+        { label: 'Filter state', page: 'filter-state' },
+      ],
+    },
+  },
+  {
+    id: 'blocks',
+    title: 'Blocks',
+    path: '/blocks',
+    icon: 'objects-column',
+    packageName: '@tectra-ng/blocks',
+    tagline: 'Whole parts of a page, ready to drop in.',
+    lead: 'Page blocks built from the kit: app and console layouts, headers and footers, a command palette, filters, a wizard, a kanban board, empty states, theme and language switchers, a cookie notice, network status and small touches of delight. Each is one entry point, themed by the tokens and rendered on the server.',
+    showcase: {
+      page: 'app-layout',
+      text: 'Eight blocks from their own pages. Open the code of any one to reuse it.',
+      demos: [
+        { page: 'app-layout', example: 'basic' },
+        { page: 'command-palette', example: 'basic' },
+        { page: 'kanban', example: 'basic' },
+        { page: 'wizard', example: 'basic' },
+        { page: 'filters-panel', example: 'basic' },
+        { page: 'empty-state', example: 'variants' },
+        { page: 'theme-configurator', example: 'basic' },
+        { page: 'mascot', example: 'tricks' },
+      ],
+    },
+    groups: [
+      { title: 'Layouts', icon: 'th-large', pages: ['app-layout', 'console-layout', 'public-header', 'page-header', 'app-footer', 'topbar-preferences', 'pinned-tabs'] },
+      { title: 'Actions', icon: 'bolt', pages: ['command-palette', 'actions-menu', 'action-tile', 'filters-panel', 'wizard'] },
+      { title: 'Content', icon: 'list', pages: ['kanban', 'empty-state', 'mascot'] },
+      { title: 'Preferences', icon: 'cog', pages: ['switch-theme', 'switch-language', 'theme-configurator', 'cookie-notice', 'network-status'] },
+      { title: 'Effects', icon: 'star', pages: ['confetti', 'hover-effect'] },
+    ],
+    sections: [
+      {
+        id: 'kinds',
+        eyebrow: 'What is inside',
+        title: 'The parts every app needs, already designed.',
+        text: 'Layouts, actions, content and preferences — built from the same components and tokens, so they look like the rest of your app.',
+        cards: [
+          { tag: 'Layouts', title: 'Shells, headers and footers', text: 'An app layout with a sidebar that folds into a rail, a console layout, public and page headers, footers and pinned tabs.', art: 'block-layout', page: 'app-layout' },
+          { tag: 'Actions', title: 'Palettes, menus and wizards', text: 'A command palette with search, actions menus and tiles, a filters panel that turns into a sheet on phones, and a step wizard.', art: 'block-actions', page: 'command-palette' },
+          { tag: 'Content', title: 'Boards and empty states', text: 'A kanban board with drag and drop and own card templates, empty states in tones and sizes, and a mascot that reacts.', art: 'block-content', page: 'kanban' },
+          { tag: 'Preferences', title: 'Theme, language, consent', text: 'Theme and language switchers, a theme designer, a cookie notice and a network status that speaks up when you go offline.', art: 'block-prefs', page: 'theme-configurator' },
+          { tag: 'Effects', title: 'Small moments of delight', text: 'Confetti for a success and a hover glow that follows the pointer — both calm when the system asks for reduced motion.', art: 'block-effects', page: 'confetti' },
+        ],
+      },
+    ],
+    quickStart: {
+      title: 'A block on the page in two steps.',
+      install: 'npm install @tectra-ng/blocks',
+      installText: 'Its own package, also part of tectra-ng. Each block is a separate entry point.',
+      codeTitle: 'Drop a block in',
+      codeText: 'Blocks are standalone components with slots for your own content.',
+      codeLabel: 'projects.ts',
+      code: BLOCKS_QUICK_START,
+      next: [
+        { label: 'App layout', page: 'app-layout' },
+        { label: 'Command palette', page: 'command-palette' },
+        { label: 'Kanban', page: 'kanban' },
+      ],
+    },
+  },
+  {
+    id: 'qr',
+    title: 'QR codes',
+    path: '/qr',
+    icon: 'qrcode',
+    packageName: '@tectra-ng/qr',
+    tagline: 'QR codes from our own encoder, styled like your brand.',
+    lead: 'QR codes without a dependency: the whole standard — versions 1–40, four error-correction levels, numeric, alphanumeric and UTF-8 — with dots and corner eyes in several shapes, colours and gradients, a logo in the middle, and downloads as PNG or SVG. The engine is plain TypeScript for any framework and the server; the Angular block sits on top.',
+    showcase: {
+      page: 'qr-code',
+      text: 'Six ways to make a code, from a plain link to a branded designer. Open the code of any one to reuse it.',
+      demos: [
+        { page: 'qr-code', example: 'designer' },
+        { page: 'qr-code', example: 'basic' },
+        { page: 'qr-code', example: 'styles' },
+        { page: 'qr-code', example: 'colors' },
+        { page: 'qr-code', example: 'logo' },
+        { page: 'qr-code', example: 'download' },
+      ],
+    },
+    groups: [{ title: 'QR codes', icon: 'qrcode', pages: ['qr-code'] }],
+    sections: [
+      {
+        id: 'kinds',
+        eyebrow: 'What is inside',
+        title: 'A full encoder and a designer’s toolbox.',
+        text: 'The encoder follows the standard; everything on top of it is about making the code look like it belongs on your page.',
+        cards: [
+          { tag: 'Encoder', title: 'The whole standard', text: 'Versions 1–40, error correction L, M, Q and H, and the best mode for numbers, letters or UTF-8 text.', art: 'qr-code', page: 'qr-code' },
+          { tag: 'Styles', title: 'Dots, eyes and colours', text: 'Square, round and rounded dots, corner eyes in their own shapes, solid colours and gradients.', art: 'qr-styles', page: 'qr-code' },
+          { tag: 'Logo', title: 'A logo in the middle', text: 'Put your mark in the centre; the code clears space for it and stays readable with a higher correction level.', art: 'qr-logo', page: 'qr-code' },
+          { tag: 'Engine', title: 'Any framework, the server', text: 'qrToSvg and qrToPng are plain TypeScript, so the same codes are made in Node, on the server or in another framework.', art: 'qr-engine', page: 'qr-code' },
+        ],
+      },
+    ],
+    quickStart: {
+      title: 'A QR code on the page in two steps.',
+      install: 'npm install @tectra-ng/blocks @tectra-ng/qr',
+      installText: 'The engine is its own package with no dependencies; the Angular block comes from blocks. Both are part of tectra-ng.',
+      codeTitle: 'Draw a code',
+      codeText: 'Pass the text or link; name the code with what scanning it does.',
+      codeLabel: 'share.ts',
+      code: QR_QUICK_START,
+      next: [{ label: 'QR code', page: 'qr-code' }],
     },
   },
 ];

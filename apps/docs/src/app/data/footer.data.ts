@@ -17,9 +17,9 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
     title: 'Kit',
     links: [
       { label: 'Components', path: '/components/button' },
-      { label: 'Blocks', path: '/components/app-layout' },
-      { label: 'Editor', path: '/components/editor' },
-      { label: 'QR code', path: '/components/qr-code' },
+      { label: 'Blocks', path: '/blocks' },
+      { label: 'Editor', path: '/editor' },
+      { label: 'QR code', path: '/qr' },
     ],
   },
   {

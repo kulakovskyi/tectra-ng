@@ -89,6 +89,22 @@ test.describe('module pages', () => {
     await expect(page.locator('docs-a11y-tab')).toContainText('progressbar');
   });
 
+  test('utilities, blocks and QR are modules with demos from their pages', async ({ page }) => {
+    await page.goto('/utilities');
+    const stage = page.locator('.stage');
+    await expect(stage.getByRole('tab', { name: 'Validators', exact: true })).toHaveAttribute('aria-selected', 'true');
+    await stage.getByRole('tab', { name: 'Polling', exact: true }).click();
+    await expect(stage.getByRole('link', { name: 'Open the code' })).toHaveAttribute('href', '/components/polling#job');
+    await page.goto('/blocks');
+    await expect(page.locator('.docs-nav__link', { hasText: 'QR Code' })).toHaveCount(0);
+    await page.locator('.stage').getByRole('tab', { name: 'Kanban', exact: true }).click();
+    await expect(page.locator('.stage tx-kanban')).toBeVisible();
+    await page.goto('/qr');
+    await expect(page.locator('.stage tx-qr-code').first()).toBeVisible();
+    await page.goto('/components/stop-propagation');
+    await expect(page.locator('.docs-nav__module-head')).toContainText('Utilities');
+  });
+
   test('search still finds the pages of a module', async ({ page }) => {
     await page.goto('/components/button');
     await page.getByRole('searchbox', { name: 'Search docs' }).fill('sequence');

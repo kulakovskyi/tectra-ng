@@ -41,7 +41,21 @@ export type DocModuleArt =
   | 'code-search'
   | 'code-diff'
   | 'code-highlight'
-  | 'code-theme';
+  | 'code-theme'
+  | 'util-format'
+  | 'util-forms'
+  | 'util-state'
+  | 'util-browser'
+  | 'util-time'
+  | 'block-layout'
+  | 'block-actions'
+  | 'block-content'
+  | 'block-prefs'
+  | 'block-effects'
+  | 'qr-code'
+  | 'qr-styles'
+  | 'qr-logo'
+  | 'qr-engine';
 
 export interface DocModuleGroup {
   title: string;
@@ -73,7 +87,7 @@ export interface DocModule {
   packageName: string;
   tagline: string;
   lead: string;
-  showcase: { page: string; text: string };
+  showcase: { page: string; text: string; demos?: { page: string; example: string }[] };
   groups: DocModuleGroup[];
   sections: DocModuleSection[];
   quickStart: {
