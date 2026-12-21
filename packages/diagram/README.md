@@ -18,6 +18,7 @@ Its own package — `tectra-ng` does not include it yet.
 | `@tectra-ng/diagram/export` | SVG, PNG, JPEG and print: a capture of the rendered canvas or a detached export of the model, and `<tx-diagram-output>` |
 | `@tectra-ng/diagram/notation` | what the notations share: forms, single-transaction edits and `<tx-diagram-notation-inspector>` |
 | `@tectra-ng/diagram/er` | entity-relationship models: entities with field rows, relationships with crow's feet |
+| `@tectra-ng/diagram/uml` | UML class models: classifiers with members, six relationships with multiplicities |
 | `@tectra-ng/diagram/layout-engine` | the layout algorithms, controller and executors without Angular, for workers and the server |
 
 ```html

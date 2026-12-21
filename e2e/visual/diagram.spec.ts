@@ -522,4 +522,15 @@ test.describe('diagram canvas', () => {
     await expect(root.locator('[data-node-id="orders"] .tx-diagram-compartment-row')).toHaveCount(4);
     await expect(root.locator('.status')).toContainText('completeness warning');
   });
+
+  test('edits a UML class model and keeps realization towards interfaces', async ({ page }) => {
+    await page.goto('/components/diagram-uml');
+    const root = page.locator('diagram-uml-class-model-example');
+    await root.locator('tx-diagram-viewport').scrollIntoViewIfNeeded();
+    await expect(root.locator('[data-node-id="drawable"] .tx-diagram-compartment-subtitle')).toHaveText('«interface»');
+    await root.locator('[data-node-id="circle"] .tx-diagram-compartment-header').click();
+    await root.getByRole('button', { name: 'Add operation' }).click();
+    await expect(root.locator('[data-node-id="circle"] .tx-diagram-compartment-row')).toHaveCount(3);
+    await expect(root.locator('.status')).toContainText('Revision 1');
+  });
 });

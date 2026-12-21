@@ -13,6 +13,7 @@ const NOT_ICONS = {
   'packages/diagram/er': ['key', 'list', 'text'],
   'packages/diagram/export': ['image', 'italic', 'link', 'square', 'sync', 'text'],
   'packages/diagram/notation': ['list', 'text', 'user'],
+  'packages/diagram/uml': ['list', 'text'],
   'packages/diagram/layout-engine': ['user'],
   'packages/diagram/palette': ['check', 'clock', 'cloud', 'database', 'desktop', 'filter', 'gauge', 'pause', 'search', 'server', 'text', 'user'],
   'packages/diagram/model': ['align-left', 'align-right', 'backward', 'bold', 'circle', 'copy', 'forward', 'image', 'italic', 'key', 'layers', 'link', 'redo', 'slash', 'square', 'text', 'underline', 'undo', 'user'],

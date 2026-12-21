@@ -1,0 +1,1 @@
+Shapes and a drawing: an abstract `Shape` with two concrete shapes, an interface they realize, and a `Canvas` composed of shapes. Select a classifier to edit its members; turn a generalization into a realization to see the rule reject it.

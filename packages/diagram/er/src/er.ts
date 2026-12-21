@@ -430,11 +430,12 @@ const CARDINALITY_OPTIONS = [
 /** The ER notation for `tx-diagram-notation-inspector`: forms of entities and relationships and their edits. */
 export function createDiagramErNotation(): DiagramNotationDefinition {
   const module = createDiagramErModule();
-  const warningsOf = (model: DiagramModel, id: string) => (module.warnings?.(model) ?? []).filter((issue) => issue.id === id).map((issue) => issue.message);
+  const all = module.warnings as (model: DiagramModel) => readonly DiagramNotationIssue[];
+  const warningsOf = (model: DiagramModel, id: string) => all(model).filter((issue) => issue.id === id).map((issue) => issue.message);
   return {
     id: DIAGRAM_ER_MODULE,
     module,
-    warnings: (model) => module.warnings?.(model) ?? [],
+    warnings: all,
     form(model, id): DiagramNotationForm | null {
       const node = model.nodes.find((candidate) => candidate.id === id);
       const entity = node ? readDiagramErEntity(node) : null;

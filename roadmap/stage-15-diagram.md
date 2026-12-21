@@ -184,7 +184,7 @@ Done 2026-12-20: diagram tokens (`diagram.tokens.ts`, light / dark), `tx-diagram
 
 - [x] Notation contract: modules in the store (`notationModules`, every change checked, envelope `extensions.txNotation` with a version), editors with one transaction per edit, errors vs completeness warnings, form-driven `tx-diagram-notation-inspector`; compartments with row ports drawn by the canvas and the export
 - [x] ER: entities with field rows and per-row ports, keys, four cardinalities, identifying / non-identifying, completeness warnings
-- [ ] UML class: classifiers, compartments, members with parameters, six relationships, multiplicities
+- [x] UML class: classifiers, compartments, members with parameters, six relationships, multiplicities
 - [ ] Sequence: participants, lifelines, six message sorts, executions; then ten fragment operators with nested operands
 - [ ] BPMN in slices: tasks / events / gateways / flows → pools, lanes, messages → subprocesses, boundary events, calls, loops → data and groups → composite, link and compensation events → graph reuse; our own glyphs for every marker
 - [ ] BPMN XML: own hardened parser (no DTD / entities, caps), reader / writer with DI, identity map, diagnostics, import preview and accept as one undo entry
