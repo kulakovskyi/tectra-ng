@@ -63,6 +63,10 @@ export const diagramTokens = {
     muted: lightDark(tokenRef('surface-200'), tokenRef('surface-700')),
     invalidColor: tokenRef('danger-base'),
   },
+  symbol: {
+    color: lightDark(tokenRef('surface-600'), tokenRef('surface-400')),
+    hoverColor: lightDark(tokenRef('surface-800'), tokenRef('surface-200')),
+  },
   compartment: {
     headerFill: lightDark(tokenRef('surface-100'), tokenRef('surface-800')),
     divider: lightDark(tokenRef('surface-300'), tokenRef('surface-700')),

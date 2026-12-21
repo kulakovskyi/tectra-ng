@@ -533,4 +533,24 @@ test.describe('diagram canvas', () => {
     await expect(root.locator('[data-node-id="circle"] .tx-diagram-compartment-row')).toHaveCount(3);
     await expect(root.locator('.status')).toContainText('Revision 1');
   });
+
+  test('edits BPMN and activity elements through the notation inspector', async ({ page }) => {
+    await page.goto('/components/diagram-bpmn');
+    const bpmn = page.locator('diagram-bpmn-order-process-example');
+    await bpmn.locator('tx-diagram-viewport').scrollIntoViewIfNeeded();
+    await expect(bpmn.locator('[data-node-id="late"]')).toBeVisible();
+    await bpmn.locator('[data-node-id="reject"]').click();
+    await expect(bpmn.locator('.tx-diagram-notation-title')).toHaveText('Task');
+    const name = bpmn.locator('tx-diagram-notation-inspector .tx-diagram-notation-fields > input');
+    await name.fill('Notify customer');
+    await name.press('Enter');
+    await expect(bpmn.locator('[data-node-id="reject"] .tx-diagram-label')).toHaveText('Notify customer');
+
+    await page.goto('/components/diagram-activity');
+    const activity = page.locator('diagram-activity-checkout-example');
+    await activity.locator('tx-diagram-viewport').scrollIntoViewIfNeeded();
+    await activity.locator('[data-node-id="ship"]').click();
+    await expect(activity.locator('.tx-diagram-notation-title')).toHaveText('Action');
+    await expect(activity.locator('.status')).toContainText('Revision 0');
+  });
 });

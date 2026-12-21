@@ -10,6 +10,8 @@ const NOT_ICONS = {
   'packages/code-editor': ['redo'],
   'packages/diagram': ['redo', 'text', 'undo', 'user'],
   'packages/diagram/editor': ['circle', 'file', 'text', 'user'],
+  'packages/diagram/activity': ['send', 'text'],
+  'packages/diagram/bpmn': ['asterisk', 'bars', 'clock', 'envelope', 'link', 'plus', 'send', 'slash', 'table', 'text', 'user'],
   'packages/diagram/er': ['key', 'list', 'text'],
   'packages/diagram/export': ['image', 'italic', 'link', 'square', 'sync', 'text'],
   'packages/diagram/notation': ['list', 'text', 'user'],

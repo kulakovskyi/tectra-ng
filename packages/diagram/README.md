@@ -19,6 +19,8 @@ Its own package — `tectra-ng` does not include it yet.
 | `@tectra-ng/diagram/notation` | what the notations share: forms, single-transaction edits and `<tx-diagram-notation-inspector>` |
 | `@tectra-ng/diagram/er` | entity-relationship models: entities with field rows, relationships with crow's feet |
 | `@tectra-ng/diagram/uml` | UML class models: classifiers with members, six relationships with multiplicities |
+| `@tectra-ng/diagram/bpmn` | BPMN 2.0 processes: tasks, events, gateways, subprocesses, data, flows in pools and lanes |
+| `@tectra-ng/diagram/activity` | UML activity diagrams: actions, control nodes, objects and pins, flows and exception handlers |
 | `@tectra-ng/diagram/layout-engine` | the layout algorithms, controller and executors without Angular, for workers and the server |
 
 ```html

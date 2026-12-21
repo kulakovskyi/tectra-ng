@@ -29,3 +29,12 @@ import { TxDiagramNotationInspector } from '@tectra-ng/diagram/notation';
 | commitDiagramNotationEdit(store, commands, createdIds?) | Commits the commands of an edit as one user transaction and reports `committed`, `pending`, `noop` or `rejected` with the reason |
 | rejectDiagramNotationEdit(message) | A rejected edit with its reason |
 | freeDiagramNotationId(taken, prefix) | An id not used yet: `prefix`, `prefix-2` … |
+| glyphPath(points, closed, kind?, width?) | A symbol path through points |
+| glyphCircle(cx, cy, r, kind?, width?, dash?) | A symbol circle |
+| glyphRect(x, y, width, height, kind?, radius?, stroke?, dash?) | A symbol rectangle |
+| createDiagramNotationSymbolNode(input) | A node drawn by its own embedded symbol, with notation data and a label inside, below or at the top |
+
+## Constants
+| Name | Description |
+|---|---|
+| DIAGRAM_GLYPHS | Ready glyphs drawn in a box: envelope, clock, lightning, triangle, chevron, page, rewind, arrow, pentagon, cross, plus, asterisk, ring, gear, person, hand, table, wave, bars, lines, loop, plus box, document, cylinder |

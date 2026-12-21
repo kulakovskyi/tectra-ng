@@ -186,9 +186,9 @@ Done 2026-12-20: diagram tokens (`diagram.tokens.ts`, light / dark), `tx-diagram
 - [x] ER: entities with field rows and per-row ports, keys, four cardinalities, identifying / non-identifying, completeness warnings
 - [x] UML class: classifiers, compartments, members with parameters, six relationships, multiplicities
 - [ ] Sequence: participants, lifelines, six message sorts, executions; then ten fragment operators with nested operands
-- [ ] BPMN in slices: tasks / events / gateways / flows → pools, lanes, messages → subprocesses, boundary events, calls, loops → data and groups → composite, link and compensation events → graph reuse; our own glyphs for every marker
+- [x] BPMN: tasks of eight types, events (start, intermediate, end, boundary; twelve triggers, throwing, non-interrupting), five gateways, sequence and message flows, pools and lanes, subprocesses (collapsed, expanded, event, transaction), calls, loop and compensation markers, data objects and stores, annotations, groups; our own glyphs for every marker, embedded so canvas and export draw them
 - [ ] BPMN XML: own hardened parser (no DTD / entities, caps), reader / writer with DI, identity map, diagnostics, import preview and accept as one undo entry
-- [ ] Activity: actions and control flow, decisions / forks / joins, object nodes and pins, partitions, accept / send, structured nodes and exception handlers
+- [x] Activity: actions and control flow, decisions / forks / joins, object nodes and pins, partitions (swimlanes), accept / send, structured nodes and exception handlers
 
 ## 15.19 Accessibility and locale ⬜
 

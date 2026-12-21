@@ -161,7 +161,7 @@
   }
 
   .tx-diagram-symbol {
-    color: var(--tx-diagram-node-stroke);
+    color: var(--tx-diagram-symbol-color);
     transition: color var(--tx-diagram-motion-duration) var(--tx-diagram-motion-easing);
   }
 
@@ -178,7 +178,7 @@
   }
 
   .tx-diagram-node[data-hovered] .tx-diagram-symbol {
-    color: var(--tx-diagram-node-hover-stroke);
+    color: var(--tx-diagram-symbol-hover-color);
   }
 
   .tx-diagram-node[data-hovered] .tx-diagram-node-shape :is(rect, ellipse, polygon) {
