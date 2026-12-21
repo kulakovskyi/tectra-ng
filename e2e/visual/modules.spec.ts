@@ -30,6 +30,27 @@ test.describe('module pages', () => {
     await expect(page.getByRole('list', { name: 'Modules' })).toBeVisible();
   });
 
+  test('get started stays on the module page', async ({ page }) => {
+    await page.goto('/diagram');
+    await page.getByRole('link', { name: 'Get started' }).click();
+    await expect(page).toHaveURL(/\/diagram#get-started$/);
+    await expect(page.locator('#get-started')).toBeInViewport();
+  });
+
+  test('the charts module shows its dashboards and pages', async ({ page }) => {
+    await page.goto('/components/line-chart');
+    await expect(page.locator('.docs-nav__module-head')).toContainText('Charts');
+    await page.locator('.docs-nav__module-head').click();
+    await expect(page).toHaveURL(/\/charts$/);
+    const stage = page.locator('.stage');
+    await expect(stage.locator('charts-showcase-revenue-example tx-line-chart')).toBeVisible();
+    await stage.getByRole('tab', { name: 'Cash flow' }).click();
+    await expect(stage.locator('charts-showcase-cash-flow-example tx-sankey-chart')).toBeVisible();
+    await page.locator('.card', { hasText: 'Candles, spread and rank' }).click();
+    await expect(page).toHaveURL(/\/components\/candlestick-chart$/);
+    await expect(page.locator('.docs-nav__link--active')).toHaveText('Candlestick Chart');
+  });
+
   test('search still finds the pages of a module', async ({ page }) => {
     await page.goto('/components/button');
     await page.getByRole('searchbox', { name: 'Search docs' }).fill('sequence');

@@ -8,7 +8,7 @@
     <p class="hero__tagline">{{ m.tagline }}</p>
     <p class="hero__lead">{{ m.lead }}</p>
     <div class="hero__actions">
-      <a txButton icon="arrow-right" iconPos="right" label="Get started" href="#get-started"></a>
+      <a txButton icon="arrow-right" iconPos="right" label="Get started" [href]="m.path + '#get-started'" (click)="jump($event, m.path, 'get-started')"></a>
       <a txButton severity="secondary" variant="outlined" icon="play" label="Showcase" [routerLink]="pagePath(m.showcase.page)"></a>
       <span class="install">
         <code><span class="install__prompt" aria-hidden="true">$</span>{{ m.quickStart.install }}</code>
@@ -61,22 +61,22 @@
 
   <section class="block start" id="get-started" aria-labelledby="get-started-title">
     <p class="block__eyebrow">Quick start</p>
-    <h2 class="block__title" id="get-started-title">A canvas on the page in two steps.</h2>
+    <h2 class="block__title" id="get-started-title">{{ m.quickStart.title }}</h2>
     <ol class="steps">
       <li class="step">
         <span class="step__number" aria-hidden="true">1</span>
         <div class="step__body">
           <h3 class="step__title">Install the package</h3>
-          <p class="step__text">Its own package, no other dependencies. Components, tokens and icons come from the kit you already use.</p>
+          <p class="step__text">{{ m.quickStart.installText }}</p>
           <docs-code-block [code]="m.quickStart.install" language="bash" label="Terminal" />
         </div>
       </li>
       <li class="step">
         <span class="step__number" aria-hidden="true">2</span>
         <div class="step__body">
-          <h3 class="step__title">Put a diagram on a page</h3>
-          <p class="step__text">Pass a model, add a viewport, and the canvas fits it into view. Every edit can be undone from the start.</p>
-          <docs-code-block [code]="m.quickStart.code" label="flow.ts" />
+          <h3 class="step__title">{{ m.quickStart.codeTitle }}</h3>
+          <p class="step__text">{{ m.quickStart.codeText }}</p>
+          <docs-code-block [code]="m.quickStart.code" [label]="m.quickStart.codeLabel" />
         </div>
       </li>
     </ol>

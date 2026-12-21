@@ -43,6 +43,11 @@ export const PAGE_META: Record<string, DocPageMeta> = {
     title: 'Angular diagram editor: BPMN, UML, flowcharts and org charts — tectra',
     description: 'Angular diagram library, no dependencies: node templates, ports, routed links, undo, swimlanes, 11 layouts, SVG and PNG export, BPMN XML, UML and ER.',
   },
+  '/charts': {
+    name: 'Charts',
+    title: 'Angular charts without a chart library: 23 SVG charts — tectra',
+    description: 'Angular charts on signals, no dependencies: line, column, pie, candlestick, heatmap, sankey, Gantt and more — server rendered, themed by tokens, accessible.',
+  },
   '/components': {
     name: 'Components',
     title: `Angular components: ${DOC_COMPONENTS.length} UI components on signals — tectra`,

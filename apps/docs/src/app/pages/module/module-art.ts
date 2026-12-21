@@ -194,6 +194,110 @@ import { DocModuleArt } from '../../types/module.interface';
           <svg:path class="line accent" d="M100 50 V58 M104 50 V58" />
           <svg:path class="line accent" d="M146 48 L136 54 L146 60 M136 50 V58" />
         }
+        @case ('chart-line') {
+          <svg:path class="line-soft" d="M20 112 H226 M20 84 H226 M20 56 H226 M20 28 H226" />
+          <svg:path class="area-fill" d="M20 96 C44 92 56 70 80 72 C104 74 116 48 140 46 C164 44 176 60 200 38 L226 30 V112 H20 Z" />
+          <svg:path class="line accent thick" d="M20 96 C44 92 56 70 80 72 C104 74 116 48 140 46 C164 44 176 60 200 38 L226 30" />
+          <svg:path class="line thick" d="M20 104 C44 100 60 92 80 94 C104 96 120 80 140 82 C164 84 180 72 200 70 L226 64" />
+          @for (bar of bars; track bar) {
+            <svg:rect class="soft" [attr.x]="26 + bar * 34" [attr.y]="112 - 10 - bar * 3" width="14" [attr.height]="10 + bar * 3" rx="3" />
+          }
+        }
+        @case ('chart-pie') {
+          <svg:circle class="ring-track" cx="72" cy="66" r="38" />
+          <svg:circle class="ring accent-ring" cx="72" cy="66" r="38" stroke-dasharray="120 239" transform="rotate(-90 72 66)" />
+          <svg:circle class="ring ring-2" cx="72" cy="66" r="38" stroke-dasharray="64 239" stroke-dashoffset="-124" transform="rotate(-90 72 66)" />
+          <svg:circle class="ring ring-3" cx="72" cy="66" r="38" stroke-dasharray="40 239" stroke-dashoffset="-192" transform="rotate(-90 72 66)" />
+          <svg:path class="ring-track" d="M140 96 A40 40 0 0 1 220 96" />
+          <svg:path class="ring accent-ring" d="M140 96 A40 40 0 0 1 204 64" />
+          <svg:rect class="soft" x="150" y="104" width="60" height="6" rx="3" />
+        }
+        @case ('chart-candles') {
+          <svg:path class="line-soft" d="M16 104 H228 M16 70 H228 M16 36 H228" />
+          @for (candle of candles; track candle.x) {
+            <svg:path [class]="candle.up ? 'wick up' : 'wick'" [attr.d]="'M' + candle.x + ' ' + candle.high + ' V' + candle.low" />
+            <svg:rect [class]="candle.up ? 'body up' : 'body'" [attr.x]="candle.x - 6" [attr.y]="candle.top" width="12" [attr.height]="candle.height" rx="2" />
+            <svg:rect class="soft" [attr.x]="candle.x - 6" [attr.y]="126 - candle.volume" width="12" [attr.height]="candle.volume" rx="1.5" />
+          }
+        }
+        @case ('chart-heatmap') {
+          @for (row of bands; track row) {
+            @for (column of grid; track column) {
+              <svg:rect class="heat" [attr.opacity]="heat(row, column)" [attr.x]="14 + column * 27" [attr.y]="10 + row * 23" width="23" height="19" rx="4" />
+            }
+          }
+        }
+        @case ('chart-sankey') {
+          <svg:rect class="bar-node" x="16" y="16" width="10" height="100" rx="3" />
+          <svg:rect class="bar-node" x="114" y="12" width="10" height="56" rx="3" />
+          <svg:rect class="bar-node" x="114" y="76" width="10" height="44" rx="3" />
+          <svg:rect class="bar-node" x="214" y="12" width="10" height="34" rx="3" />
+          <svg:rect class="bar-node" x="214" y="54" width="10" height="30" rx="3" />
+          <svg:rect class="bar-node" x="214" y="92" width="10" height="28" rx="3" />
+          <svg:path class="flow accent-flow" d="M26 16 C70 16 70 12 114 12 V68 C70 68 70 72 26 72 Z" />
+          <svg:path class="flow" d="M26 72 C70 72 70 76 114 76 V120 C70 120 70 116 26 116 Z" />
+          <svg:path class="flow accent-flow" d="M124 12 C168 12 168 12 214 12 V46 C168 46 168 46 124 46 Z" />
+          <svg:path class="flow" d="M124 46 C168 46 168 54 214 54 V76 C168 76 168 68 124 68 Z" />
+          <svg:path class="flow" d="M124 76 C168 76 168 76 214 84 V120 C168 120 168 120 124 120 Z" />
+        }
+        @case ('chart-axes') {
+          <svg:path class="line" d="M40 14 V108 H226" />
+          @for (tick of bands; track tick) {
+            <svg:path class="line-soft" [attr.d]="'M40 ' + (108 - tick * 22) + ' H226'" />
+            <svg:rect class="soft" x="12" [attr.y]="105 - tick * 22" width="20" height="5" rx="2.5" />
+            <svg:rect class="soft" [attr.x]="56 + tick * 38" y="116" width="22" height="5" rx="2.5" />
+          }
+          <svg:path class="line accent thick" d="M40 96 L78 80 L116 86 L154 56 L192 48 L226 30" />
+        }
+        @case ('chart-legend') {
+          <svg:path class="line-soft" d="M16 112 H160 M16 80 H160 M16 48 H160" />
+          <svg:path class="line accent thick" d="M16 100 L52 84 L88 90 L124 60 L160 52" />
+          <svg:path class="line thick" d="M16 108 L52 100 L88 96 L124 86 L160 80" />
+          <svg:path class="line-soft dashed" d="M124 20 V116" />
+          <svg:circle class="dot-accent" cx="124" cy="60" r="4" />
+          <svg:rect class="panel" x="134" y="18" width="70" height="40" rx="7" />
+          <svg:rect class="soft" x="142" y="26" width="32" height="5" rx="2.5" />
+          <svg:circle class="dot-accent" cx="146" cy="42" r="3" />
+          <svg:rect class="soft" x="154" y="40" width="40" height="4" rx="2" />
+          <svg:circle class="dot-accent" cx="176" cy="82" r="4" />
+          <svg:rect class="soft" x="184" y="80" width="40" height="4" rx="2" />
+          <svg:circle class="dot" cx="176" cy="100" r="4" />
+          <svg:rect class="soft" x="184" y="98" width="32" height="4" rx="2" />
+        }
+        @case ('chart-annotations') {
+          <svg:rect class="band" x="80" y="12" width="44" height="104" />
+          <svg:path class="line-soft" d="M16 116 H228" />
+          <svg:path class="goal" d="M16 52 H228" />
+          <svg:path class="line accent thick" d="M16 100 C40 96 56 88 80 80 C104 72 112 50 124 46 C150 40 170 64 190 40 L228 26" />
+          <svg:path class="marker-line" d="M170 14 V116" />
+          <svg:circle class="dot-accent" cx="228" cy="26" r="4.5" />
+          <svg:rect class="tag" x="84" y="16" width="36" height="10" rx="5" />
+          <svg:rect class="tag tag--warn" x="174" y="16" width="36" height="10" rx="5" />
+        }
+        @case ('chart-zoom') {
+          <svg:rect class="panel" x="10" y="8" width="220" height="80" rx="8" />
+          <svg:path class="line accent thick" d="M18 70 C40 64 54 40 76 44 C100 48 112 24 136 28 C160 32 176 54 200 40 L222 30" />
+          <svg:rect class="panel" x="10" y="96" width="220" height="28" rx="6" />
+          <svg:path class="line" d="M14 118 L40 114 L66 116 L92 106 L118 110 L144 102 L170 108 L196 100 L226 104" />
+          <svg:rect class="window" x="96" y="96" width="70" height="28" rx="4" />
+          <svg:rect class="handle" x="93" y="104" width="6" height="12" rx="2" />
+          <svg:rect class="handle" x="163" y="104" width="6" height="12" rx="2" />
+        }
+        @case ('chart-tokens') {
+          <svg:rect class="panel" x="12" y="14" width="102" height="104" rx="10" />
+          <svg:rect class="panel dark-panel" x="126" y="14" width="102" height="104" rx="10" />
+          @for (bar of bars; track bar) {
+            <svg:rect class="accent-fill" [attr.x]="24 + bar * 22" [attr.y]="100 - 14 - bar * 12" width="14" [attr.height]="14 + bar * 12" rx="3" />
+            <svg:rect class="accent-fill bright" [attr.x]="138 + bar * 22" [attr.y]="100 - 14 - bar * 12" width="14" [attr.height]="14 + bar * 12" rx="3" />
+          }
+        }
+        @case ('chart-live') {
+          <svg:path class="line-soft" d="M16 110 H226 M16 76 H226 M16 42 H226" />
+          <svg:path class="line thick faded" d="M16 96 L40 90 L64 98 L88 80 L112 84 L136 66 L160 72" />
+          <svg:path class="line accent thick" d="M160 72 L184 58 L208 64 L226 44" />
+          <svg:circle class="pulse" cx="226" cy="44" r="9" />
+          <svg:circle class="dot-accent" cx="226" cy="44" r="4" />
+        }
       }
     </svg>
   `,
@@ -319,6 +423,94 @@ import { DocModuleArt } from '../../types/module.interface';
     .head-fill {
       fill: var(--docs-fill-strong);
     }
+    .thick {
+      stroke-width: 2.4;
+    }
+    .area-fill {
+      fill: color-mix(in srgb, var(--tx-primary-base) 14%, transparent);
+    }
+    .ring-track,
+    .ring {
+      fill: none;
+      stroke-width: 14;
+    }
+    .ring-track {
+      stroke: var(--docs-fill-strong);
+    }
+    .accent-ring {
+      stroke: var(--tx-primary-base);
+    }
+    .ring-2 {
+      stroke: color-mix(in srgb, var(--tx-primary-base) 55%, var(--docs-panel));
+    }
+    .ring-3 {
+      stroke: color-mix(in srgb, var(--tx-primary-base) 28%, var(--docs-panel));
+    }
+    .wick {
+      stroke: color-mix(in srgb, var(--tx-text-muted) 80%, transparent);
+      stroke-width: 1.4;
+    }
+    .body {
+      fill: color-mix(in srgb, var(--tx-text-muted) 60%, var(--docs-panel));
+    }
+    .wick.up {
+      stroke: var(--tx-primary-base);
+    }
+    .body.up {
+      fill: var(--tx-primary-base);
+    }
+    .heat {
+      fill: var(--tx-primary-base);
+    }
+    .bar-node {
+      fill: color-mix(in srgb, var(--tx-text-muted) 70%, var(--docs-panel));
+    }
+    .flow {
+      fill: color-mix(in srgb, var(--tx-text-muted) 18%, transparent);
+    }
+    .accent-flow {
+      fill: color-mix(in srgb, var(--tx-primary-base) 28%, transparent);
+    }
+    .dot-accent {
+      fill: var(--tx-primary-base);
+    }
+    .band {
+      fill: color-mix(in srgb, var(--tx-primary-base) 10%, transparent);
+    }
+    .goal {
+      fill: none;
+      stroke: color-mix(in srgb, var(--tx-text-muted) 70%, transparent);
+      stroke-width: 1.4;
+      stroke-dasharray: 6 4;
+    }
+    .marker-line {
+      fill: none;
+      stroke: var(--tx-warn-base, var(--tx-text-muted));
+      stroke-width: 1.4;
+    }
+    .tag {
+      fill: color-mix(in srgb, var(--tx-primary-base) 30%, transparent);
+    }
+    .tag--warn {
+      fill: color-mix(in srgb, var(--tx-warn-base, var(--tx-text-muted)) 35%, transparent);
+    }
+    .window {
+      fill: color-mix(in srgb, var(--tx-primary-base) 16%, transparent);
+      stroke: var(--tx-primary-base);
+      stroke-width: 1.4;
+    }
+    .dark-panel {
+      fill: var(--tx-surface-900);
+    }
+    .bright {
+      fill: color-mix(in srgb, var(--tx-primary-base) 70%, var(--tx-surface-0));
+    }
+    .faded {
+      opacity: 0.55;
+    }
+    .pulse {
+      fill: color-mix(in srgb, var(--tx-primary-base) 22%, transparent);
+    }
     .accent-head {
       fill: color-mix(in srgb, var(--tx-primary-base) 18%, transparent);
     }
@@ -331,4 +523,19 @@ export class DocsModuleArt {
   readonly bands = [0, 1, 2, 3, 4];
   readonly rows = [0, 1, 2];
   readonly lanes = [0, 1, 2];
+  readonly bars = [0, 1, 2, 3, 4, 5];
+  readonly candles = [
+    { x: 30, high: 52, low: 96, top: 60, height: 26, up: true, volume: 10 },
+    { x: 56, high: 40, low: 82, top: 48, height: 24, up: true, volume: 14 },
+    { x: 82, high: 44, low: 92, top: 52, height: 30, up: false, volume: 8 },
+    { x: 108, high: 30, low: 76, top: 36, height: 30, up: true, volume: 16 },
+    { x: 134, high: 24, low: 64, top: 30, height: 22, up: true, volume: 12 },
+    { x: 160, high: 34, low: 78, top: 40, height: 26, up: false, volume: 9 },
+    { x: 186, high: 18, low: 58, top: 24, height: 24, up: true, volume: 18 },
+    { x: 212, high: 14, low: 50, top: 18, height: 22, up: true, volume: 13 },
+  ];
+
+  heat(row: number, column: number): number {
+    return Math.round((0.12 + (((row * 5 + column * 3) % 7) / 7) * 0.88) * 100) / 100;
+  }
 }

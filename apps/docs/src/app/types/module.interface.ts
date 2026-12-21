@@ -16,7 +16,18 @@ export type DocModuleArt =
   | 'er'
   | 'sequence'
   | 'activity'
-  | 'a11y';
+  | 'a11y'
+  | 'chart-line'
+  | 'chart-pie'
+  | 'chart-candles'
+  | 'chart-heatmap'
+  | 'chart-sankey'
+  | 'chart-axes'
+  | 'chart-legend'
+  | 'chart-annotations'
+  | 'chart-zoom'
+  | 'chart-tokens'
+  | 'chart-live';
 
 export interface DocModuleGroup {
   title: string;
@@ -52,5 +63,14 @@ export interface DocModule {
   showcase: { page: string; text: string };
   groups: DocModuleGroup[];
   sections: DocModuleSection[];
-  quickStart: { install: string; code: string; next: { label: string; page: string }[] };
+  quickStart: {
+    title: string;
+    install: string;
+    installText: string;
+    codeTitle: string;
+    codeText: string;
+    codeLabel: string;
+    code: string;
+    next: { label: string; page: string }[];
+  };
 }

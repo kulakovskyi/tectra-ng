@@ -1,4 +1,4 @@
-import { NgComponentOutlet } from '@angular/common';
+import { DOCUMENT, NgComponentOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Type, computed, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TxIcon } from '@tectra-ng/icons';
@@ -11,6 +11,7 @@ import { CodeBlock } from '../../doc-ui/code-block/code-block';
 import { DocsCopyButton } from '../../doc-ui/copy/copy-button';
 import { ExampleLoader } from '../../doc-ui/example-loader.service';
 import { DocComponent, DocExample } from '../../types/doc-component.interface';
+import { jumpToAnchor } from '../../page-scroll';
 import { DocsModuleArt } from './module-art';
 
 @Component({
@@ -22,6 +23,7 @@ import { DocsModuleArt } from './module-art';
 })
 export default class DocsModulePage {
   private readonly loader = inject(ExampleLoader);
+  private readonly document = inject(DOCUMENT);
 
   readonly module = input.required<string>();
   readonly entry = computed(() => DOC_MODULES.find((candidate) => candidate.id === this.module()) ?? null);
@@ -71,6 +73,10 @@ export default class DocsModulePage {
         }
       });
     });
+  }
+
+  jump(event: MouseEvent, path: string, id: string): void {
+    jumpToAnchor(event, this.document, `${path}#${id}`, id);
   }
 
   select(value: TxTabValue): void {
