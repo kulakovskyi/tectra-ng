@@ -28,3 +28,5 @@ export * from './src/search';
 export * from './src/symbols';
 export * from './src/data';
 export * from './src/persistence';
+export * from './src/notation';
+export * from './src/compartments';

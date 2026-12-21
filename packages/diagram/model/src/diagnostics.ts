@@ -25,6 +25,7 @@ export type DiagramDiagnosticCode =
   | 'invalid-profile'
   | 'unavailable-node'
   | 'unavailable-symbol'
+  | 'notation-invalid'
   | 'unavailable-extension';
 
 /** A problem found in a model, a command or a document. Messages never repeat the offending value. */

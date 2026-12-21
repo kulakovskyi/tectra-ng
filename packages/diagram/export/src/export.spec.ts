@@ -174,6 +174,30 @@ describe('SVG output', () => {
     expect(svg).toContain('text-anchor="start" dominant-baseline="alphabetic"');
   });
 
+  it('draws compartments with headings and rows', () => {
+    const scene = createDiagramExportScene(
+      model({
+        nodes: [
+          {
+            id: 'table',
+            type: 'rectangle',
+            bounds: { x: 0, y: 0, width: 200, height: 120 },
+            compartments: [
+              { id: 'c1', title: 'users', subtitle: 'table', rows: [{ id: 'r1', text: 'id', bold: true }] },
+              { id: 'c2', rows: [{ id: 'r2', text: 'name' }] },
+              { id: 'c3', title: 'Plain', rows: [] },
+            ],
+          },
+        ],
+      }),
+    );
+    const text = scene.ok ? JSON.stringify(scene.value.pages[0].primitives) : '';
+    expect(text).toContain('"lines":["users","table"]');
+    expect(text).toContain('"lines":["Plain"]');
+    expect(text).toContain('"lines":["name"]');
+    expect(text).toContain('"d":"M 0 ');
+  });
+
   it('stops at its limits', () => {
     const scene = createDiagramExportScene(model({ nodes: [{ id: 'a', type: 'rectangle', bounds: { x: 0, y: 0, width: 10, height: 10 } }] }));
     if (!scene.ok) {

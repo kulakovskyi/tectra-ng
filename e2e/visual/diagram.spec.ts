@@ -506,4 +506,20 @@ test.describe('diagram canvas', () => {
     await expect(print.locator('.status')).toContainText('1 sheet of 297 × 210 mm are ready.');
     await print.getByRole('button', { name: 'Close' }).click();
   });
+
+  test('edits an ER schema through the notation inspector', async ({ page }) => {
+    await page.goto('/components/diagram-er');
+    const root = page.locator('diagram-er-schema-example');
+    await root.locator('tx-diagram-viewport').scrollIntoViewIfNeeded();
+    await root.locator('[data-node-id="orders"] .tx-diagram-compartment-header').click();
+    const name = root.locator('tx-diagram-notation-inspector .tx-diagram-notation-fields > input');
+    await name.fill('purchase_orders');
+    await name.press('Enter');
+    await expect(root.locator('[data-node-id="orders"] .tx-diagram-compartment-title')).toHaveText('purchase_orders');
+    await root.getByRole('button', { name: 'Add field' }).click();
+    await expect(root.locator('[data-node-id="orders"] .tx-diagram-compartment-row')).toHaveCount(5);
+    await root.getByRole('button', { name: 'Undo' }).click();
+    await expect(root.locator('[data-node-id="orders"] .tx-diagram-compartment-row')).toHaveCount(4);
+    await expect(root.locator('.status')).toContainText('completeness warning');
+  });
 });

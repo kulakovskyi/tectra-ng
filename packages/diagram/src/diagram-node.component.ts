@@ -1,6 +1,6 @@
 import { NgComponentOutlet, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, TemplateRef, type Type, afterNextRender, computed, effect, inject, input, untracked } from '@angular/core';
-import { type DiagramLabel, type DiagramSceneNode, type DiagramSymbolDefinition, diagramShapePolygon, invertDiagramMatrix, transformDiagramPoint } from '@tectra-ng/diagram/model';
+import { type DiagramCompartment, type DiagramLabel, type DiagramSceneNode, type DiagramSymbolDefinition, diagramCompartmentLayout, diagramShapePolygon, invertDiagramMatrix, transformDiagramPoint } from '@tectra-ng/diagram/model';
 import { TX_DIAGRAM_NODE, type TxDiagramNodeState } from './diagram-node-context';
 import { TxDiagramSymbolView } from './diagram-symbol.component';
 import { TxDiagram } from './diagram.component';
@@ -37,6 +37,34 @@ const LABEL_BASELINE = { top: '0%', middle: '-50%', bottom: '-100%', baseline: '
       </svg>
     }
     <div class="tx-diagram-node-content" [style.clip-path]="contentClip()">
+      @if (compartments(); as layout) {
+        @for (box of layout; track box.id) {
+          @if (box.header; as header) {
+            <div class="tx-diagram-compartment-header" [class.tx-diagram-compartment-header--first]="$first" [attr.data-emphasis]="box.emphasis || null" [style.top.px]="header.y" [style.height.px]="header.height">
+              <span class="tx-diagram-compartment-title">{{ box.title }}</span>
+              @if (box.subtitle) {
+                <span class="tx-diagram-compartment-subtitle">{{ box.subtitle }}</span>
+              }
+            </div>
+          }
+          @if (!$first) {
+            <div class="tx-diagram-compartment-divider" [style.top.px]="box.top"></div>
+          }
+          @for (row of box.rows; track row.id) {
+            <div
+              class="tx-diagram-compartment-row"
+              [attr.data-row-id]="row.id"
+              [class.tx-diagram-compartment-row--bold]="row.bold"
+              [class.tx-diagram-compartment-row--italic]="row.italic"
+              [class.tx-diagram-compartment-row--underline]="row.underline"
+              [style.top.px]="row.y"
+              [style.height.px]="row.height"
+            >
+              {{ row.text }}
+            </div>
+          }
+        }
+      }
       @if (component(); as component) {
         <ng-container *ngComponentOutlet="component; injector: injector" />
       } @else if (template(); as template) {
@@ -160,6 +188,25 @@ export class TxDiagramNodeView {
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private observer: ResizeObserver | null = null;
   readonly labels = computed(() => (this.band() ? [] : this.entry().node.labels));
+  readonly compartments = computed(() => {
+    const node = this.entry().node;
+    if (!node.compartments?.length) {
+      return null;
+    }
+    const layout = diagramCompartmentLayout({ compartments: node.compartments, bounds: { ...node.bounds, width: this.entry().localBounds.width } });
+    return layout.compartments.map((box, index) => {
+      const source = node.compartments?.[index] as DiagramCompartment;
+      return {
+        id: box.id,
+        top: box.bounds.y,
+        title: source.title,
+        subtitle: source.subtitle,
+        emphasis: source.emphasis,
+        header: box.header,
+        rows: box.rows.map((row, rowIndex) => ({ ...source.rows[rowIndex], y: row.bounds.y, height: row.bounds.height })),
+      };
+    });
+  });
   readonly ariaLabel = computed(() => (this.selected() ? this.selectedText().replace('{name}', this.name()) : this.name()));
 
   constructor() {

@@ -21,7 +21,7 @@ if (store.ok) {
 | createDiagramModel(input) | Completes short input — adds the default page and layer, fills page, layer, rotation, ports, labels and waypoints — validates it and returns a frozen model or the diagnostics |
 | validateDiagramModel(model) | Checks a complete model: schema, ids (unique in the whole model, ports and labels included), geometry and references |
 | isDiagramId(value) | Whether a text is a valid id: 1–128 of `A–Z a–z 0–9 . _ : -`, starting with a letter or digit |
-| createDiagramStore(input, options?) | A store for the model. `mode` `managed` (default) or `controlled`, `revision`, `historyLimit` (100), `receiptLimit` (4,096 or `lifetime`), `beforeTransaction(proposal)` to veto a change, `onObserverError` |
+| createDiagramStore(input, options?) | A store for the model. `mode` `managed` (default) or `controlled`, `revision`, `historyLimit` (100), `receiptLimit` (4,096 or `lifetime`), `beforeTransaction(proposal)` to veto a change, `notationModules` (up to 16 notations whose rules every change must keep), `onObserverError` |
 | applyDiagramCommands(model, commands) | Applies commands atomically without a store and returns the new model with its patches |
 | invertDiagramPatches(patches) | The commands that undo the patches |
 | changedDiagramIds(patches) | Ids of the records the patches touched |
@@ -46,6 +46,13 @@ if (store.ok) {
 | diagramSymbolReference(node) / resolveDiagramSymbol(node, registry) | The symbol reference of a node, and the definition it shows (registered, else embedded) |
 | diagnostic(code, path, message) / success(value) / failure(diagnostics) | Builders of diagnostics and results for your own commands |
 | diagramDataIdentity(record) | The binding identity `{ namespace, kind, id }` of a bound record, or `null` |
+| diagramNotationEnvelope(record) | The notation envelope of a record (`extensions.txNotation`: module, version, data), or `null` |
+| diagramNotationData(record, module) | The notation data of a record when it belongs to `module`, or `null` |
+| withDiagramNotation(extensions, module, version, data) | `extensions` with a notation envelope written into them |
+| checkDiagramNotationModules(modules) | Problems of a list of notation modules: at most 16, distinct non-empty ids |
+| validateDiagramNotations(model, modules) | Errors of a model for its notation modules, envelope versions included |
+| diagramNotationWarnings(model, modules) | Completeness warnings of a model for its notation modules |
+| diagramCompartmentLayout(node) | Headings, rows and row port positions of the compartments of a node |
 | routeDiagramConnector(scene, connector) | Resolves a connector record that is not saved (a preview) against a scene |
 | routeDiagramConnectors(requests, obstaclesIn, fixed, options, provisional) | The router behind the scene: bounded A* on a sparse grid around obstacles, rounded corridors for Bézier, separation of parallel runs, bridges and shared buses; a failed search keeps the unrouted path with `blocked` or `budget` |
 | diagramNodeShape(type) / containsDiagramShape(…) / dockDiagramShape(…) / diagramShapePolygon(…) | Outlines of nodes: rectangle, ellipse, diamond; hit test, docking point of a connector without a port, polygon |
@@ -97,6 +104,8 @@ if (store.ok) {
 | DIAGRAM_CLIPBOARD_LIMITS | `{ textLength: 8000000, nodes: 1000, connectors: 4000 }` — ceilings of clipboard content |
 | DIAGRAM_COLLAPSED_LANE_SIZE | 32, the size of a collapsed lane |
 | DIAGRAM_SYMBOL_LIMITS | `{ graphics: 256, ports: 64, pathLength: 32768, pathCommands: 1024, dimension: 4096, coordinate: 65536, pngBytes: 1048576, svgLength: 131072, registrations: 512 }` |
+| DIAGRAM_NOTATION_KEY | `txNotation`, the key of notation envelopes in `extensions` |
+| DIAGRAM_COMPARTMENT_LAYOUT | `{ title: 28, subtitle: 16, row: 24, padding: 4 }`, sizes of compartment layout |
 | DIAGRAM_DATA_LIMITS | `{ nodes: 1000, edges: 4000, depth: 32, mutationKeys: 1000 }` |
 | DIAGRAM_CLIPBOARD_FORMAT | `tectra.diagram.fragment`, the format tag of clipboard text |
 | DIAGRAM_BUILT_IN_NODE_TYPES | Node types the package draws itself |

@@ -15,6 +15,52 @@
 }
 
 .tx-diagram-viewport[data-styled] {
+  .tx-diagram-compartment-header {
+    background: var(--tx-diagram-compartment-header-fill);
+    border-bottom: 1px solid var(--tx-diagram-compartment-divider);
+  }
+
+  .tx-diagram-compartment-header--first {
+    border-top-left-radius: inherit;
+    border-top-right-radius: inherit;
+  }
+
+  .tx-diagram-compartment-title {
+    font-size: var(--tx-diagram-compartment-title-font-size);
+    font-weight: var(--tx-diagram-compartment-title-font-weight);
+  }
+
+  .tx-diagram-compartment-header[data-emphasis] .tx-diagram-compartment-title {
+    font-weight: var(--tx-font-weight-bold);
+  }
+
+  .tx-diagram-compartment-subtitle {
+    color: var(--tx-diagram-compartment-subtitle-color);
+    font-size: var(--tx-diagram-compartment-subtitle-font-size);
+  }
+
+  .tx-diagram-compartment-divider {
+    border-top: 1px solid var(--tx-diagram-compartment-divider);
+  }
+
+  .tx-diagram-compartment-row {
+    padding: 0 var(--tx-diagram-compartment-row-padding-x);
+    color: var(--tx-diagram-compartment-row-color);
+    font-size: var(--tx-diagram-compartment-row-font-size);
+  }
+
+  .tx-diagram-compartment-row--bold {
+    font-weight: var(--tx-font-weight-semibold);
+  }
+
+  .tx-diagram-compartment-row--italic {
+    font-style: italic;
+  }
+
+  .tx-diagram-compartment-row--underline {
+    text-decoration: underline;
+  }
+
   background: var(--tx-diagram-background);
   color: var(--tx-diagram-color);
   font-family: var(--tx-diagram-font-family);
@@ -553,6 +599,36 @@
 .tx-diagram-label {
   position: absolute;
   white-space: pre;
+}
+
+.tx-diagram-compartment-header,
+.tx-diagram-compartment-row,
+.tx-diagram-compartment-divider {
+  position: absolute;
+  left: 0;
+  right: 0;
+  box-sizing: border-box;
+}
+
+.tx-diagram-compartment-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.tx-diagram-compartment-row {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  white-space: pre;
+  text-overflow: ellipsis;
+}
+
+.tx-diagram-compartment-divider {
+  height: 0;
 }
 
 .tx-diagram-label--inside {

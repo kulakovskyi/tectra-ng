@@ -10,6 +10,7 @@ import {
   type DiagramSymbolDefinition,
   type DiagramSymbolGraphic,
   createDiagramScene,
+  diagramCompartmentLayout,
   diagramLabelPlacement,
   diagramMarkerParts,
   diagramPathData,
@@ -146,6 +147,23 @@ function body(entry: DiagramSceneNode, theme: DiagramExportTheme, symbol: Diagra
         parts.push({ kind: 'group', transform: { a: 1, b: 0, c: 0, d: 1, e: box.x, f: box.y }, children: drawn });
       }
     }
+  }
+  if (node.compartments?.length) {
+    const layout = diagramCompartmentLayout({ compartments: node.compartments, bounds: { ...node.bounds, width: box.width } });
+    layout.compartments.forEach((compartment, index) => {
+      const source = node.compartments?.[index];
+      if (compartment.header) {
+        const header = compartment.header;
+        parts.push({ kind: 'rect', bounds: { x: box.x, y: box.y + header.y, width: header.width, height: header.height }, fill: theme.surface, stroke: theme.nodeStroke, strokeWidth: 1 });
+        parts.push({ kind: 'text', x: box.x + header.width / 2, y: box.y + header.y + header.height / 2, lines: source?.subtitle ? [source.title ?? '', source.subtitle] : [source?.title ?? ''], size: theme.fontSize, color: theme.text, family: theme.fontFamily, anchor: 'middle', baseline: 'middle', weight: 600 });
+      } else if (index > 0) {
+        parts.push({ kind: 'path', d: `M ${box.x} ${box.y + compartment.bounds.y} H ${box.x + box.width}`, stroke: theme.nodeStroke, strokeWidth: 1 });
+      }
+      compartment.rows.forEach((row, rowIndex) => {
+        const entry = source?.rows[rowIndex];
+        parts.push({ kind: 'text', x: box.x + 10, y: box.y + row.bounds.y + row.bounds.height / 2, lines: [entry?.text ?? ''], size: theme.fontSize - 1, color: theme.text, family: theme.fontFamily, anchor: 'start', baseline: 'middle', ...(entry?.bold ? { weight: 600 } : {}) });
+      });
+    });
   }
   if (!node.pool && !node.laneOf) {
     for (const label of node.labels) {

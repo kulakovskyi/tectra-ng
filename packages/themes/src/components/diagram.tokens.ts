@@ -63,6 +63,17 @@ export const diagramTokens = {
     muted: lightDark(tokenRef('surface-200'), tokenRef('surface-700')),
     invalidColor: tokenRef('danger-base'),
   },
+  compartment: {
+    headerFill: lightDark(tokenRef('surface-100'), tokenRef('surface-800')),
+    divider: lightDark(tokenRef('surface-300'), tokenRef('surface-700')),
+    titleFontSize: '13px',
+    titleFontWeight: tokenRef('font-weight-semibold'),
+    subtitleColor: tokenRef('text-muted'),
+    subtitleFontSize: '11px',
+    rowFontSize: '12px',
+    rowPaddingX: '10px',
+    rowColor: tokenRef('text-primary'),
+  },
   label: {
     color: tokenRef('text-primary'),
     fontSize: '12px',

@@ -1,0 +1,1 @@
+A small schema: customers place orders, orders have items. Select an entity to rename it and edit its fields; select a relationship to change its cardinalities and the fields it binds. Every change is one undo step.

@@ -1238,6 +1238,16 @@ export interface TxTranslations {
   diagramOutputNothing: string;
   /** Error when the selection is empty. */
   diagramOutputNoSelection: string;
+  /** Notation inspector without a selected element. */
+  diagramNotationNothing: string;
+  /** Accessible name of the warning list of a notation record. */
+  diagramNotationWarnings: string;
+  /** Removes a row of a notation list; takes `{name}`. */
+  diagramNotationRemove: string;
+  /** Moves a row of a notation list up; takes `{name}`. */
+  diagramNotationMoveUp: string;
+  /** Moves a row of a notation list down; takes `{name}`. */
+  diagramNotationMoveDown: string;
   /** Label of the success class of the HTTP status tag (2xx). */
   httpStatusOk: string;
   /** Label of the redirect class of the HTTP status tag (3xx). */

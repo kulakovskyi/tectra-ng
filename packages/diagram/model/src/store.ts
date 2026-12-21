@@ -1,3 +1,4 @@
+import { type DiagramNotationModule, checkDiagramNotationModules, validateDiagramNotations } from './notation';
 import { type DiagramCommand, type DiagramPatch, applyDiagramCommands, changedDiagramIds, invertDiagramPatches } from './commands';
 import { type DiagramDiagnostic, type DiagramResult, diagnostic, failure, success } from './diagnostics';
 import { deepEqual } from './json';
@@ -84,6 +85,8 @@ export interface DiagramStoreOptions {
   readonly receiptLimit?: number | 'lifetime';
   /** Last check before a change applies; returning `false` or throwing rejects it (also for undo and redo). */
   readonly beforeTransaction?: (proposal: DiagramProposal) => boolean | void;
+  /** Rules of notations (ER, UML, BPMN …): a change that breaks one is rejected, the starting model included. At most 16. */
+  readonly notationModules?: readonly DiagramNotationModule[];
   /** Receives errors thrown by observers; by default they are reported with `reportError`. */
   readonly onObserverError?: (error: unknown) => void;
 }
@@ -353,6 +356,10 @@ class Store implements DiagramStore {
   }
 
   private check(proposal: DiagramProposal): DiagramDiagnostic | null {
+    const notation = validateDiagramNotations(proposal.model, this.options.notationModules ?? [])[0];
+    if (notation) {
+      return notation;
+    }
     const before = this.options.beforeTransaction;
     if (!before) {
       return null;
@@ -637,10 +644,15 @@ export function createDiagramStore(input: DiagramModelInput | DiagramModel, opti
   if (receipts !== undefined && receipts !== 'lifetime' && (!Number.isSafeInteger(receipts) || receipts < 1)) {
     issues.push(diagnostic('invalid-value', '/options/receiptLimit', 'The receipt limit is a positive whole number or lifetime.'));
   }
+  issues.push(...checkDiagramNotationModules(options.notationModules ?? []));
   if (issues.length > 0) {
     return failure(issues);
   }
   const model = createDiagramModel(input);
-  return model.ok ? success(new Store(model.value, options)) : model;
+  if (!model.ok) {
+    return model;
+  }
+  const notation = validateDiagramNotations(model.value, options.notationModules ?? []);
+  return notation.length > 0 ? failure(notation) : success(new Store(model.value, options));
 }
 

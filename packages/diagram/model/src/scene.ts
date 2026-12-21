@@ -1,3 +1,4 @@
+import { diagramCompartmentLayout } from './compartments';
 import {
   DIAGRAM_IDENTITY,
   type DiagramMatrix,
@@ -224,8 +225,10 @@ function placeNode(
   const hidden: DiagramHiddenReason | null = collapsedBy ? 'collapse' : layerHidden || parent?.hidden === 'layer' ? 'layer' : null;
   const clipOwner = parent?.node.container?.clip ? parent : null;
   const clip = clipOwner ? diagramShapePolygon(clipOwner.shape, clipOwner.localBounds.width, clipOwner.localBounds.height, clipOwner.localBounds.x, clipOwner.localBounds.y).map((point) => transformDiagramPoint(clipOwner.transform, point)) : (parent?.clip ?? null);
+  const rowPorts = node.compartments ? diagramCompartmentLayout({ compartments: node.compartments, bounds: { ...node.bounds, width: box.width } }).ports : null;
   const ports = node.ports.map((port) => {
-    const local = build.options.portMeasurements?.get(port.id) ?? diagramPortPosition(port, box.width, box.height);
+    const row = rowPorts?.get(port.id);
+    const local = build.options.portMeasurements?.get(port.id) ?? (row ? { x: box.x + row.x, y: box.y + row.y } : diagramPortPosition(port, box.width, box.height));
     const direction = transformDiagramVector(transform, diagramPortDirection(local, box.width, box.height));
     const length = Math.hypot(direction.x, direction.y) || 1;
     return { id: port.id, local, world: transformDiagramPoint(transform, local), direction: { x: direction.x / length, y: direction.y / length } };
