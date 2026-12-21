@@ -476,4 +476,34 @@ test.describe('diagram canvas', () => {
     await worker.getByRole('button', { name: 'Run in a worker' }).click();
     await expect(worker.locator('.status')).toContainText('the main thread arranged it', { timeout: 15000 });
   });
+
+  test('exports the canvas as SVG, PNG and print and the model without a DOM', async ({ page }) => {
+    await page.goto('/components/diagram-export');
+    const panel = page.locator('diagram-export-export-panel-example');
+    await panel.locator('tx-diagram-viewport').scrollIntoViewIfNeeded();
+    const [download] = await Promise.all([page.waitForEvent('download'), panel.getByRole('button', { name: 'Download' }).click()]);
+    expect(download.suggestedFilename()).toBe('release-plan.svg');
+    await expect(panel.locator('.tx-diagram-output-status')).toHaveText('Saved release-plan.svg.');
+
+    const detached = page.locator('diagram-export-detached-svg-example');
+    await detached.getByRole('button', { name: 'Export SVG' }).click();
+    await expect(detached.locator('img.preview')).toBeVisible();
+    await detached.getByText('Card adapter').click();
+    await detached.getByRole('button', { name: 'Export SVG' }).click();
+    await expect(detached.locator('.status')).toContainText('pass an adapter');
+
+    const raster = page.locator('diagram-export-raster-example');
+    await raster.locator('tx-diagram-viewport').scrollIntoViewIfNeeded();
+    await raster.getByRole('button', { name: 'Render' }).click();
+    await expect(raster.locator('.status')).toContainText('in 1 image', { timeout: 10000 });
+    await raster.getByText('PNG tiles', { exact: true }).click();
+    await raster.getByRole('button', { name: 'Render' }).click();
+    await expect(raster.locator('.status')).toContainText('in 3 images', { timeout: 10000 });
+
+    const print = page.locator('diagram-export-print-example');
+    await print.locator('tx-diagram-viewport').scrollIntoViewIfNeeded();
+    await print.getByRole('button', { name: 'Prepare sheets' }).click();
+    await expect(print.locator('.status')).toContainText('1 sheet of 297 × 210 mm are ready.');
+    await print.getByRole('button', { name: 'Close' }).click();
+  });
 });

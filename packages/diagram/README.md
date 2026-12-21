@@ -15,6 +15,7 @@ Its own package — `tectra-ng` does not include it yet.
 | `@tectra-ng/diagram/palette` | symbol libraries and `<tx-diagram-palette>` |
 | `@tectra-ng/diagram/editor` | editor parts on tectra components: `<tx-diagram-editor>`, toolbars, inspector, pages, layers, explorer, overview, context menu, persistence |
 | `@tectra-ng/diagram/layout` | automatic layouts: `txDiagramLayout`, `<tx-diagram-layout-settings>` and everything of `layout-engine` |
+| `@tectra-ng/diagram/export` | SVG, PNG, JPEG and print: a capture of the rendered canvas or a detached export of the model, and `<tx-diagram-output>` |
 | `@tectra-ng/diagram/layout-engine` | the layout algorithms, controller and executors without Angular, for workers and the server |
 
 ```html
@@ -72,6 +73,7 @@ Its own package — `tectra-ng` does not include it yet.
 | swimlanes() | Swimlane editing: `create`, `update`, `lane-insert` / `-update` / `-order` / `-remove`, `phase-insert` / `-update` / `-order` / `-remove`, `remove`, `transfer`; content that would not fit is refused |
 | followLink(nodeId) | Follows the page link of a node (emits `navigatePage`); returns whether it has one |
 | nodeSymbols() | Symbol definitions of the symbol nodes, by node id (`null` when missing) |
+| canvases | Signal: the `tx-diagram-viewport` components of this diagram, in the order they appeared |
 | owns(element) | Whether a canvas element belongs to this diagram |
 | invalidateMeasurements() | Measures node content again |
 | insert(spec, at?) | Creates a node of `spec.type` at the centre of the visible area (or at a world point), selects and focuses it |

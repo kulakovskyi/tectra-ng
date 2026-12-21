@@ -173,12 +173,12 @@ Done 2026-12-20: diagram tokens (`diagram.tokens.ts`, light / dark), `tx-diagram
 - [x] Force (seeded, 150 iterations, ideal length 120, convergence 0.1, grid repulsion with a work budget, exact separation, component packing, pins)
 - [x] Bracket (`leafOrder`, byes, contiguity), family (unions, generations, partner chains); structured (grid, timeline with tracks, serpentine, neural with `recurrent`); specialized (spiral with a step budget, funnel with `createDiagramFunnelGeometry`, fishbone with exact connectors); Venn (2–3 equal circles, ≤ 24 region labels)
 
-## 15.17 Output — `diagram/export` ⬜
+## 15.17 Output — `diagram/export` ✅
 
-- [ ] Detached scene → SVG (adapters for custom nodes, theme, fonts and images through a resource provider, links), source-backed capture of the rendered canvas (`foreignObject`, inlined CSS, fonts, images, light / dark re-evaluation)
-- [ ] PNG / JPEG (scale, background, quality), tiles with backpressure, limits; a non-blank pixel check
-- [ ] Print: isolated frame, A4 / Letter / custom paper, orientation, margins, `fit` or `actual` scale sheets, state machine, cleanup
-- [ ] Output host and panel (format, scope page / selection / all pages, colour scheme, status, cancel); headless export recipe
+- [x] Detached scene → SVG (adapters for custom node types — a missing one fails the export, portable light / dark themes from the neutral palette, symbols, fonts, images through a resource provider, safe links), capture of the rendered canvas (`foreignObject`, styles computed in an isolated frame with the page's own stylesheets, generated content, fonts and images embedded, light / dark re-evaluation, selection and editing chrome left out, every view mounted while capturing)
+- [x] PNG / JPEG (scale, background, quality), tiles with an awaited consumer, surface / page / tile / time limits; a blank render fails with `raster-blank`
+- [x] Print: isolated frame, A4 / Letter / custom paper, orientation, margins, `fit` or `actual` scale sheets clipped without duplicates, states ready → requested → printing → closed, cleanup after two minutes
+- [x] `tx-diagram-output` panel (format, scope page / selection / all pages, colours follow the app / light / dark, scale, paper, status, cancel); headless export recipe on the docs page
 
 ## 15.18 Notations ⬜
 

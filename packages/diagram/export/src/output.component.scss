@@ -1,0 +1,35 @@
+:host {
+  display: grid;
+  align-content: start;
+  gap: var(--tx-space-3);
+  min-width: 0;
+}
+
+.tx-diagram-output-grid {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--tx-space-2) var(--tx-space-3);
+}
+
+.tx-diagram-output-label {
+  color: var(--tx-text-muted);
+  font-size: var(--tx-font-size-sm);
+}
+
+.tx-diagram-output-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tx-space-2);
+}
+
+.tx-diagram-output-status {
+  margin: 0;
+  color: var(--tx-text-muted);
+  font-size: var(--tx-font-size-sm);
+  overflow-wrap: anywhere;
+
+  &:empty {
+    display: none;
+  }
+}

@@ -1192,6 +1192,52 @@ export interface TxTranslations {
   diagramLayoutRight: string;
   /** Layout direction: left. */
   diagramLayoutLeft: string;
+  /** Label of the format picker of the export panel. */
+  diagramOutputFormat: string;
+  /** Label of the scope picker of the export panel. */
+  diagramOutputScope: string;
+  /** Scope: the shown page. */
+  diagramOutputScopePage: string;
+  /** Scope: the selection. */
+  diagramOutputScopeSelection: string;
+  /** Scope: every page. */
+  diagramOutputScopeAll: string;
+  /** Label of the colour scheme picker. */
+  diagramOutputScheme: string;
+  /** Colour scheme: as the app shows it. */
+  diagramOutputSchemeFollow: string;
+  /** Colour scheme: light. */
+  diagramOutputSchemeLight: string;
+  /** Colour scheme: dark. */
+  diagramOutputSchemeDark: string;
+  /** Label of the raster scale picker. */
+  diagramOutputScale: string;
+  /** Label of the paper picker. */
+  diagramOutputPaper: string;
+  /** Paper orientation: landscape. */
+  diagramOutputLandscape: string;
+  /** Paper orientation: portrait. */
+  diagramOutputPortrait: string;
+  /** Button that downloads the export. */
+  diagramOutputDownload: string;
+  /** Button and format that prints. */
+  diagramOutputPrint: string;
+  /** Button that cancels an export. */
+  diagramOutputCancel: string;
+  /** Status while an export is prepared. */
+  diagramOutputPreparing: string;
+  /** Status after a download; takes `{name}`. */
+  diagramOutputDone: string;
+  /** Status after the print dialog opened; takes `{count}`. */
+  diagramOutputPrinted: string;
+  /** Status after a cancelled export. */
+  diagramOutputCancelled: string;
+  /** Status of a failed export without details. */
+  diagramOutputFailed: string;
+  /** Error when there is no diagram. */
+  diagramOutputNothing: string;
+  /** Error when the selection is empty. */
+  diagramOutputNoSelection: string;
   /** Label of the success class of the HTTP status tag (2xx). */
   httpStatusOk: string;
   /** Label of the redirect class of the HTTP status tag (3xx). */

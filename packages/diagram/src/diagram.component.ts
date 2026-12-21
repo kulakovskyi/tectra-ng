@@ -237,6 +237,9 @@ export class TxDiagram {
   /** Bumped to measure node content again (`invalidateMeasurements`, fonts loaded). */
   readonly measurementEpoch = signal(0);
   private readonly viewports = new Set<Element>();
+  private readonly views = signal<readonly object[]>([]);
+  /** The canvases of this diagram, in the order they appeared. */
+  readonly canvases = this.views.asReadonly();
 
   /** Symbol definitions of the symbol nodes of the model, by node id. */
   readonly nodeSymbols = computed(() => {
@@ -505,9 +508,17 @@ export class TxDiagram {
   }
 
   /** Called by each canvas of this diagram. */
-  registerViewport(element: Element): () => void {
+  registerViewport(element: Element, view?: object): () => void {
     this.viewports.add(element);
-    return () => this.viewports.delete(element);
+    if (view) {
+      this.views.update((list) => [...list, view]);
+    }
+    return () => {
+      this.viewports.delete(element);
+      if (view) {
+        this.views.update((list) => list.filter((entry) => entry !== view));
+      }
+    };
   }
 
   /** Measures the content of measured nodes again, for example after their data changed outside the model. */

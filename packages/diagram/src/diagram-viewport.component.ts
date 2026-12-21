@@ -183,6 +183,9 @@ export class TxDiagramViewport implements TxDiagramPortHost {
 
   private mountedBefore = new Set<string>();
 
+  /** Mounts every view while an export reads the canvas. */
+  readonly exporting = signal(false);
+
   /** Views mounted now and the light drawing of everything else. */
   private readonly mounted = computed(() => {
     const painted = this.painted();
@@ -190,7 +193,7 @@ export class TxDiagramViewport implements TxDiagramPortHost {
     const state = this.state();
     const scene = this.scene();
     const cache = this.root.sceneCache();
-    if (option === false || !state || !scene || !cache) {
+    if (option === false || this.exporting() || !state || !scene || !cache) {
       this.mountedBefore = new Set();
       return { nodes: painted.nodes, connectors: painted.connectors, aggregate: null as { nodes: string; connectors: string } | null };
     }
@@ -610,7 +613,7 @@ export class TxDiagramViewport implements TxDiagramPortHost {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
-    destroyRef.onDestroy(this.root.registerViewport(this.host.nativeElement));
+    destroyRef.onDestroy(this.root.registerViewport(this.host.nativeElement, this));
     effect(() => {
       this.root.session();
       if (this.measured()) {
