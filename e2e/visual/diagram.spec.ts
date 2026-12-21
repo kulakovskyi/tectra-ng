@@ -553,4 +553,30 @@ test.describe('diagram canvas', () => {
     await expect(activity.locator('.tx-diagram-notation-title')).toHaveText('Action');
     await expect(activity.locator('.status')).toContainText('Revision 0');
   });
+
+  test('moves a sequence message and lays the diagram out again', async ({ page }) => {
+    await page.goto('/components/diagram-sequence');
+    const root = page.locator('diagram-sequence-sign-in-example');
+    await root.locator('tx-diagram-viewport').scrollIntoViewIfNeeded();
+    const path = root.locator('[data-connector-id="m2"] path').first();
+    let previous = '';
+    await expect
+      .poll(async () => {
+        const current = JSON.stringify(await path.boundingBox());
+        const settled = current === previous;
+        previous = current;
+        return settled;
+      })
+      .toBe(true);
+    const line = await path.boundingBox();
+    if (!line) {
+      throw new Error('message');
+    }
+    await page.mouse.click(line.x + line.width / 2, line.y + line.height / 2);
+    await expect(root.locator('.tx-diagram-notation-title')).toHaveText('Message');
+    await root.getByRole('button', { name: 'Message down' }).click();
+    await expect.poll(async () => Math.round((await path.boundingBox())?.y ?? 0)).toBeGreaterThan(Math.round(line.y));
+    await root.getByRole('button', { name: 'Undo' }).click();
+    await expect.poll(async () => Math.round((await path.boundingBox())?.y ?? 0)).toBe(Math.round(line.y));
+  });
 });

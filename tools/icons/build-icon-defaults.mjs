@@ -15,6 +15,7 @@ const NOT_ICONS = {
   'packages/diagram/er': ['key', 'list', 'text'],
   'packages/diagram/export': ['image', 'italic', 'link', 'square', 'sync', 'text'],
   'packages/diagram/notation': ['list', 'text', 'user'],
+  'packages/diagram/sequence': ['circle', 'database', 'list', 'reply', 'sort', 'text'],
   'packages/diagram/uml': ['list', 'text'],
   'packages/diagram/layout-engine': ['user'],
   'packages/diagram/palette': ['check', 'clock', 'cloud', 'database', 'desktop', 'filter', 'gauge', 'pause', 'search', 'server', 'text', 'user'],

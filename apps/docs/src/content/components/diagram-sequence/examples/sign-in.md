@@ -1,0 +1,1 @@
+A sign-in: the user submits credentials, the app asks the auth service, which reads the database and either creates a session or answers with an error inside an `alt` fragment. Move a message up or down and the whole diagram lays itself out again in one undo step.
