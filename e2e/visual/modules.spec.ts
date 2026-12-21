@@ -51,6 +51,26 @@ test.describe('module pages', () => {
     await expect(page.locator('.docs-nav__link--active')).toHaveText('Candlestick Chart');
   });
 
+  test('the text editor module posts a comment and opens without accordion motion', async ({ page }) => {
+    await page.goto('/docs');
+    await page.evaluate(() => {
+      (window as unknown as { motion: string[] }).motion = [];
+      document.addEventListener('transitionstart', (event) => (window as unknown as { motion: string[] }).motion.push((event.target as HTMLElement).className), true);
+    });
+    await page.getByRole('list', { name: 'Modules' }).getByRole('link', { name: 'Text editor', exact: true }).click();
+    await expect(page).toHaveURL(/\/editor$/);
+    await expect(page.locator('.docs-nav__group', { hasText: 'Editor content' })).toBeVisible();
+    expect(await page.evaluate(() => (window as unknown as { motion: string[] }).motion.filter((name) => String(name).includes('docs-nav__collapse')))).toEqual([]);
+    const stage = page.locator('.stage');
+    await stage.getByRole('tab', { name: 'Comments', exact: true }).click();
+    const comments = stage.locator('editor-showcase-comments-example');
+    await comments.locator('.ProseMirror').click();
+    await page.keyboard.type('Looks good to me');
+    await comments.getByRole('button', { name: 'Post' }).click();
+    await expect(comments.locator('.comment')).toHaveCount(3);
+    await expect(comments.locator('.comment').last()).toContainText('Looks good to me');
+  });
+
   test('search still finds the pages of a module', async ({ page }) => {
     await page.goto('/components/button');
     await page.getByRole('searchbox', { name: 'Search docs' }).fill('sequence');

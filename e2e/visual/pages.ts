@@ -16,6 +16,6 @@ export const CATEGORY_PAGES = [
   ),
 ];
 
-export const MODULE_PAGES = ['/diagram', '/charts'];
+export const MODULE_PAGES = ['/diagram', '/charts', '/editor'];
 
 export const PAGES = ['/', '/docs', '/getting-started', '/theming', '/icons', '/core/overlay', '/core/locale', '/components', ...MODULE_PAGES, ...CATEGORY_PAGES, ...COMPONENT_PAGES];

@@ -133,6 +133,9 @@
 .docs-nav__title {
   flex: 1;
   min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 13.5px;
   font-weight: 600;
   letter-spacing: -0.005em;
@@ -343,6 +346,14 @@
   &:focus-visible {
     outline: 2px solid var(--tx-focus-ring-color);
     outline-offset: -2px;
+  }
+}
+
+:host(.docs-nav--instant) {
+  .docs-nav__collapse,
+  .docs-nav__collapse > *,
+  .docs-nav__chevron {
+    transition: none;
   }
 }
 

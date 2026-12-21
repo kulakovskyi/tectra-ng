@@ -1,0 +1,1 @@
+An article with every tool: headings, lists, tables, callouts, images, a `/` block menu, a menu over the selection, emoji and smart typography. Write on the left and watch the published version on the right, or switch to one of them.

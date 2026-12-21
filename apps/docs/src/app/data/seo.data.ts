@@ -43,6 +43,11 @@ export const PAGE_META: Record<string, DocPageMeta> = {
     title: 'Angular diagram editor: BPMN, UML, flowcharts and org charts — tectra',
     description: 'Angular diagram library, no dependencies: node templates, ports, routed links, undo, swimlanes, 11 layouts, SVG and PNG export, BPMN XML, UML and ER.',
   },
+  '/editor': {
+    name: 'Text editor',
+    title: 'Angular rich text editor: tables, mentions, AI actions — tectra',
+    description: 'A rich text editor for Angular forms: toolbars, tables, callouts, images, mentions, a slash menu, drafts and AI actions; writes clean HTML or Quill markup.',
+  },
   '/charts': {
     name: 'Charts',
     title: 'Angular charts without a chart library: 23 SVG charts — tectra',

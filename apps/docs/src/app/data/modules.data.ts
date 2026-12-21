@@ -54,6 +54,26 @@ export class Visits {
   readonly series: TxChartSeries[] = [{ name: 'Visits', data: [820, 932, 901, 1290, 1330, 1520] }];
 }`;
 
+const EDITOR_QUICK_START = `import { Component } from '@angular/core';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { TxEditor } from '@tectra-ng/editor';
+
+@Component({
+  selector: 'app-task',
+  imports: [ReactiveFormsModule, TxEditor],
+  template: \`
+    <tx-editor
+      [formControl]="description"
+      toolbar="compact"
+      placeholder="Describe the task"
+      height="220px"
+    />
+  \`,
+})
+export class Task {
+  readonly description = new FormControl('', { nonNullable: true, validators: Validators.required });
+}`;
+
 export const DOC_MODULES: DocModule[] = [
   {
     id: 'diagram',
@@ -61,7 +81,6 @@ export const DOC_MODULES: DocModule[] = [
     path: '/diagram',
     icon: 'sitemap',
     packageName: '@tectra-ng/diagram',
-    category: 'Diagram',
     tagline: 'Diagrams that people edit, not pictures they look at.',
     lead: 'A diagram editor for Angular: nodes with your own templates, ports, four kinds of connectors with obstacle routing, full editing with undo, pages, layers and swimlanes, eleven automatic layouts, SVG, PNG and print, and five notations — BPMN with XML, UML class, sequence, activity and ER. No dependencies, rendered on the server.',
     showcase: { page: 'diagram-showcase', text: 'Eight applications built on the same canvas. Every one is an ordinary example — open its code from the showcase page.' },
@@ -144,16 +163,15 @@ export const DOC_MODULES: DocModule[] = [
     path: '/charts',
     icon: 'chart-line',
     packageName: '@tectra-ng/charts',
-    category: 'Charts',
     tagline: 'Twenty-three charts, drawn by the kit itself.',
     lead: 'SVG and HTML charts for Angular without a chart library: lines, columns, combos, pies, gauges, funnels, candles, heatmaps, treemaps, sankeys, Gantt and org charts. They render on the server, take every colour from the design tokens, share one legend, tooltip and locale, and read out to screen readers.',
     showcase: { page: 'charts-showcase', text: 'Eight dashboard panels built from the charts. Every one is an ordinary example — open its code from the showcase page.' },
     groups: [
       { title: 'See it work', icon: 'play', pages: ['charts-showcase'] },
-      { title: 'Lines and columns', icon: 'chart-line', pages: ['line-chart', 'column-chart', 'combo-chart', 'range-area-chart', 'waterfall-chart'] },
-      { title: 'Parts of a whole', icon: 'chart-pie', pages: ['pie-chart', 'radial-bar', 'gauge', 'funnel-chart', 'segmented-bar', 'bar-list', 'bullet-chart'] },
-      { title: 'Distribution and finance', icon: 'chart-scatter', pages: ['scatter-chart', 'boxplot-chart', 'candlestick-chart', 'rank-chart', 'radar-chart'] },
-      { title: 'Density and hierarchy', icon: 'th-large', pages: ['heatmap', 'treemap', 'sunburst-chart'] },
+      { title: 'Trends', icon: 'chart-line', pages: ['line-chart', 'column-chart', 'combo-chart', 'range-area-chart', 'waterfall-chart'] },
+      { title: 'Shares', icon: 'chart-pie', pages: ['pie-chart', 'radial-bar', 'gauge', 'funnel-chart', 'segmented-bar', 'bar-list', 'bullet-chart'] },
+      { title: 'Spread and finance', icon: 'chart-scatter', pages: ['scatter-chart', 'boxplot-chart', 'candlestick-chart', 'rank-chart', 'radar-chart'] },
+      { title: 'Density', icon: 'th-large', pages: ['heatmap', 'treemap', 'sunburst-chart'] },
       { title: 'Flows and plans', icon: 'sitemap', pages: ['sankey-chart', 'gantt-chart', 'org-chart'] },
     ],
     sections: [
@@ -210,9 +228,64 @@ export const DOC_MODULES: DocModule[] = [
       ],
     },
   },
+
+  {
+    id: 'editor',
+    title: 'Text editor',
+    path: '/editor',
+    icon: 'pencil',
+    packageName: '@tectra-ng/editor',
+    tagline: 'A rich text editor that writes clean HTML.',
+    lead: 'A rich text editor for descriptions, comments and reports: toolbar presets or your own tools, headings, lists and checklists, tables, callouts, images, links, mentions, emoji, a slash menu and a menu over the selection, drafts, AI actions and a full view. It writes clean HTML or Quill 2 markup, reads both, and works as a form control.',
+    showcase: { page: 'editor-showcase', text: 'Six places where people write, built on the same editor. Every one is an ordinary example — open its code from the showcase page.' },
+    groups: [
+      { title: 'See it work', icon: 'play', pages: ['editor-showcase'] },
+      { title: 'Editor', icon: 'pencil', pages: ['editor', 'editor-content'] },
+    ],
+    sections: [
+      {
+        id: 'writing',
+        eyebrow: 'Writing',
+        title: 'Everything people expect from a text box.',
+        text: 'Formatting through the toolbar, Markdown shortcuts or menus that appear where the cursor is — and blocks that go beyond paragraphs.',
+        cards: [
+          { tag: 'Toolbar', title: 'Presets or your own tools', text: 'Full, compact or minimal toolbars, or your own groups of thirty tools: styles, sizes, colours, lists, alignment and more.', art: 'editor-toolbar', page: 'editor' },
+          { tag: 'Menus', title: 'Slash and selection menus', text: 'Type / for any block, select text for the format menu, and Markdown shortcuts such as # or - turn into blocks as you type.', art: 'editor-slash', page: 'editor' },
+          { tag: 'Blocks', title: 'Tables, callouts and images', text: 'Tables with header rows and resizable columns, callouts in four tones, images by upload or paste, code blocks and quotes.', art: 'editor-blocks', page: 'editor' },
+          { tag: 'People', title: 'Mentions and emoji', text: 'Type @ for a list of people from your own search, : and two letters for emoji, and typography that turns -- into a dash.', art: 'editor-mentions', page: 'editor' },
+        ],
+      },
+      {
+        id: 'apps',
+        eyebrow: 'In your app',
+        title: 'Built into forms, pages and stores.',
+        text: 'The editor is a form control with validation, writes the markup your backend already has, and shows saved text without loading the engine.',
+        cards: [
+          { tag: 'Forms', title: 'A form control', text: 'formControl, ngModel and signal forms, required and length checks, a character counter and drafts kept in the browser.', art: 'editor-forms', page: 'editor' },
+          { tag: 'Formats', title: 'Clean HTML or Quill', text: 'It writes clean HTML or Quill 2 markup and reads both, so text saved by Quill opens as it was.', art: 'editor-formats', page: 'editor' },
+          { tag: 'Renderer', title: 'Show text without the editor', text: 'tx-editor-content renders saved text with the same styles, on the server too, without the editing engine.', art: 'editor-content', page: 'editor-content' },
+          { tag: 'AI', title: 'Actions on the selection', text: 'Your actions in the selection menu; answers stream into the text and Keep or Undo decide.', art: 'editor-ai', page: 'editor' },
+        ],
+      },
+    ],
+    quickStart: {
+      title: 'An editor in a form in two steps.',
+      install: 'npm install @tectra-ng/editor',
+      installText: 'Its own package: tectra-ng does not include it, so apps without an editor do not carry the engine.',
+      codeTitle: 'Bind it to a form control',
+      codeText: 'It validates with the rest of the form and writes clean HTML into the control.',
+      codeLabel: 'task.ts',
+      code: EDITOR_QUICK_START,
+      next: [
+        { label: 'Editor', page: 'editor' },
+        { label: 'Content renderer', page: 'editor-content' },
+        { label: 'Showcase', page: 'editor-showcase' },
+      ],
+    },
+  },
 ];
 
-export const MODULE_CATEGORIES = new Set(DOC_MODULES.map((module) => module.category));
+export const MODULE_PAGES = new Set(DOC_MODULES.flatMap((module) => module.groups.flatMap((group) => group.pages)));
 
 export function pageTitle(name: string): string {
   return DOC_COMPONENTS.find((component) => component.name === name)?.title ?? name;

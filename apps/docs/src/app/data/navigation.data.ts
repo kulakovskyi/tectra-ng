@@ -1,7 +1,7 @@
 import { TxIconName } from '@tectra-ng/icons';
 import { DOC_COMPONENTS } from '../../generated/registry';
 import { DocNavSection } from '../types/navigation.interface';
-import { DOC_MODULES, MODULE_CATEGORIES } from './modules.data';
+import { DOC_MODULES, MODULE_PAGES } from './modules.data';
 
 export const CATEGORY_ICONS: Record<string, TxIconName> = {
   Actions: 'bolt',
@@ -20,7 +20,8 @@ export const CATEGORY_ICONS: Record<string, TxIconName> = {
   Utilities: 'wrench',
 };
 
-const categories = [...new Set(DOC_COMPONENTS.map((component) => component.category))].filter((category) => !MODULE_CATEGORIES.has(category)).sort();
+const components = DOC_COMPONENTS.filter((component) => !MODULE_PAGES.has(component.name));
+const categories = [...new Set(components.map((component) => component.category))].sort();
 
 export const DOC_NAVIGATION: DocNavSection[] = [
   {
@@ -56,7 +57,7 @@ export const DOC_NAVIGATION: DocNavSection[] = [
     groups: categories.map((category) => ({
       title: category,
       icon: CATEGORY_ICONS[category] ?? 'box',
-      links: DOC_COMPONENTS.filter((component) => component.category === category).map((component) => ({
+      links: components.filter((component) => component.category === category).map((component) => ({
         label: component.title,
         path: `/components/${component.name}`,
       })),

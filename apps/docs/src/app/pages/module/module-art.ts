@@ -88,10 +88,11 @@ import { DocModuleArt } from '../../types/module.interface';
         }
         @case ('data') {
           @for (row of rows; track row) {
-            <svg:rect [class]="row === 1 ? 'panel accent' : 'panel'" x="16" [attr.y]="18 + row * 26" width="78" height="20" rx="5" />
-            <svg:rect class="soft" x="24" [attr.y]="25 + row * 26" width="34" height="5" rx="2.5" />
-            <svg:path [class]="row === 1 ? 'line accent' : 'line dashed'" [attr.d]="'M94 ' + (28 + row * 26) + ' C122 ' + (28 + row * 26) + ' 128 ' + (28 + row * 22) + ' 156 ' + (28 + row * 22)" />
-            <svg:rect [class]="row === 1 ? 'panel accent' : 'panel'" x="156" [attr.y]="16 + row * 22" width="68" height="24" rx="12" />
+            <svg:rect [class]="row === 1 ? 'panel accent' : 'panel'" x="16" [attr.y]="24 + row * 32" width="80" height="22" rx="5" />
+            <svg:rect class="soft" x="24" [attr.y]="32 + row * 32" width="38" height="5" rx="2.5" />
+            <svg:path [class]="row === 1 ? 'line accent' : 'line dashed'" [attr.d]="'M96 ' + (35 + row * 32) + ' H152'" />
+            <svg:rect [class]="row === 1 ? 'panel accent' : 'panel'" x="152" [attr.y]="24 + row * 32" width="72" height="22" rx="11" />
+            <svg:rect class="soft" x="164" [attr.y]="32 + row * 32" width="34" height="5" rx="2.5" />
           }
         }
         @case ('layouts') {
@@ -286,9 +287,9 @@ import { DocModuleArt } from '../../types/module.interface';
         @case ('chart-tokens') {
           <svg:rect class="panel" x="12" y="14" width="102" height="104" rx="10" />
           <svg:rect class="panel dark-panel" x="126" y="14" width="102" height="104" rx="10" />
-          @for (bar of bars; track bar) {
-            <svg:rect class="accent-fill" [attr.x]="24 + bar * 22" [attr.y]="100 - 14 - bar * 12" width="14" [attr.height]="14 + bar * 12" rx="3" />
-            <svg:rect class="accent-fill bright" [attr.x]="138 + bar * 22" [attr.y]="100 - 14 - bar * 12" width="14" [attr.height]="14 + bar * 12" rx="3" />
+          @for (bar of four; track bar) {
+            <svg:rect class="accent-fill" [attr.x]="26 + bar * 20" [attr.y]="102 - 18 - bar * 14" width="12" [attr.height]="18 + bar * 14" rx="3" />
+            <svg:rect class="accent-fill bright" [attr.x]="140 + bar * 20" [attr.y]="102 - 18 - bar * 14" width="12" [attr.height]="18 + bar * 14" rx="3" />
           }
         }
         @case ('chart-live') {
@@ -297,6 +298,109 @@ import { DocModuleArt } from '../../types/module.interface';
           <svg:path class="line accent thick" d="M160 72 L184 58 L208 64 L226 44" />
           <svg:circle class="pulse" cx="226" cy="44" r="9" />
           <svg:circle class="dot-accent" cx="226" cy="44" r="4" />
+        }
+        @case ('editor-toolbar') {
+          <svg:rect class="panel" x="10" y="14" width="220" height="104" rx="10" />
+          <svg:rect class="soft-box" x="18" y="22" width="204" height="22" rx="6" />
+          @for (tool of tools; track tool) {
+            <svg:rect [class]="tool === 1 ? 'tool tool--on' : 'tool'" [attr.x]="24 + tool * 24" y="27" width="16" height="12" rx="3" />
+          }
+          <svg:rect class="soft" x="22" y="56" width="120" height="7" rx="3.5" />
+          <svg:rect class="soft" x="22" y="72" width="180" height="5" rx="2.5" />
+          <svg:rect class="soft" x="22" y="84" width="160" height="5" rx="2.5" />
+          <svg:rect class="soft" x="22" y="96" width="172" height="5" rx="2.5" />
+        }
+        @case ('editor-slash') {
+          <svg:rect class="soft" x="16" y="20" width="150" height="5" rx="2.5" />
+          <svg:rect class="soft" x="16" y="32" width="120" height="5" rx="2.5" />
+          <svg:path class="line accent" d="M18 46 V58" />
+          <svg:text class="slash" x="22" y="56">/</svg:text>
+          <svg:rect class="panel" x="30" y="62" width="120" height="62" rx="8" />
+          <svg:rect class="accent-soft" x="36" y="68" width="108" height="14" rx="4" />
+          <svg:rect class="soft" x="56" y="72" width="54" height="5" rx="2.5" />
+          <svg:rect class="soft" x="56" y="91" width="64" height="5" rx="2.5" />
+          <svg:rect class="soft" x="56" y="108" width="44" height="5" rx="2.5" />
+          <svg:rect class="soft" x="42" y="70" width="8" height="9" rx="2" />
+          <svg:rect class="soft" x="42" y="89" width="8" height="9" rx="2" />
+          <svg:rect class="soft" x="42" y="106" width="8" height="9" rx="2" />
+          <svg:rect class="panel" x="160" y="16" width="70" height="22" rx="6" />
+          <svg:rect class="tool tool--on" x="166" y="21" width="14" height="12" rx="3" />
+          <svg:rect class="tool" x="184" y="21" width="14" height="12" rx="3" />
+          <svg:rect class="tool" x="202" y="21" width="22" height="12" rx="3" />
+        }
+        @case ('editor-blocks') {
+          <svg:rect class="panel" x="12" y="12" width="128" height="62" rx="6" />
+          <svg:path class="line-soft" d="M12 32 H140 M12 53 H140 M54 12 V74 M96 12 V74" />
+          <svg:rect class="head-fill" x="12" y="12" width="128" height="20" rx="6" />
+          <svg:rect class="callout" x="12" y="84" width="128" height="34" rx="7" />
+          <svg:rect class="callout-bar" x="12" y="84" width="4" height="34" rx="2" />
+          <svg:rect class="soft" x="24" y="96" width="90" height="5" rx="2.5" />
+          <svg:rect class="panel" x="152" y="12" width="76" height="62" rx="6" />
+          <svg:path class="mountain" d="M160 66 L182 40 L196 54 L206 44 L222 66 Z" />
+          <svg:circle class="dot-accent" cx="208" cy="26" r="6" />
+          <svg:rect class="soft-box" x="152" y="84" width="76" height="34" rx="6" />
+          <svg:rect class="soft" x="160" y="94" width="40" height="4" rx="2" />
+          <svg:rect class="soft" x="166" y="104" width="50" height="4" rx="2" />
+        }
+        @case ('editor-mentions') {
+          <svg:rect class="soft" x="16" y="22" width="60" height="6" rx="3" />
+          <svg:rect class="chip-on" x="80" y="17" width="64" height="16" rx="8" />
+          <svg:rect class="soft" x="148" y="22" width="60" height="6" rx="3" />
+          <svg:rect class="panel" x="80" y="40" width="138" height="78" rx="8" />
+          @for (row of rows; track row) {
+            <svg:rect [class]="row === 0 ? 'accent-soft' : 'transparent'" x="86" [attr.y]="46 + row * 23" width="126" height="20" rx="5" />
+            <svg:circle class="soft-dot" cx="98" [attr.cy]="56 + row * 23" r="7" />
+            <svg:rect class="soft" x="112" [attr.y]="51 + row * 23" width="60" height="5" rx="2.5" />
+            <svg:rect class="soft" x="112" [attr.y]="59 + row * 23" width="36" height="3.5" rx="1.75" />
+          }
+          <svg:circle class="emoji" cx="34" cy="70" r="14" />
+          <svg:path class="line" d="M27 74 Q34 81 41 74" />
+          <svg:circle class="dot" cx="29" cy="66" r="2" />
+          <svg:circle class="dot" cx="39" cy="66" r="2" />
+        }
+        @case ('editor-forms') {
+          <svg:rect class="soft" x="16" y="14" width="40" height="5" rx="2.5" />
+          <svg:rect class="panel" x="16" y="24" width="208" height="24" rx="6" />
+          <svg:rect class="soft" x="16" y="58" width="60" height="5" rx="2.5" />
+          <svg:rect class="panel invalid" x="16" y="68" width="208" height="40" rx="6" />
+          <svg:rect class="soft" x="24" y="76" width="120" height="5" rx="2.5" />
+          <svg:rect class="invalid-text" x="16" y="114" width="70" height="5" rx="2.5" />
+          <svg:rect class="soft" x="196" y="114" width="28" height="5" rx="2.5" />
+        }
+        @case ('editor-formats') {
+          <svg:rect class="panel" x="12" y="14" width="96" height="104" rx="8" />
+          <svg:rect class="panel" x="132" y="14" width="96" height="104" rx="8" />
+          <svg:text class="code-text" x="20" y="34">&lt;h2&gt;</svg:text>
+          <svg:text class="code-text" x="20" y="52">&lt;p&gt;&lt;strong&gt;</svg:text>
+          <svg:text class="code-text" x="20" y="70">&lt;ul&gt;&lt;li&gt;</svg:text>
+          <svg:text class="code-text accent-text" x="140" y="34">ql-size</svg:text>
+          <svg:text class="code-text accent-text" x="140" y="52">data-list</svg:text>
+          <svg:text class="code-text accent-text" x="140" y="70">ql-align</svg:text>
+          <svg:path class="line accent" d="M110 92 H130 M124 86 L130 92 L124 98" />
+          <svg:path class="line" d="M130 106 H110 M116 100 L110 106 L116 112" />
+        }
+        @case ('editor-content') {
+          <svg:rect class="panel" x="10" y="12" width="220" height="108" rx="10" />
+          <svg:rect class="soft heading" x="24" y="26" width="110" height="10" rx="5" />
+          <svg:rect class="soft" x="24" y="46" width="190" height="5" rx="2.5" />
+          <svg:rect class="soft" x="24" y="57" width="170" height="5" rx="2.5" />
+          <svg:rect class="callout" x="24" y="72" width="190" height="20" rx="5" />
+          <svg:rect class="callout-bar" x="24" y="72" width="3" height="20" rx="1.5" />
+          <svg:rect class="soft" x="24" y="102" width="130" height="5" rx="2.5" />
+          <svg:rect class="lock" x="196" y="22" width="22" height="18" rx="4" />
+        }
+        @case ('editor-ai') {
+          <svg:rect class="soft" x="16" y="74" width="40" height="6" rx="3" />
+          <svg:rect class="selection" x="58" y="70" width="110" height="14" rx="3" />
+          <svg:rect class="soft" x="62" y="74" width="100" height="6" rx="3" />
+          <svg:rect class="soft" x="172" y="74" width="50" height="6" rx="3" />
+          <svg:rect class="panel" x="58" y="14" width="150" height="46" rx="8" />
+          <svg:path class="spark" d="M74 26 L77 33 L84 36 L77 39 L74 46 L71 39 L64 36 L71 33 Z" />
+          <svg:rect class="accent-soft" x="92" y="24" width="104" height="10" rx="4" />
+          <svg:rect class="soft" x="92" y="40" width="80" height="6" rx="3" />
+          <svg:rect class="soft" x="16" y="96" width="150" height="6" rx="3" />
+          <svg:rect class="tool tool--on" x="16" y="110" width="40" height="12" rx="4" />
+          <svg:rect class="tool" x="62" y="110" width="40" height="12" rx="4" />
         }
       }
     </svg>
@@ -511,6 +615,65 @@ import { DocModuleArt } from '../../types/module.interface';
     .pulse {
       fill: color-mix(in srgb, var(--tx-primary-base) 22%, transparent);
     }
+    .tool {
+      fill: var(--docs-fill-strong);
+    }
+    .tool--on {
+      fill: var(--tx-primary-base);
+    }
+    .slash {
+      fill: var(--tx-primary-base);
+      font: 700 12px var(--tx-font-mono);
+    }
+    .callout {
+      fill: color-mix(in srgb, var(--tx-primary-base) 10%, transparent);
+    }
+    .callout-bar {
+      fill: var(--tx-primary-base);
+    }
+    .mountain {
+      fill: color-mix(in srgb, var(--tx-primary-base) 30%, transparent);
+    }
+    .chip-on {
+      fill: color-mix(in srgb, var(--tx-primary-base) 20%, transparent);
+      stroke: var(--tx-primary-base);
+    }
+    .transparent {
+      fill: transparent;
+    }
+    .soft-dot {
+      fill: var(--docs-fill-strong);
+    }
+    .emoji {
+      fill: color-mix(in srgb, var(--tx-warn-base, var(--tx-primary-base)) 30%, var(--docs-panel));
+      stroke: color-mix(in srgb, var(--tx-text-muted) 60%, transparent);
+    }
+    .invalid {
+      stroke: var(--tx-danger-base, var(--tx-text-muted));
+    }
+    .invalid-text {
+      fill: color-mix(in srgb, var(--tx-danger-base, var(--tx-text-muted)) 60%, transparent);
+    }
+    .code-text {
+      fill: var(--tx-text-muted);
+      font: 9px var(--tx-font-mono);
+    }
+    .accent-text {
+      fill: var(--tx-primary-base);
+    }
+    .heading {
+      fill: color-mix(in srgb, var(--tx-text-muted) 45%, transparent);
+    }
+    .lock {
+      fill: color-mix(in srgb, var(--tx-primary-base) 14%, transparent);
+      stroke: var(--tx-primary-base);
+    }
+    .selection {
+      fill: color-mix(in srgb, var(--tx-primary-base) 20%, transparent);
+    }
+    .spark {
+      fill: var(--tx-primary-base);
+    }
     .accent-head {
       fill: color-mix(in srgb, var(--tx-primary-base) 18%, transparent);
     }
@@ -524,6 +687,8 @@ export class DocsModuleArt {
   readonly rows = [0, 1, 2];
   readonly lanes = [0, 1, 2];
   readonly bars = [0, 1, 2, 3, 4, 5];
+  readonly tools = [0, 1, 2, 3, 4, 5, 6, 7];
+  readonly four = [0, 1, 2, 3];
   readonly candles = [
     { x: 30, high: 52, low: 96, top: 60, height: 26, up: true, volume: 10 },
     { x: 56, high: 40, low: 82, top: 48, height: 24, up: true, volume: 14 },

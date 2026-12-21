@@ -23,6 +23,7 @@ function fold(value: string): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '(document:keydown)': 'onDocumentKeydown($event)',
+    '[class.docs-nav--instant]': 'instant()',
   },
 })
 export class DocsSidebar {
@@ -35,6 +36,7 @@ export class DocsSidebar {
   readonly results = viewChild.required<ElementRef<HTMLElement>>('results');
   readonly query = signal('');
   readonly collapsed = signal<ReadonlySet<string>>(this.readCollapsed());
+  readonly instant = signal(false);
 
   readonly activePath = computed(() => this.currentUrl().split(/[?#]/)[0]);
   readonly module = computed(() => moduleForPath(this.activePath()));
@@ -65,6 +67,16 @@ export class DocsSidebar {
   });
 
   constructor() {
+    let shown: DocNavSection[] | null = null;
+    effect(() => {
+      const navigation = this.navigation();
+      const view = this.document.defaultView;
+      if (shown && shown !== navigation && view?.requestAnimationFrame) {
+        this.instant.set(true);
+        view.requestAnimationFrame(() => view.requestAnimationFrame(() => this.instant.set(false)));
+      }
+      shown = navigation;
+    });
     effect(() => {
       const active = this.activeGroup();
       if (active && untracked(this.collapsed).has(active)) {

@@ -27,7 +27,15 @@ export type DocModuleArt =
   | 'chart-annotations'
   | 'chart-zoom'
   | 'chart-tokens'
-  | 'chart-live';
+  | 'chart-live'
+  | 'editor-toolbar'
+  | 'editor-slash'
+  | 'editor-blocks'
+  | 'editor-mentions'
+  | 'editor-forms'
+  | 'editor-formats'
+  | 'editor-content'
+  | 'editor-ai';
 
 export interface DocModuleGroup {
   title: string;
@@ -57,7 +65,6 @@ export interface DocModule {
   path: string;
   icon: TxIconName;
   packageName: string;
-  category: string;
   tagline: string;
   lead: string;
   showcase: { page: string; text: string };

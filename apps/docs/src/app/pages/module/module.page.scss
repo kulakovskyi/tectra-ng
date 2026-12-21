@@ -85,6 +85,9 @@
   box-shadow: 0 0 0 1px var(--docs-hairline) inset;
 
   code {
+    padding: 0;
+    border-radius: 0;
+    background: none;
     font-family: var(--tx-font-mono);
     font-size: 13px;
   }
