@@ -864,9 +864,10 @@ describe('TxEditor features', () => {
       picker.dispatchEvent(new Event('change'));
     };
     const paste = (data: { files?: File[]; text?: string } | null) =>
-      view().someProp('handlePaste', (handler) =>
-        handler(view(), { clipboardData: data && { files: data.files ?? [], getData: () => data.text ?? '' } } as unknown as ClipboardEvent, Slice.empty),
-      );
+      view().someProp('handlePaste', (handler) => {
+        const event = { clipboardData: data && { files: data.files ?? [], getData: () => data.text ?? '' } };
+        return handler(...([view(), event, Slice.empty, false] as unknown as Parameters<typeof handler>));
+      });
     const drop = (files: File[] | null) =>
       view().someProp('handleDrop', (handler) => handler(view(), { dataTransfer: files && { files }, clientX: 0, clientY: 0 } as unknown as DragEvent, Slice.empty, false));
 
