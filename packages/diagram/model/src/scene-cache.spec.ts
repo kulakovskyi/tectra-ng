@@ -1,4 +1,5 @@
 import type { DiagramNode, DiagramNodeInput } from './model.types';
+import { createDiagramScene } from './scene';
 import { DiagramSceneCache } from './scene-cache';
 import { createDiagramStore, type DiagramStore } from './store';
 
@@ -82,7 +83,7 @@ describe('DiagramSceneCache', () => {
     expect(cache.scene.nodes.get('b')?.localBounds.width).toBe(100);
   });
 
-  it('updates a large page quickly', () => {
+  it('updates only the moved node, its connectors and the one it lands on, faster than a full scene', () => {
     const nodes = Array.from({ length: 3000 }, (_, index) => box(`n${index}`, (index % 60) * 150, Math.floor(index / 60) * 100));
     const connectors = Array.from({ length: 2999 }, (_, index) => ({ id: `c${index}`, type: 'orthogonal' as const, source: { kind: 'node' as const, nodeId: `n${index}` }, target: { kind: 'node' as const, nodeId: `n${index + 1}` } }));
     const created = createDiagramStore({ nodes, connectors });
@@ -90,11 +91,20 @@ describe('DiagramSceneCache', () => {
       throw new Error('fixture');
     }
     const cache = new DiagramSceneCache(created.value, 'page');
-    const started = performance.now();
-    for (let step = 0; step < 20; step += 1) {
-      created.value.transact({ id: `drag-${step}`, origin: { kind: 'user' }, commands: [move('n100', step * 3, 0)] });
-    }
-    expect(performance.now() - started).toBeLessThan(3000);
+    const before = cache.scene;
+    const fastest = (runs: number, work: (run: number) => void) =>
+      Math.min(
+        ...Array.from({ length: runs }, (_, run) => {
+          const started = performance.now();
+          work(run);
+          return performance.now() - started;
+        }),
+      );
+    const update = fastest(20, (step) => created.value.transact({ id: `drag-${step}`, origin: { kind: 'user' }, commands: [move('n100', step * 3, 0)] }));
+    const rebuild = fastest(3, () => createDiagramScene(created.value.getSnapshot(), 'page'));
+    expect(update).toBeLessThan(rebuild);
+    expect([...cache.scene.nodes].filter(([id, node]) => before.nodes.get(id) !== node).map(([id]) => id)).toEqual(['n100']);
+    expect([...cache.scene.connectors].filter(([id, connector]) => before.connectors.get(id) !== connector).map(([id]) => id)).toEqual(['c0', 'c99', 'c100']);
     expect(cache.pick({ x: 57 + 50, y: 25 })).toEqual({ kind: 'node', id: 'n100' });
     cache.dispose();
   }, 60_000);
